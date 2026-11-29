@@ -44,6 +44,8 @@ async function handle(msg: {
     await waitForSelector('article[data-testid="tweet"]')
     window.scrollTo(0, document.body.scrollHeight)
     await new Promise((r) => setTimeout(r, 2_000))
+    // Video players mount a few seconds after the cards (viral radar reads them): wait up to 6 s for the first one
+    for (let i = 0; i < 12 && !document.querySelector('[data-testid="videoPlayer"], [data-testid="videoComponent"]'); i++) await new Promise((r) => setTimeout(r, 500))
     return { posts: scrapeTimelinePosts(msg.sinceId, msg.limit ?? 20) }
   }
 

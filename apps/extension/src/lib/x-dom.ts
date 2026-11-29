@@ -35,7 +35,9 @@ export function scrapeTimelinePosts(sinceId?: string, limit = 30): XPost[] {
     const textEl = article.querySelector('[data-testid="tweetText"]')
     const text = textEl?.textContent?.trim() ?? ''
     const userLink = article.querySelector('a[href^="/"][role="link"]') as HTMLAnchorElement | null
-    const author = userLink?.href?.replace(/^https?:\/\/[^/]+/, '').replace(/^\//, '').split('/')[0] ?? 'unknown'
+    // The handle in the post's own link (/Handle/status/ID) is the author; the first profile link on the card can be a header or a quoted post.
+    const fromStatus = href.match(/^https?:\/\/[^/]+\/([A-Za-z0-9_]{1,15})\/status\/\d+/)?.[1]
+    const author = fromStatus && fromStatus !== 'i' ? fromStatus : (userLink?.href?.replace(/^https?:\/\/[^/]+/, '').replace(/^\//, '').split('/')[0] ?? 'unknown')
     const mediaUrls = Array.from(article.querySelectorAll('img[src*="pbs.twimg.com/media"]')).map(
       (img) => (img as HTMLImageElement).src,
     )

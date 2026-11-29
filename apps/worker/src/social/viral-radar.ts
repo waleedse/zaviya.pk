@@ -111,7 +111,8 @@ export async function runViralRound(deps: ViralDeps): Promise<Record<string, unk
     if (i > 0) await sleep(pMin + Math.random() * (pMax - pMin))
     try {
       const raw = await deps.bridge.send({ id: `viral_xs_${now}_${i}`, type: 'x.search', payload: { query: searches[(start + i) % searches.length]!, limit: 20 } }, 90_000)
-      posts.push(...z.object({ posts: z.array(XPostSchema) }).parse(raw).posts)
+      // the search asks X for native video posts only, so a result is a video even when the page had not mounted its player yet
+      posts.push(...z.object({ posts: z.array(XPostSchema) }).parse(raw).posts.map((p) => ({ ...p, hasVideo: p.hasVideo ?? true })))
     } catch (e) {
       logger.warn({ err: e instanceof Error ? e.message : e }, 'viral radar: search failed')
     }
