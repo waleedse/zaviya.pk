@@ -1,0 +1,78 @@
+import { ArrowRight, Tag } from 'lucide-react'
+import Link from 'next/link'
+import type { Locale } from '@zaviya/shared'
+import { localePath } from '@/lib/i18n'
+
+interface Item {
+  path: string
+  en: string
+  ur: string
+}
+
+/** Plain links to the pages people search for every day (rates, prices, results, jobs): crawlable text links high on the homepage. */
+const GROUPS: { en: string; ur: string; items: Item[] }[] = [
+  {
+    en: 'Daily rates',
+    ur: 'روزانہ ریٹس',
+    items: [
+      { path: '/gold-rate-today-pakistan', en: 'Gold rate today in Pakistan', ur: 'آج سونے کا ریٹ' },
+      { path: '/dollar-rate-today-pakistan', en: 'Dollar rate today (USD to PKR)', ur: 'آج ڈالر کا ریٹ' },
+      { path: '/petrol-price-today-pakistan', en: 'Petrol price today', ur: 'آج پیٹرول کی قیمت' },
+    ],
+  },
+  {
+    en: 'Prices in Pakistan',
+    ur: 'پاکستان میں قیمتیں',
+    items: [
+      { path: '/prices/motorcycles', en: 'Motorcycle prices', ur: 'موٹر سائیکل کی قیمتیں' },
+      { path: '/prices/cars', en: 'Car prices', ur: 'گاڑیوں کی قیمتیں' },
+      { path: '/prices/atta-rice', en: 'Atta and rice prices', ur: 'آٹا اور چاول کی قیمتیں' },
+      { path: '/prices/air-conditioners', en: 'AC prices', ur: 'اے سی کی قیمتیں' },
+    ],
+  },
+  {
+    en: 'Results and jobs',
+    ur: 'نتائج اور ملازمتیں',
+    items: [
+      { path: '/results', en: 'Board results 2026', ur: 'بورڈ کے نتائج' },
+      { path: '/education-jobs', en: 'Jobs and admissions', ur: 'ملازمتیں اور داخلے' },
+      { path: '/namaz-timings', en: 'Namaz timings', ur: 'نماز کے اوقات' },
+    ],
+  },
+]
+
+export function PricesBand({ locale }: { locale: Locale }) {
+  const isUr = locale === 'ur'
+  return (
+    <section aria-label={isUr ? 'قیمتیں اور ریٹس' : 'Prices and rates'} className="container-wide mt-8">
+      <div className="card-surface p-4 md:p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 font-display text-xl font-extrabold">
+            <Tag className="h-5 w-5 text-emerald-700 dark:text-emerald-300" aria-hidden />
+            {isUr ? 'قیمتیں، ریٹس اور نتائج' : 'Prices, rates and results'}
+          </h2>
+          <Link href={localePath(locale, '/prices')} className="inline-flex items-center gap-1 text-sm font-bold text-emerald-700 hover:underline dark:text-emerald-300">
+            {isUr ? 'تمام قیمتیں' : 'All prices'}
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+          </Link>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {GROUPS.map((g) => (
+            <div key={g.en}>
+              <p className="eyebrow mb-2">{isUr ? g.ur : g.en}</p>
+              <ul className="flex flex-wrap gap-2">
+                {g.items.map((it) => (
+                  <li key={it.path}>
+                    <Link href={localePath(locale, it.path)} className="inline-block rounded-full border border-border px-3 py-1.5 text-sm font-semibold hover:border-emerald-400">
+                      {isUr ? it.ur : it.en}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

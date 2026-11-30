@@ -8,6 +8,7 @@ import { LatestList } from '@/components/article/LatestList'
 import { HomeLatest } from '@/components/home/HomeLatest'
 import { LeadCarousel } from '@/components/home/LeadCarousel'
 import { LiveRefresh } from '@/components/home/LiveRefresh'
+import { PricesBand } from '@/components/home/PricesBand'
 import { DeskHead, LeadStory, PictureStory, ThumbStory, TopList, Wire } from '@/components/home/Newsroom'
 import { RatesWidget } from '@/components/home/RatesWidget'
 import { ScrollFeature } from '@/components/home/ScrollFeature'
@@ -385,6 +386,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
       </section>
+
+      <PricesBand locale={locale} />
 
       {/* ── Sections, in the editor's order. The namaz band runs edge to edge. ── */}
       {plan.order.map((key, i) =>
