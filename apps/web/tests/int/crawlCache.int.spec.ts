@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HTML_CACHE_CONTROL, HTML_HEADER_SOURCE, sitemapArticleCutoff } from '../../src/lib/crawl-cache'
+import { HTML_CACHE_CONTROL, HTML_HEADER_SOURCE, PRICES_CACHE_CONTROL, PRICES_HEADER_SOURCES, sitemapArticleCutoff } from '../../src/lib/crawl-cache'
 
 describe('crawl cache (ZAV-229)', () => {
   it('edge caches 5 min, browser always revalidates, stale window under a minute', () => {
@@ -12,6 +12,13 @@ describe('crawl cache (ZAV-229)', () => {
     const re = new RegExp(`^${HTML_HEADER_SOURCE.replace(/^\//, '\\/')}$`)
     for (const ok of ['/', '/latest', '/tag/cricket', '/ur/pakistan', '/pakistan/some-story']) expect(re.test(ok), ok).toBe(true)
     for (const no of ['/api/pipeline/x', '/admin/collections', '/_next/static/a.js', '/card/x.png', '/embed/rates', '/sitemap.xml', '/rss.xml']) expect(re.test(no), no).toBe(false)
+  })
+  it('prices pages: 30 min edge, a day stale-while-revalidate, browser revalidates', () => {
+    expect(PRICES_CACHE_CONTROL).toContain('s-maxage=1800')
+    expect(PRICES_CACHE_CONTROL).toContain('max-age=0,')
+    expect(PRICES_CACHE_CONTROL).toContain('stale-while-revalidate=86400')
+    expect(PRICES_HEADER_SOURCES).toContain('/prices')
+    expect(PRICES_HEADER_SOURCES).toContain('/prices/:path*')
   })
   it('sitemap cutoff is exactly 7 days back', () => {
     expect(sitemapArticleCutoff(new Date('2026-10-27T12:00:00Z'))).toBe('2026-10-20T12:00:00.000Z')
