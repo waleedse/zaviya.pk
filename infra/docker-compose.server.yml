@@ -44,11 +44,18 @@ services:
       MEILI_ENV: production
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY}
       MEILI_NO_ANALYTICS: 'true'
+      # One INFO line per request filled the disk (3.5 GB of log in 10 days, 1 Dec): warnings and errors only
+      MEILI_LOG_LEVEL: WARN
       MEILI_MAX_INDEXING_MEMORY: 768Mb
       MEILI_MAX_INDEXING_THREADS: '2'
     volumes:
       - meilidata:/meili_data
     mem_limit: 1536m
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+        max-file: '3'
     healthcheck:
       test: ['CMD-SHELL', 'curl -fsS http://localhost:7700/health || wget -qO- http://localhost:7700/health']
       interval: 10s
