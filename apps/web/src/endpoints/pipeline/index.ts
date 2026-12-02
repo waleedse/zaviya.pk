@@ -15,6 +15,7 @@ import { phoneEndpoints } from './phones'
 import { applianceEndpoints } from './appliances'
 import { offerEndpoints } from './offers'
 import { searchEndpoints } from './search'
+import { resultEndpoints } from './results'
 import { pageviewsReport } from '../../lib/pageviews-report'
 import { expireBreaking, expireLive, setArticlePriority } from '../../lib/article-flags'
 import { revalidateDataTag } from '../../lib/revalidate'
@@ -1604,4 +1605,4 @@ const pipelineEndpoints: Endpoint[] = [
   },
 ]
 
-export const pipelineEndpointsExport = [...pipelineEndpoints, ...phoneEndpoints, ...applianceEndpoints, ...offerEndpoints, ...searchEndpoints]
+export const pipelineEndpointsExport = [...pipelineEndpoints, ...phoneEndpoints, ...applianceEndpoints, ...offerEndpoints, ...searchEndpoints, ...resultEndpoints]

@@ -479,6 +479,8 @@ export async function createWorkerRuntime(
         // Store offers: one page of one retail store feed per tick, all day (appliances/retail.ts)
         // Product search: changed store offers -> Meilisearch (apps/web/src/endpoints/pipeline/search.ts); weekly full reindex
         if (job.name === 'search-report') return payload.request('POST', '/api/pipeline/search/report', {}, { timeoutMs: 60_000 })
+        // Results watch: board sites + Google News every 30 min (docs/SEO-KEYWORD-PLAN.md 4.2)
+        if (job.name === 'results-watch') return payload.request('POST', '/api/pipeline/results/watch', {}, { timeoutMs: 180_000 })
         // AI buying notes for the most popular product pages (low LLM priority, 2 per run)
         if (job.name === 'search-ai-notes') return runAiNotes({ request: (m, p, b, o) => payload.request(m, p, b, o), router }, 1)
         if (job.name === 'search-sync') return payload.request('POST', '/api/pipeline/search/sync', { reindex: Boolean((job.data as { reindex?: boolean })?.reindex) }, { timeoutMs: 110_000 })
@@ -601,6 +603,7 @@ export async function scheduleIngestSources(runtime: WorkerRuntime): Promise<voi
   // ZAV-144: put deferred clusters whose retry job was lost back on the triage queue
   await runtime.queues.triage.upsertJobScheduler('release-deferred', { every: 5 * 60 * 1000 }, { name: 'release-deferred', data: {} })
   await runtime.queues.data.upsertJobScheduler('data-rates', { every: 30 * 60 * 1000 }, { name: 'rates', data: {} })
+  await runtime.queues.data.upsertJobScheduler('results-watch', { every: 30 * 60 * 1000 }, { name: 'results-watch', data: {} })
   await runtime.queues.discover.upsertJobScheduler(
     'discover-social',
     { every: runtime.env.DISCOVERY_INTERVAL_MIN * 60 * 1000 },
