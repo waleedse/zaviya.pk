@@ -5,14 +5,25 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { CategoryBar } from '@/components/prices/HubParts'
 import { childrenOf, getCategoryTree } from '@/lib/search/categories'
 import { barCategories, catHref } from '@/lib/search/hub-data'
-import { discountPct } from '@/lib/search/product-pure'
+import { budgetFromSegment, budgetHref, budgetLabel, discountPct, monthYearPk } from '@/lib/search/product-pure'
+import { budgetSteps, categoryStats } from '@/lib/search/category-stats'
 import { meili, meiliConfigured } from '@/lib/search/meili'
 import { parseLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
 
-/** /prices/c/<category>/<sub>/...: one page per category level, cheapest first; the first page of each is indexed, filtered and deep pages are not */
+/**
+ * /prices/c/<category>/<sub>/...: one page per category level; the first page of each is indexed, filtered and deep pages are not.
+ * /prices/c/<category>/under-<rupees>: budget page ("laptops under 1 lakh"), only for BUDGET_STEPS with 5+ real products.
+ * Items under 20% of the category's median price (mis-filed accessories) are left out of "from" prices and budget pages.
+ */
 export const revalidate = 300
 type Props = { params: Promise<{ locale: string; path: string[] }>; searchParams: Promise<Record<string, string | undefined>> }
+
+/** ["electronics","laptops","under-100000"] -> category "Electronics > Laptops", budget 100000 */
+function parsePath(path: string[]): { cat: string | null; budget: number | null } {
+  const budget = budgetFromSegment(path.at(-1))
+  return { cat: categoryFromSegments(budget ? path.slice(0, -1) : path), budget }
+}
 const PER = 24
 const SORTS: Record<string, { label: string; sort: string[] | undefined }> = {
   cheapest: { label: 'Cheapest first', sort: ['min_price:asc'] },
@@ -24,16 +35,31 @@ const SORTS: Record<string, { label: string; sort: string[] | undefined }> = {
 export async function generateMetadata({ params, searchParams }: Props) {
   const { locale, path } = await params
   const sp = await searchParams
-  const cat = categoryFromSegments(path)
+  const { cat, budget } = parsePath(path)
   if (!cat) return { title: 'Category not found', robots: { index: false } }
   const tree = await getCategoryTree()
   const row = tree.find((c) => c.path === cat)
   const name = categoryName(cat)
   const filtered = Boolean(sp.sort || sp.page || sp.min || sp.max || sp.store || sp.stock)
+  const stats = row ? await categoryStats(cat) : null
+  const when = monthYearPk()
+  if (budget) {
+    const steps = stats ? await budgetSteps(cat, stats) : []
+    const step = steps.find((x) => x.max === budget)
+    return buildPageMetadata({
+      locale: parseLocale(locale),
+      title: `${name} under ${budgetLabel(budget)} in Pakistan (${when}): ${step?.count ?? 0} options`,
+      description: `${step?.count ?? 'All'} ${name.toLowerCase()} under ${budgetLabel(budget)} in Pakistan, with today's lowest price at each store, stock and specs. Most popular first; prices checked daily.`,
+      enPath: budgetHref(catHref(cat), budget),
+      absoluteTitle: true,
+      noindex: filtered || !step,
+    })
+  }
+  const from = stats?.from ?? row?.minPrice
   return buildPageMetadata({
     locale: parseLocale(locale),
-    title: `${name} prices in Pakistan${row?.minPrice ? `: from ${formatPkr(row.minPrice)}` : ''} | Zaviya`,
-    description: `${row ? row.products.toLocaleString('en-US') : 'Hundreds of'} ${name.toLowerCase()} products from Pakistani stores, cheapest first, with every store's price and stock. Compare and save.`,
+    title: `${name} Price in Pakistan (${when})${from ? `: from ${formatPkr(from)}` : ''}`,
+    description: `${name} price in Pakistan today: ${stats?.count ?? row?.products ?? ''} ${name.toLowerCase()} in stock${from ? ` from ${formatPkr(from)}` : ''}, every store's price compared, with budget lists and price drops. Updated daily.`,
     enPath: catHref(cat),
     absoluteTitle: true,
     noindex: filtered || !row || row.products < 3,
@@ -43,14 +69,21 @@ export async function generateMetadata({ params, searchParams }: Props) {
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { path } = await params
   const sp = await searchParams
-  const cat = categoryFromSegments(path)
+  const { cat, budget } = parsePath(path)
   if (!cat || !meiliConfigured()) notFound()
   const tree = await getCategoryTree()
   const row = tree.find((c) => c.path === cat)
   if (!row) notFound()
-  const sortKey = SORTS[sp.sort ?? ''] ? sp.sort! : 'cheapest'
+  const stats = await categoryStats(cat)
+  const steps = stats ? await budgetSteps(cat, stats) : []
+  if (budget && !steps.some((x) => x.max === budget)) notFound()
+  const base = budget ? budgetHref(catHref(cat), budget) : catHref(cat)
+  // Budget pages lead with the most popular; the category page stays cheapest first but without mis-filed accessories
+  const sortKey = SORTS[sp.sort ?? ''] ? sp.sort! : budget ? 'popular' : 'cheapest'
   const page = Math.max(1, Math.min(40, Number(sp.page) || 1))
   const filter = [`category_path = "${cat.replace(/"/g, '')}"`, ...(sp.stock === '1' ? ['in_stock_any = true'] : []), ...(sp.store ? [`stores = "${sp.store.replace(/["\\]/g, '').slice(0, 60)}"`] : [])]
+  if (stats && (budget || !sp.min)) filter.push(`min_price >= ${stats.floor}`)
+  if (budget) filter.push(`min_price <= ${budget}`)
   const min = Number(sp.min)
   const max = Number(sp.max)
   if (Number.isFinite(min) && min > 0) filter.push(`min_price >= ${Math.floor(min)}`)
@@ -89,8 +122,25 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             <span key={c} className="flex gap-2"><span aria-hidden="true">›</span>{i === crumbs.length - 1 ? <span className="text-fg">{categoryName(c)}</span> : <Link href={catHref(c)} className="hover:text-accent">{categoryName(c)}</Link>}</span>
           ))}
         </nav>
-        <h1 className="mt-3 font-display text-[clamp(1.8rem,1.3rem+2vw,2.6rem)] font-extrabold leading-tight">{categoryName(cat)} prices in Pakistan</h1>
-        <p className="mt-1 text-fg-muted">{row.products.toLocaleString('en-US')} products from Pakistani stores{row.minPrice ? `, from ${formatPkr(row.minPrice)}` : ''} · cheapest first</p>
+        <h1 className="mt-3 font-display text-[clamp(1.8rem,1.3rem+2vw,2.6rem)] font-extrabold leading-tight">
+          {budget ? `${categoryName(cat)} under ${budgetLabel(budget)} in Pakistan` : `${categoryName(cat)} price in Pakistan`} ({monthYearPk()})
+        </h1>
+        <p className="mt-2 max-w-3xl text-fg-muted">
+          {budget
+            ? `${r.estimatedTotalHits.toLocaleString('en-US')} ${categoryName(cat).toLowerCase()} under ${budgetLabel(budget)}, with today's lowest price at each Pakistani store we track. Most popular first; prices and stock are checked daily, so confirm on the store's page before you pay.`
+            : `${(stats?.count ?? row.products).toLocaleString('en-US')} ${categoryName(cat).toLowerCase()} in stock at Pakistani stores${stats?.from ? `, from ${formatPkr(stats.from)}` : ''}${stats ? `; the typical price is about ${formatPkr(stats.median)}` : ''}. Every store's price side by side, updated daily.`}
+        </p>
+        {steps.length ? (
+          <nav aria-label="By budget" className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-fg-muted">By budget:</span>
+            {steps.map((x) => (
+              <Link key={x.max} href={budgetHref(catHref(cat), x.max)} aria-current={budget === x.max ? 'page' : undefined} className={pill(budget === x.max)}>
+                Under {budgetLabel(x.max)} <span className="ml-1 font-normal opacity-70">({x.count})</span>
+              </Link>
+            ))}
+            {budget ? <Link href={catHref(cat)} className="text-sm text-fg-muted underline">All {categoryName(cat).toLowerCase()}</Link> : null}
+          </nav>
+        ) : null}
 
         {subs.length ? (
           <section aria-label="Sub-categories" className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
@@ -120,13 +170,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 </label>
               ) : null}
               <button type="submit" className="h-11 rounded-xl bg-accent font-bold text-accent-fg">Apply</button>
-              <Link href={catHref(cat)} className="text-center text-sm text-fg-muted underline">Clear filters</Link>
+              <Link href={base} className="text-center text-sm text-fg-muted underline">Clear filters</Link>
             </form>
           </aside>
           <section aria-label="Products" className="min-w-0 flex-[999_1_520px]">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-fg-muted">Sort:</span>
-              {Object.entries(SORTS).map(([k, v]) => <Link key={k} href={`${catHref(cat)}${qs({ sort: k === 'cheapest' ? undefined : k, page: undefined })}`} className={pill(sortKey === k)} rel="nofollow">{v.label}</Link>)}
+              {Object.entries(SORTS).map(([k, v]) => <Link key={k} href={`${base}${qs({ sort: k === (budget ? 'popular' : 'cheapest') ? undefined : k, page: undefined })}`} className={pill(sortKey === k)} rel="nofollow">{v.label}</Link>)}
             </div>
             {r.hits.length ? (
               <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
@@ -134,7 +184,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                   const off = Math.max(0, ...p.offers.map(discountPct))
                   const best = [...p.offers].filter((o) => o.in_stock).sort((a, b) => a.price - b.price)[0] ?? p.offers[0]
                   return (
-                    <Link key={p.id} href={`/product/${p.id}`} className="card-surface flex flex-col gap-2 p-3">
+                    <Link key={p.id} href={`/product/${p.id}`} rel={p.store_count < 2 ? 'nofollow' : undefined} className="card-surface flex flex-col gap-2 p-3">
                       <span className="relative flex h-36 items-center justify-center overflow-hidden rounded-xl bg-white">
                         {p.image ? <img src={p.image} alt={p.title} loading="lazy" className="h-full w-full object-contain" /> : null}
                         {off >= 5 ? <span className="absolute left-2 top-2 rounded-lg bg-breaking px-2 py-1 text-xs font-extrabold text-white">−{off}%</span> : null}
@@ -147,13 +197,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 })}
               </div>
             ) : (
-              <p className="card-surface mt-4 p-6 text-fg-muted">No products match these filters. <Link href={catHref(cat)} className="font-semibold text-accent">Clear filters</Link></p>
+              <p className="card-surface mt-4 p-6 text-fg-muted">No products match these filters. <Link href={base} className="font-semibold text-accent">Clear filters</Link></p>
             )}
             {pages > 1 ? (
               <nav aria-label="Pages" className="mt-6 flex flex-wrap items-center gap-2">
-                {page > 1 ? <Link rel="prev nofollow" href={`${catHref(cat)}${qs({ page: page > 2 ? String(page - 1) : undefined })}`} className={pill(false)}>← Previous</Link> : null}
+                {page > 1 ? <Link rel="prev nofollow" href={`${base}${qs({ page: page > 2 ? String(page - 1) : undefined })}`} className={pill(false)}>← Previous</Link> : null}
                 <span className="text-sm text-fg-muted">Page {page} of {pages}</span>
-                {page < pages ? <Link rel="next" href={`${catHref(cat)}${qs({ page: String(page + 1) })}`} className={pill(false)}>Next →</Link> : null}
+                {page < pages ? <Link rel="next" href={`${base}${qs({ page: String(page + 1) })}`} className={pill(false)}>Next →</Link> : null}
               </nav>
             ) : null}
           </section>

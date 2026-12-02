@@ -192,7 +192,7 @@ export function CompareBox({ id, title, suggestions }: { id: string; title: stri
           <ul className="absolute left-0 right-0 top-14 z-10 overflow-hidden rounded-xl border border-border bg-surface shadow-xl">
             {list.map((h) => (
               <li key={h.id}>
-                <Link href={compareHref(id, h.id)} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2">
+                <Link href={compareHref(id, h.id)} rel="nofollow" className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2">
                   {h.image ? <img src={h.image} alt="" className="h-10 w-10 rounded-lg bg-white object-contain" loading="lazy" /> : <span className="h-10 w-10 rounded-lg bg-surface-2" />}
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{h.title}</span>
                   <span className="text-sm font-extrabold text-accent">{formatPkr(h.min_price)}</span>
@@ -206,7 +206,7 @@ export function CompareBox({ id, title, suggestions }: { id: string; title: stri
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="text-[13px] text-fg-muted">Quick picks:</span>
           {suggestions.slice(0, 4).map((s) => (
-            <Link key={s.id} href={compareHref(id, s.id)} className="flex items-center gap-2 rounded-xl border border-accent-line bg-accent-soft px-3 py-2 text-sm font-semibold text-accent">
+            <Link key={s.id} href={compareHref(id, s.id)} rel="nofollow" className="flex items-center gap-2 rounded-xl border border-accent-line bg-accent-soft px-3 py-2 text-sm font-semibold text-accent">
               <span className="max-w-[220px] truncate">vs {s.title}</span><span className="font-medium text-fg-muted">{formatPkr(s.min_price)}</span>
             </Link>
           ))}

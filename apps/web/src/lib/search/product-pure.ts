@@ -22,3 +22,35 @@ export const clip = (s: string | null | undefined, n: number) => {
   const cut = t.slice(0, n - 1)
   return `${/\s/.test(t[n - 1]!) ? cut : cut.replace(/\s+\S*$/, '')}…`
 }
+
+/** "December 2026" in Pakistan time, for titles of pages whose prices change daily */
+export const monthYearPk = (now: Date = new Date()) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Karachi', month: 'long', year: 'numeric' }).format(now)
+
+/**
+ * The product's name as people search it: the store title up to its first separator ("|", " - ", "(", ","),
+ * at most 60 characters on a word boundary. "ST12 High Bass Handsfree Earphones with Mic | Universal ..." -> "ST12 High Bass Handsfree Earphones with Mic"
+ */
+export function productSearchName(title: string, max = 60): string {
+  let t = title.replace(/\s+/g, ' ').trim()
+  const cut = t.search(/\s[|–—]\s|\s-\s|\s?\(|,\s/)
+  if (cut >= 12) t = t.slice(0, cut).trim()
+  if (t.length > max) t = t.slice(0, max).replace(/\s+\S*$/, '')
+  return t.replace(/[\s,;:|–—-]+$/, '')
+}
+
+/** Budget pages: /prices/c/<category>/under-<rupees>. Only these steps exist, so the number of pages stays small. */
+export const BUDGET_STEPS = [15_000, 25_000, 30_000, 40_000, 50_000, 70_000, 100_000, 150_000, 200_000, 300_000, 500_000] as const
+
+export function budgetFromSegment(seg: string | undefined): number | null {
+  const m = /^under-(\d{4,6})$/.exec(seg ?? '')
+  const n = m ? Number(m[1]) : NaN
+  return (BUDGET_STEPS as readonly number[]).includes(n) ? n : null
+}
+
+/** 100000 -> "Rs 1 lakh", 150000 -> "Rs 1.5 lakh", 50000 -> "Rs 50,000" (how Pakistanis search it) */
+export function budgetLabel(n: number): string {
+  return n >= 100_000 ? `Rs ${String(n / 100_000).replace(/\.0$/, '')} lakh` : `Rs ${n.toLocaleString('en-US')}`
+}
+
+export const budgetHref = (catPath: string, n: number) => `${catPath}/under-${n}`

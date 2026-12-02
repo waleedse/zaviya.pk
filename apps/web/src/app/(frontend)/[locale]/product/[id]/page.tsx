@@ -5,7 +5,8 @@ import { PRODUCTS_INDEX, categoryName, categoryUrlPath, formatPkr, type ProductD
 import { NearestStore } from '@/components/products/NearestStore'
 import { CompareBox, Gallery, HistoryChart, OffersTable } from '@/components/products/ProductParts'
 import { meili, meiliConfigured } from '@/lib/search/meili'
-import { buyingPick, clip, compareHref, discountPct, productHref, similarProducts } from '@/lib/search/product-view'
+import { buyingPick, clip, compareHref, discountPct, productHref, similarProducts, sortOffers } from '@/lib/search/product-view'
+import { monthYearPk, productSearchName } from '@/lib/search/product-pure'
 import { getPayloadClient } from '@/lib/payload'
 import { parseLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
@@ -40,10 +41,12 @@ export async function generateMetadata({ params }: Props) {
   const p = await load(id)
   if (!p) return { title: 'Product not found', robots: { index: false } }
   const best = [...p.offers].sort((a, b) => Number(b.in_stock) - Number(a.in_stock) || a.price - b.price)[0]!
+  // Title as people search it: "<name> price in Pakistan (December 2026): Rs 52,999" (store titles run to 150+ characters)
+  const name = productSearchName(p.title)
   return buildPageMetadata({
     locale: parseLocale(locale),
-    title: `${p.title} price in Pakistan: from ${formatPkr(p.min_price)} | Zaviya`,
-    description: `${p.title} at ${p.store_count} store${p.store_count === 1 ? '' : 's'}: ${p.offers.slice(0, 3).map((o) => `${o.store_name} ${formatPkr(o.price)}`).join(', ')}. ${best.in_stock ? 'In stock' : 'Out of stock'} at ${best.store_name}. Compare prices, pictures and specs.`,
+    title: `${name} Price in Pakistan (${monthYearPk()}): ${formatPkr(best.price)}`,
+    description: `${name} price in Pakistan today: ${formatPkr(best.price)} at ${best.store_name}${best.in_stock ? ' (in stock)' : ' (out of stock)'}. ${p.store_count} store${p.store_count === 1 ? '' : 's'} compared: ${sortOffers(p.offers).slice(0, 3).map((o) => `${o.store_name} ${formatPkr(o.price)}`).join(', ')}. Price history, specs and where to buy.`,
     enPath: `/product/${id}`,
     absoluteTitle: true,
     noindex: p.store_count < 2 && !p.match_slug,
@@ -102,7 +105,8 @@ export default async function ProductPage({ params }: Props) {
         <div className="flex w-full min-w-0 flex-col gap-4 lg:w-[54%]">
           <div className="flex flex-col gap-2">
             {p.brand ? <span className="text-sm font-semibold text-fg-muted">{p.brand}</span> : null}
-            <h1 className="font-display text-[clamp(1.6rem,1.2rem+1.6vw,2.4rem)] font-extrabold leading-tight">{p.title} price in Pakistan</h1>
+            <h1 className="font-display text-[clamp(1.6rem,1.2rem+1.6vw,2.4rem)] font-extrabold leading-tight">{productSearchName(p.title)} price in Pakistan</h1>
+            {productSearchName(p.title) !== p.title ? <p className="text-sm text-fg-muted">{p.title}</p> : null}
             <div className="flex flex-wrap gap-2 text-[13px] font-semibold">
               <span className="rounded-full bg-accent-soft px-3 py-1 text-accent">{p.store_count} store{p.store_count === 1 ? '' : 's'} compared</span>
               <span className={`rounded-full px-3 py-1 ${inStockCount ? 'bg-accent-soft text-accent' : 'bg-surface-2 text-down'}`}>{inStockCount ? `In stock at ${inStockCount}` : 'Out of stock everywhere'}</span>
@@ -175,7 +179,7 @@ export default async function ProductPage({ params }: Props) {
                     <span className="text-lg font-extrabold text-accent">{formatPkr(s.min_price)}</span>
                     <span className="text-xs text-fg-muted">{s.store_count} store{s.store_count === 1 ? '' : 's'}</span>
                   </Link>
-                  <Link href={compareHref(id, s.id)} className="mt-auto border-t border-border pt-2 text-[13px] font-semibold text-accent">Compare with this →</Link>
+                  <Link href={compareHref(id, s.id)} rel="nofollow" className="mt-auto border-t border-border pt-2 text-[13px] font-semibold text-accent">Compare with this →</Link>
                 </div>
               ))}
             </div>
