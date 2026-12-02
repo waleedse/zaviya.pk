@@ -13,11 +13,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const locale = parseLocale((await params).locale)
   return buildPageMetadata({
     locale,
-    title: locale === 'ur' ? 'پاکستان ای پاسپورٹ فیس 2026: 5 اور 10 سال، عام اور ارجنٹ' : 'Pakistan E-Passport Fee 2026: 5 and 10 Year, Normal and Urgent',
+    title: locale === 'ur' ? 'پاسپورٹ فیس پاکستان 2026: 9,000 سے 40,500 روپے (ای پاسپورٹ چارٹ)' : 'Passport Fee in Pakistan 2026: Rs9,000 to Rs40,500 (E-Passport Chart)',
     description:
       locale === 'ur'
         ? 'ای پاسپورٹ کی فیس: 36 اور 72 صفحات، 5 اور 10 سال، عام اور ارجنٹ۔ آن لائن ادائیگی اور درخواست کا طریقہ۔'
-        : 'E-passport fees in Pakistan for 36 and 72 pages, 5 and 10 years, normal and urgent, with how to pay online now that cash is no longer taken at passport offices.',
+        : 'Passport fee in Pakistan 2026: 5-year 36-page e-passport Rs9,000 normal, Rs15,000 urgent; full chart for 36 and 72 pages, 5 and 10 years, and how to pay online.',
     enPath: '/passport-fee-pakistan',
     urPath: '/ur/passport-fee-pakistan',
     absoluteTitle: true,
