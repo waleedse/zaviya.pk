@@ -2,7 +2,7 @@ import { logger } from '../logger.js'
 import { politeJson } from './http.js'
 import { seedFromBrands, seedFromBrowser, seedFromCommonCrawl, seedFromSearchApi } from './seed.js'
 import { probeJsonLd, readProductPage, sitemapProductUrls } from './jsonld.js'
-import { parseShopify, parseWoo, type Listing } from './parsers.js'
+import { parseDaraz, parseShopify, parseWoo, type DarazItem, type Listing } from './parsers.js'
 
 /**
  * Automatic product search engine (docs/PRODUCT-SEARCH.md sections 9 and 11). Nothing here is a hand-made store list:
@@ -23,7 +23,7 @@ export const SEARCH_TICK_MS = 60_000
 const TICK_BUDGET_MS = 50_000
 
 interface ProbeHost { host: string; base_url: string }
-interface CrawlHost { host: string; slug: string; base_url: string; platform: 'shopify' | 'woo' | 'jsonld'; crawl_page: number }
+interface CrawlHost { host: string; slug: string; base_url: string; platform: 'shopify' | 'woo' | 'jsonld' | 'daraz'; crawl_page: number }
 
 /** Probe: is this an online shop that sells in PKR and publishes a public product feed we may read? */
 export async function probeHost(h: ProbeHost): Promise<{ state: 'active' | 'rejected'; platform?: 'shopify' | 'woo' | 'jsonld'; error?: string }> {
@@ -62,8 +62,45 @@ async function crawlJsonLd(h: CrawlHost, deadline: number, request: Request) {
   return offset >= urls.length ? { page: 1, listings: real.length, cycleDone: true } : { page: offset + 1, listings: real.length, cycleDone: false }
 }
 
+/**
+ * Daraz (added by hand, never through discovery): the public category listings robots.txt allows (/<category>/?ajax=true,
+ * not /catalog/ search), 40 items a page, at most DARAZ_PAGES pages per category, 6 seconds between pages.
+ * crawl_page = category index * 1000 + page, so one cursor walks all categories and the cycle restarts after 23 hours.
+ */
+export const DARAZ_CATEGORIES = ['laptops', 'macbooks', 'smartphones', 'tablets', 'televisions', 'air-conditioners', 'refrigerators', 'washing-machines', 'monitors', 'water-dispensers', 'generators', 'smart-watches', 'headphones-headsets', 'gaming-consoles'] as const
+const DARAZ_PAGES = 25
+const DARAZ_GAP_MS = 6000
+const DARAZ_PAGES_PER_TICK = 4
+
+async function crawlDaraz(h: CrawlHost, deadline: number, request: Request): Promise<{ page: number; listings: number; cycleDone?: boolean; error?: string }> {
+  let cursor = h.crawl_page || 1
+  let listings = 0
+  for (let n = 0; n < DARAZ_PAGES_PER_TICK && Date.now() + DARAZ_GAP_MS < deadline; n++) {
+    let cat = Math.floor(cursor / 1000)
+    let page = cursor % 1000 || 1
+    if (cat >= DARAZ_CATEGORIES.length) return { page: 1, listings, cycleDone: true }
+    const slug = DARAZ_CATEGORIES[cat]!
+    if (n > 0) await new Promise((r) => setTimeout(r, DARAZ_GAP_MS))
+    const r = await politeJson<{ mods?: { listItems?: DarazItem[] }; mainInfo?: { totalResults?: string | number } }>(`${h.base_url}/${slug}/?ajax=true&page=${page}`)
+    if (!r.ok) return { page: cursor, listings, error: r.error }
+    const raw = r.data.mods?.listItems ?? []
+    const items = parseDaraz(raw, slug)
+    if (items.length) await request('POST', '/api/pipeline/search/import', { store: h.slug, items }, { timeoutMs: 120_000 })
+    listings += items.length
+    const total = Number(r.data.mainInfo?.totalResults ?? 0)
+    if (!raw.length || page >= DARAZ_PAGES || page * 40 >= total) {
+      cat++
+      page = 1
+    } else page++
+    cursor = cat * 1000 + page
+    if (cat >= DARAZ_CATEGORIES.length) return { page: 1, listings, cycleDone: true }
+  }
+  return { page: cursor, listings, cycleDone: false }
+}
+
 export async function crawlPages(h: CrawlHost, name: string, deadline: number, request: Request): Promise<{ page: number; listings: number; cycleDone?: boolean; error?: string }> {
   if (h.platform === 'jsonld') return crawlJsonLd(h, deadline, request)
+  if (h.platform === 'daraz') return crawlDaraz(h, deadline, request)
   let page = h.crawl_page || 1
   let listings = 0
   for (let n = 0; n < MAX_PAGES_PER_TICK && Date.now() < deadline; n++) {

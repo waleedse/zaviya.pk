@@ -140,3 +140,53 @@ export function parseWoo(products: WooProduct[]): Listing[] {
   }
   return out
 }
+
+/** One item from a Daraz category listing (https://www.daraz.pk/<category>/?ajax=true): the fields we use */
+export interface DarazItem {
+  itemId?: string | number
+  name?: string
+  brandName?: string
+  price?: string | number
+  originalPrice?: string | number
+  inStock?: boolean
+  image?: string
+  itemUrl?: string
+  sellerName?: string
+}
+
+/**
+ * Daraz listings (marketplace, Waleed's order 2 Dec 2026): name, price, list price, stock, picture and link only.
+ * No descriptions or reviews are copied; every offer links back to the item on Daraz. "No Brand" is not a brand.
+ */
+export function parseDaraz(items: DarazItem[], category: string): Listing[] {
+  const out: Listing[] = []
+  for (const it of items) {
+    const price = pkr(it.price)
+    const title = clean(it.name, 200)
+    const id = String(it.itemId ?? '').replace(/\D/g, '')
+    if (!price || !title || !id || !it.itemUrl) continue
+    let url: string
+    try {
+      const u = new URL(it.itemUrl.startsWith('//') ? `https:${it.itemUrl}` : it.itemUrl, 'https://www.daraz.pk')
+      url = `${u.origin}${u.pathname}`
+    } catch {
+      continue
+    }
+    const list = pkr(it.originalPrice)
+    const brand = clean(it.brandName, 60)
+    const image = typeof it.image === 'string' && /^https?:\/\//.test(it.image) ? it.image : undefined
+    out.push({
+      handle: `dz-${id}`,
+      title,
+      brand: brand && !/^no brand$/i.test(brand) ? brand : undefined,
+      productType: category,
+      url,
+      imageUrl: image,
+      images: image ? [image] : undefined,
+      pricePkr: price,
+      listPricePkr: list && list > price ? list : null,
+      inStock: it.inStock !== false,
+    })
+  }
+  return out
+}
