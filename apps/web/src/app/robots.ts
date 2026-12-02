@@ -8,7 +8,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: ['/', '/api/og', '/api/media/'],
-        disallow: ['/admin', '/api/', '/search', '/ur/search', '/*?q='],
+        // /compare-products: one URL per pair of products (40k+ found by Google, none worth indexing)
+        disallow: ['/admin', '/api/', '/search', '/ur/search', '/*?q=', '/compare-products/', '/ur/compare-products/'],
       },
     ],
     sitemap: [`${base}/sitemap.xml`, `${base}/news-sitemap.xml`, `${base}/product-sitemap.xml`],

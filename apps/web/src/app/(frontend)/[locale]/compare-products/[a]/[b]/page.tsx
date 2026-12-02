@@ -7,7 +7,7 @@ import { buyingPick, compareHref, discountPct, productHref } from '@/lib/search/
 import { parseLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
 
-/** /compare-products/<idA>/<idB>: any two products side by side. The pair is indexed in one order only (A < B); the other order redirects. */
+/** /compare-products/<idA>/<idB>: any two products side by side. Not indexed and blocked in robots.txt (a pair per product x product is a crawl trap); A > B redirects to A < B. */
 export const revalidate = 300
 type Props = { params: Promise<{ locale: string; a: string; b: string }> }
 
@@ -33,7 +33,8 @@ export async function generateMetadata({ params }: Props) {
     description: `${shortTitle(x.title)} from ${formatPkr(x.min_price)} at ${x.store_count} store${x.store_count === 1 ? '' : 's'}, ${shortTitle(y.title)} from ${formatPkr(y.min_price)} at ${y.store_count}. Prices, stock and specs side by side.`,
     enPath: compareHref(a, b),
     absoluteTitle: true,
-    noindex: a > b || (x.store_count < 2 && !x.match_slug) || (y.store_count < 2 && !y.match_slug),
+    // Pairs are made by visitors, one per product x product: 40k+ URLs sat in Google's queue (GSC 2 Dec 2026). Useful to a reader, never indexed.
+    noindex: true,
   })
 }
 
