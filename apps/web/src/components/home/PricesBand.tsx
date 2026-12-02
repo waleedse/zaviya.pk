@@ -39,6 +39,15 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
       { path: '/namaz-timings', en: 'Namaz timings', ur: 'نماز کے اوقات' },
     ],
   },
+  {
+    en: 'Government fees',
+    ur: 'سرکاری فیس',
+    items: [
+      { path: '/passport-fee-pakistan', en: 'Passport fee 2026', ur: 'پاسپورٹ فیس 2026' },
+      { path: '/cnic-fee-pakistan', en: 'NADRA CNIC fee', ur: 'شناختی کارڈ فیس' },
+      { path: '/driving-licence-fee-punjab', en: 'Driving licence fee Punjab', ur: 'ڈرائیونگ لائسنس فیس پنجاب' },
+    ],
+  },
 ]
 
 export function PricesBand({ locale }: { locale: Locale }) {
@@ -56,7 +65,7 @@ export function PricesBand({ locale }: { locale: Locale }) {
             <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
           </Link>
         </div>
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {GROUPS.map((g) => (
             <div key={g.en}>
               <p className="eyebrow mb-2">{isUr ? g.ur : g.en}</p>
