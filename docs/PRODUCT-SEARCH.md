@@ -121,7 +121,7 @@ Watchdog (`apps/agents/src/watchdog.ts`, new problems, same incident path):
 - Public store pages only; robots.txt obeyed; user agent `ZaviyaBot/1.0` (Zaviya bot with contact page); no login, no bot-detection bypass, no UA spoofing.
 - Structured data first: Shopify `/products.json`, WooCommerce `/wp-json/wc/store/v1/products`, JSON-LD `Product`/`Offer`, sitemaps. HTML scraping only
   as a last resort per store with a tested parser.
-- Never a source: PriceOye, Qeemat, WhatMobile, PriceMeter or any other price-comparison site. Marketplaces (Daraz and similar) only through an official API or feed.
+- Never a source: PriceOye, Qeemat, WhatMobile, PriceMeter or any other price-comparison site. Marketplaces (Daraz and similar) only through an official API or feed. **Exception, Waleed's order 2 Dec 2026: Daraz** public category listings that its robots.txt allows (`/<category>/?ajax=true`, never `/catalog/`), 14 electronics categories, 25 pages each, 6 s apart, name/price/stock/picture/link only, linking back. Daraz's terms grant personal use only, so this is a business risk Waleed accepted; move to the Daraz affiliate feed if we get one, and stop at once if Daraz objects or blocks.
 - Images only from the store's own listing, shown with a link to the store. Never copied from competitors; never re-hosted.
 - Phone specifications only from the official manufacturer page (display, chipset, RAM/storage variants, camera, battery, charging, OS, bands, dimensions,
   launch date); Pakistan price only from an official source or the store's own listing. The phones module (`apps/worker/src/phones`) already reads official pages and
