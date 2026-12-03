@@ -15,7 +15,18 @@ import { breadcrumbJsonLd, dataPageJsonLd, faqJsonLd } from '@/lib/seo'
 import { formatChange, formatNumber, formatPktTime, todayPktDate } from '@/lib/format'
 import { localePath, t } from '@/lib/i18n'
 
-export default function DataPageView({ locale, page, slug, pastDays = [] }: { locale: Locale; page: DataPageFull; slug: string; pastDays?: { date: string; label: string; href: string }[] }) {
+type Change = { date: string; label: string; href: string; value: number; change: number }
+
+/** Litres to fill a typical tank: how Pakistanis feel a petrol change */
+const TANKS = [
+  { en: '70cc motorcycle', ur: '70 سی سی موٹر سائیکل', litres: 8 },
+  { en: '125cc motorcycle', ur: '125 سی سی موٹر سائیکل', litres: 12 },
+  { en: '660cc car (Alto)', ur: '660 سی سی گاڑی (آلٹو)', litres: 27 },
+  { en: '1000cc car (Cultus)', ur: '1000 سی سی گاڑی (کلٹس)', litres: 35 },
+  { en: '1300cc car (City, Corolla)', ur: '1300 سی سی گاڑی (سٹی، کرولا)', litres: 45 },
+]
+
+export default function DataPageView({ locale, page, slug, pastDays = [], changes = [] }: { locale: Locale; page: DataPageFull; slug: string; pastDays?: { date: string; label: string; href: string }[]; changes?: Change[] }) {
   const d = t(locale)
   const isUr = locale === 'ur'
   const h = page.headline
@@ -122,6 +133,50 @@ export default function DataPageView({ locale, page, slug, pastDays = [] }: { lo
           <p className="mt-4 text-xs leading-relaxed text-fg-subtle">
             <strong className="text-fg-muted">{d.source}:</strong> {page.source}
           </p>
+
+          {page.key === 'petrol' && h && (
+            <section className="mt-8 card-surface p-5 md:p-6">
+              <SectionHeader title={isUr ? 'ٹنکی بھروانے کا خرچ آج' : 'Cost to fill a tank today'} />
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-start text-fg-muted">
+                    <th className="py-2 text-start font-semibold">{isUr ? 'گاڑی' : 'Vehicle'}</th>
+                    <th className="py-2 text-end font-semibold">{isUr ? 'لیٹر' : 'Litres'}</th>
+                    <th className="py-2 text-end font-semibold">{isUr ? 'خرچ' : 'Cost'}</th>
+                    {h.change !== 0 ? <th className="py-2 text-end font-semibold">{isUr ? 'فرق' : 'Change'}</th> : null}
+                  </tr>
+                </thead>
+                <tbody>
+                  {TANKS.map((tk) => (
+                    <tr key={tk.en} className="border-t border-border">
+                      <td className="py-2">{isUr ? tk.ur : tk.en}</td>
+                      <td className="py-2 text-end tabular-nums">{tk.litres}</td>
+                      <td className="py-2 text-end font-bold tabular-nums">Rs {formatNumber(Math.round(tk.litres * h.value))}</td>
+                      {h.change !== 0 ? <td className="py-2 text-end tabular-nums">{h.change > 0 ? '+' : '−'}Rs {formatNumber(Math.abs(Math.round(tk.litres * h.change)))}</td> : null}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-2 text-xs text-fg-subtle">{isUr ? 'اندازہ: پوری ٹنکی خالی سے بھری، آج کی سرکاری قیمت پر۔' : 'Estimate: a typical tank filled from empty at today’s notified price.'}</p>
+            </section>
+          )}
+
+          {changes.length > 0 && (
+            <section className="mt-8 card-surface p-5 md:p-6">
+              <SectionHeader title={isUr ? 'قیمت کب کب بدلی' : `Every change in the ${page.key === 'petrol' ? 'petrol price' : page.key === 'gold' ? 'gold rate' : 'dollar rate'}`} />
+              <ul className="divide-y divide-border text-sm">
+                {changes.map((c) => (
+                  <li key={c.date} className="flex items-center justify-between gap-3 py-2">
+                    <Link href={c.href} className="font-semibold hover:text-accent">{c.label}</Link>
+                    <span dir="ltr" className="tabular-nums">
+                      <strong>Rs {formatNumber(c.value)}</strong>{' '}
+                      <span className={c.change > 0 ? 'text-rose-600' : 'text-emerald-600'}>({c.change > 0 ? '+' : '−'}{formatNumber(Math.abs(c.change))})</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {pastDays.length > 0 && !isUr && (
             <section className="my-8">
