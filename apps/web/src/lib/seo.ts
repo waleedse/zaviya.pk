@@ -292,6 +292,20 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
   }
 }
 
+/** Daily rate pages (petrol, gold, dollar): a WebPage with dateModified so Google sees the "today" page is fresh. */
+export function dataPageJsonLd(page: { title: string; intro?: string | null; updatedAt?: string | null }, path: string, locale: Locale) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: page.title,
+    ...(page.intro ? { description: page.intro } : {}),
+    url: absoluteUrl(path),
+    inLanguage: locale === 'ur' ? 'ur-PK' : 'en-PK',
+    ...(page.updatedAt ? { dateModified: page.updatedAt } : {}),
+    publisher: { '@id': organizationId() },
+  }
+}
+
 export function newsArticleJsonLd(article: ArticleFull, locale: Locale) {
   const path = article.href.replace(/^\/ur/, '') || article.href
   return {

@@ -11,7 +11,7 @@ import Link from 'next/link'
 import { Coins, DollarSign, Fuel } from 'lucide-react'
 import { SectionHeader } from '@/components/home/SectionHeader'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { breadcrumbJsonLd, faqJsonLd } from '@/lib/seo'
+import { breadcrumbJsonLd, dataPageJsonLd, faqJsonLd } from '@/lib/seo'
 import { formatChange, formatNumber, formatPktTime, todayPktDate } from '@/lib/format'
 import { localePath, t } from '@/lib/i18n'
 
@@ -33,6 +33,7 @@ export default function DataPageView({ locale, page, slug, pastDays = [] }: { lo
             { name: d.nav.home, url: localePath(locale, '/') },
             { name: page.title, url: isUr ? `/ur/${slug}` : `/${slug}` },
           ]),
+          dataPageJsonLd(page, isUr ? `/ur/${slug}` : `/${slug}`, locale),
           ...(page.faqs.length ? [faqJsonLd(page.faqs)] : []),
         ]}
       />
