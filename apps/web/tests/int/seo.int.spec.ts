@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import robots from '@/app/robots'
 import { newsSitemapEntry } from '@/lib/news-sitemap'
-import { newsArticleJsonLd, organizationJsonLd, logoUrl, brandedTitle, buildPageMetadata, websiteJsonLd } from '@/lib/seo'
+import { dataPageJsonLd, newsArticleJsonLd, organizationJsonLd, logoUrl, brandedTitle, buildPageMetadata, websiteJsonLd } from '@/lib/seo'
 
 const SITE = 'https://zaviya.pk'
 
@@ -83,5 +83,20 @@ describe('brand in titles and schema (ZAV-125)', () => {
     expect(site.name).toBe('Zaviya')
     expect(site.alternateName).toEqual(['Zaviya.pk', 'Zaviya PK', 'زاویہ', 'Zaviya News'])
     expect(newsArticleJsonLd(base as never, 'en').publisher.name).toBe('Zaviya')
+  })
+})
+
+describe('daily rate page schema', () => {
+  it('emits a WebPage with dateModified and the right language', () => {
+    const ld = dataPageJsonLd({ title: 'Petrol Price Today in Pakistan', intro: 'Official OGRA rates', updatedAt: '2026-12-03T05:32:26.952Z' }, '/ur/petrol-price-today-pakistan', 'ur')
+    expect(ld['@type']).toBe('WebPage')
+    expect(ld.dateModified).toBe('2026-12-03T05:32:26.952Z')
+    expect(ld.inLanguage).toBe('ur-PK')
+    expect(ld.url).toMatch(/\/ur\/petrol-price-today-pakistan$/)
+  })
+  it('omits dateModified when the page has no update time', () => {
+    const ld = dataPageJsonLd({ title: 'Gold Rate Today in Pakistan' }, '/gold-rate-today-pakistan', 'en')
+    expect('dateModified' in ld).toBe(false)
+    expect('description' in ld).toBe(false)
   })
 })
