@@ -4,7 +4,12 @@
  * Paths go up to four levels ("Electronics > Audio > Earbuds & headphones > Wireless earbuds"); every level is a page (/prices/c/<slugs>).
  */
 /** Bump when RULES change: the sync classifies every listing again */
-export const TAXONOMY_VERSION = 4
+export const TAXONOMY_VERSION = 5
+
+const ACC = String.raw`(bags?|backpacks?|sleeves?|cases?|covers?|stands?|skins?|chargers?|adapters?|batter(?:y|ies)|keyboards?|mouse|mice|cooling|coolers?|cooling pad|screen protectors?|rollers?|memory|ram|ssd|locks?|hubs?|dock(?:ing)?(?: station)?|accessor(?:y|ies)|table|desk|tray|cleaner|cleaning kit|privacy filter)`
+const LAP = String.raw`(laptops?|notebooks?|macbooks?|chromebooks?)`
+/** "laptop bag", "bag for 15.6 inch laptops", "wireless mouse for laptop, PC" (not "laptop with free bag": the laptop comes first and has specs) */
+const LAPTOP_ACCESSORY = new RegExp(String.raw`\b${LAP}\s+${ACC}\b|\b${ACC}\b[^|]{0,60}\b(for|fits?|compatible with|upto|up to)\b[^|]{0,30}\b${LAP}\b|\b(mouse|mice|keyboards?|ddr[345]|laptop memory|ram)\b[^|]{0,40}\b${LAP}\b|\b${LAP}\b[^|]{0,20}\b(memory|ram)\s+\d`, 'i')
 
 const RULES: [string, RegExp][] = [
   // pharmacy first: "TAB 500MG", "SYP", "SACHET" titles would otherwise land in tablets, oil or snacks
@@ -24,7 +29,8 @@ const RULES: [string, RegExp][] = [
   ['Electronics > Mobile phones > Keypad phones', /\b(keypad phone|feature phone|nokia (105|106|110|130|150|2660|3310)|itel (it|ace)\d*|qmobile|g'?five)\b/i],
   ['Electronics > Mobile phones > Smartphones', /\b(iphone|galaxy [asmz]\d+|galaxy (note|fold|flip)|redmi|poco|infinix|tecno|vivo|oppo|realme|honor|itel|nokia|pixel \d|oneplus|sparx|zte|moto [eg]\d|smart ?phones?|mobile phones?)\b/i],
   ['Electronics > Tablets', /\b(ipad|tablets?|galaxy tab|redmi pad)\b/i],
-  // computers
+  // computers. Laptop accessories first: "Targus 16 inch laptop backpack", "Wireless mouse for laptop, PC" are not laptops (4 Dec: 1,100 of them sat in Laptops)
+  ['Electronics > Computer accessories > Other accessories', LAPTOP_ACCESSORY],
   ['Electronics > Laptops > MacBooks', /\b(macbook)\b/i],
   ['Electronics > Laptops > Gaming laptops', /\b(gaming laptop|rog|tuf gaming|legion|predator|nitro|omen|alienware|katana|victus)\b/i],
   ['Electronics > Laptops > Everyday & business', /\b(laptops?|notebooks?|chromebook|thinkpad|ideapad|vivobook|zenbook|inspiron|latitude|elitebook|probook|aspire|pavilion|vostro)\b/i],
@@ -161,6 +167,14 @@ export const ALL_CATEGORY_PATHS: string[] = (() => {
 
 /** Our category path for a listing, or null when no rule places it ("Other"). The store's own label counts first, then the title. */
 export function categorize(title: string, storeLabel = ''): string | null {
+  // a store label like "Laptops" must not pull a laptop bag or mouse into Laptops: the title's accessory words win
+  // a real laptop names its processor ("Core i5 6th generation", "Ryzen 5", "Celeron", "M4"); that title stays a laptop even if it says "bag free"
+  const laptopSpec = /\b(core ?i[3579]|i[3579][- ]\d|ryzen|celeron|pentium|\d+(st|nd|rd|th) gen(eration)?|apple m[1-5])\b/i.test(title)
+  // ...and its words "charging", "bag" or "cable" must not send it to phone accessories either
+  if (laptopSpec) for (const [path, re] of RULES) if (path.startsWith('Electronics > Laptops') && re.test(title)) return path
+  if (!laptopSpec && /\b(laptops?|notebooks?|macbooks?)\b/i.test(storeLabel) && /\b(mouse|mice|keyboards?)\b/i.test(title)) return 'Electronics > Computer accessories > Keyboards & mice'
+  if (!laptopSpec && LAPTOP_ACCESSORY.test(title)) return /\b(mouse|mice|keyboards?)\b/i.test(title) ? 'Electronics > Computer accessories > Keyboards & mice' : /\b(ram|ssd|memory|ddr[345])\b/i.test(title) ? 'Electronics > Computer accessories > Storage & memory' : 'Electronics > Computer accessories > Other accessories'
+  if (/\b(notepad|diary|spiral notebook|exercise book)\b/i.test(title)) return 'Stationery & books > Stationery'
   const label = storeLabel.trim()
   if (label) for (const [path, re] of RULES) if (re.test(label)) return path
   for (const [path, re] of RULES) if (re.test(title)) return path
