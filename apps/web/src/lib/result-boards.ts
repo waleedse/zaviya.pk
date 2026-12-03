@@ -209,3 +209,17 @@ export function matchResultBoards(text: string): BoardMatch[] {
 export function boardNewsKeywords(board: BoardDef): string[] {
   return board.keywords.filter((k) => k.length >= 4)
 }
+
+const ORD: Record<ResultClass, string> = { 9: '9th', 10: '10th', 11: '11th', 12: '12th' } as Record<ResultClass, string>
+const shortDay = (d: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${d}T12:00:00Z`))
+
+/**
+ * Title as people search it (4 Dec 2026, autocomplete gl=pk: "9th class result 2026 lahore board", "result 2026 2nd annual"):
+ * "BISE Lahore 9th Class Supplementary Result 2026 (Expected 8 Dec): How to Check" / "...: Announced, Check by Roll Number"
+ */
+export function classPageTitle(boardName: string, e: Pick<ExamView, 'classLevel' | 'session' | 'year' | 'status' | 'expectedDate' | 'announcedDate'>): string {
+  const base = `${boardName} ${ORD[e.classLevel as ResultClass] ?? `Class ${e.classLevel}`} Class ${e.session === 'supplementary' ? 'Supplementary ' : ''}Result ${e.year}`
+  if (e.status === 'announced') return `${base}: Announced${e.announcedDate ? ` ${shortDay(e.announcedDate)}` : ''}, Check by Roll Number`
+  if (e.status === 'expected' && e.expectedDate) return `${base} (Expected ${shortDay(e.expectedDate)}): How to Check`
+  return `${base}: Date and How to Check`
+}

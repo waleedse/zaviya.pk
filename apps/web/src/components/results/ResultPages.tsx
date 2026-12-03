@@ -18,6 +18,7 @@ import {
   statusText,
   type ExamView,
   type ResultClass,
+  classPageTitle,
 } from '@/lib/result-boards'
 import type { BoardView, NewsLink } from '@/lib/results-data'
 import { boardFaqs, classFaqs, exTable, FAKE_SITE_WARNING, lastUpdated, officialLink } from '@/lib/results-content'
@@ -344,7 +345,7 @@ export function ClassPage({ board, classLevel, exams, year, news }: { board: Boa
         )}
       />
       <PageHero
-        title={`${board.name} Class ${classLevel} Result ${year}: Date and How to Check`}
+        title={classPageTitle(board.name, head)}
         description={`${CLASS_LABEL[classLevel]}: result date, official link and roll number check for ${board.name}.`}
         crumbs={[{ label: 'Home', href: '/' }, { label: 'Results', href: resultsPath() }, { label: board.name, href: boardPath(board.slug) }, { label: `Class ${classLevel}` }]}
         icon={GraduationCap}
