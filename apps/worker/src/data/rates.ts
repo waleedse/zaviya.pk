@@ -106,6 +106,9 @@ export function extractFuelPrices(text: string): { petrol?: number; hsd?: number
   for (const m of t.matchAll(PRICE_RE)) {
     const value = Number(m[1] ?? m[2])
     if (!(value > 150 && value < 500)) continue
+    // "cut from Rs312 to Rs311": the number after "from" (or "was", "previous") is the old price
+    const lead = t.slice(Math.max(0, (m.index ?? 0) - 14), m.index ?? 0).toLowerCase()
+    if (/\b(from|was|previous(ly)?|earlier|old)\b[^\d]*$/.test(lead)) continue
     // The fuel named closest before the number is the one it belongs to.
     const before = t.slice(Math.max(0, (m.index ?? 0) - 80), m.index ?? 0).toLowerCase()
     const lastIdx = (re: RegExp) => Math.max(-1, ...[...before.matchAll(re)].map((x) => x.index ?? -1))
@@ -115,6 +118,24 @@ export function extractFuelPrices(text: string): { petrol?: number; hsd?: number
     else if (p > d && !out.petrol) out.petrol = value
   }
   return out
+}
+
+/**
+ * Prices now change almost daily (1, 2, 3 and 4 Dec 2026), so the most-reported number over 10 days is often an old one.
+ * Of the numbers that 2+ outlets agree on, take the one whose newest report is the most recent (ties: more outlets).
+ */
+export function latestAgreedValue(values: { value: number; outlet: string; at: number }[]): number | null {
+  const by = new Map<number, { outlets: Set<string>; newest: number }>()
+  for (const v of values) {
+    const e = by.get(v.value) ?? { outlets: new Set<string>(), newest: 0 }
+    e.outlets.add(v.outlet)
+    e.newest = Math.max(e.newest, v.at)
+    by.set(v.value, e)
+  }
+  // a report counts as "newest" only to the hour, so two outlets an hour apart do not flip the answer
+  const ok = [...by.entries()].filter(([, e]) => e.outlets.size >= 2)
+  ok.sort((a, b) => Math.floor(b[1].newest / 3_600_000) - Math.floor(a[1].newest / 3_600_000) || b[1].outlets.size - a[1].outlets.size)
+  return ok[0]?.[0] ?? null
 }
 
 /** A price only counts when two different outlets report the same number. */
@@ -148,15 +169,16 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
       .filter((i) => i.isoDate && Date.now() - new Date(i.isoDate).getTime() < 10 * 86_400_000)
       .sort((a, b) => new Date(b.isoDate!).getTime() - new Date(a.isoDate!).getTime())
       .slice(0, 25)
-    const petrol: { value: number; outlet: string }[] = []
-    const hsd: { value: number; outlet: string }[] = []
+    const petrol: { value: number; outlet: string; at: number }[] = []
+    const hsd: { value: number; outlet: string; at: number }[] = []
     for (const i of items) {
       const outlet = (i.title ?? '').split(' - ').pop() ?? 'unknown'
       const found = extractFuelPrices(`${i.title ?? ''} ${i.contentSnippet ?? ''}`)
-      if (found.petrol) petrol.push({ value: found.petrol, outlet })
-      if (found.hsd) hsd.push({ value: found.hsd, outlet })
+      const at = new Date(i.isoDate!).getTime()
+      if (found.petrol) petrol.push({ value: found.petrol, outlet, at })
+      if (found.hsd) hsd.push({ value: found.hsd, outlet, at })
     }
-    return { petrol: agreedValue(petrol) ?? undefined, hsd: agreedValue(hsd) ?? undefined }
+    return { petrol: latestAgreedValue(petrol) ?? undefined, hsd: latestAgreedValue(hsd) ?? undefined }
   } catch (e) {
     logger.debug({ err: e }, 'fuel-from-news failed')
     return null

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseForexPk, goldTable, extractFuelPrices, agreedValue } from './rates.js'
+import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue } from './rates.js'
 
 describe('rates', () => {
   it('parses forex.pk rows', () => {
@@ -21,5 +21,28 @@ describe('rates', () => {
   it('requires two outlets to agree', () => {
     expect(agreedValue([{ value: 254.63, outlet: 'Dawn' }])).toBeNull()
     expect(agreedValue([{ value: 254.63, outlet: 'Dawn' }, { value: 254.63, outlet: 'Geo' }, { value: 250, outlet: 'X' }])).toBe(254.63)
+  })
+})
+
+describe('fuel prices that change daily (4 Dec 2026)', () => {
+  it('reads the new price, not the "from" price', () => {
+    expect(extractFuelPrices('Petrol price cut by Rs1 per litre from Rs312 to Rs311; diesel up by Rs2 to Rs342')).toEqual({ petrol: 311, hsd: 342 })
+    expect(extractFuelPrices('Petrol at Rs311, diesel at Rs342 from 4 December 2026')).toEqual({ petrol: 311, hsd: 342 })
+  })
+  it('takes the newest price two outlets agree on', () => {
+    const h = 3_600_000
+    const t = 1_800_000_000_000
+    const v = [
+      { value: 310, outlet: 'A', at: t - 72 * h },
+      { value: 310, outlet: 'B', at: t - 70 * h },
+      { value: 310, outlet: 'C', at: t - 60 * h },
+      { value: 312, outlet: 'D', at: t - 30 * h },
+      { value: 312, outlet: 'E', at: t - 29 * h },
+      { value: 311, outlet: 'F', at: t - 3 * h },
+      { value: 311, outlet: 'G', at: t - 2 * h },
+      { value: 309, outlet: 'H', at: t - 1 * h },
+    ]
+    expect(latestAgreedValue(v)).toBe(311)
+    expect(latestAgreedValue([{ value: 309, outlet: 'H', at: t }])).toBeNull()
   })
 })
