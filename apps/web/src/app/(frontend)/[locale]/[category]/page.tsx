@@ -3,6 +3,7 @@ import { CATEGORIES, type Locale } from '@zaviya/shared'
 import { getDataPage } from '@/lib/queries'
 import { parseLocale } from '@/lib/locale'
 import { buildPageMetadata, dataPageSlugToKey, SECTION_SEO } from '@/lib/seo'
+import { dataPageDescription, dataPageTitle } from '@/lib/data-page-seo'
 
 export const revalidate = 60
 
@@ -21,8 +22,9 @@ export async function generateMetadata({ params }: Props) {
     const page = await getDataPage(locale, dataKey)
     return buildPageMetadata({
       locale,
-      title: `${page.title}${page.headline ? ` (${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' })})` : ''}`,
-      description: (page.intro ?? page.source).slice(0, 160),
+      // "Petrol Price Today in Pakistan, 4 December 2026: Rs 311 (diesel Rs 342)": the figure and the date people search for
+      title: dataPageTitle(page),
+      description: dataPageDescription(page),
       enPath: `/${category}`,
       urPath: `/ur/${category}`,
       // An empty rates page is thin content: keep it out of Google until real data exists.
