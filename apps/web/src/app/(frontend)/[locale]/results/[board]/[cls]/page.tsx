@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import { ClassPage } from '@/components/results/ResultPages'
 import { englishOnly } from '@/lib/english-only'
 import { parseLocale } from '@/lib/locale'
-import { boardDefBySlug, classPath, parseClassSegment } from '@/lib/result-boards'
+import { boardDefBySlug, classPageTitle, classPath, headlineExam, parseClassSegment } from '@/lib/result-boards'
 import { resultYear } from '@/lib/results-content'
 import { getBoard, getBoardNews, getExams } from '@/lib/results-data'
 import { buildPageMetadata } from '@/lib/seo'
@@ -25,10 +25,12 @@ export async function generateMetadata({ params }: Props) {
   const r = resolve(await params)
   if (!r) return {}
   const year = resultYear()
+  const head = headlineExam(await getExams().catch(() => []), r.def.slug, r.c, year)
+  const title = classPageTitle(r.def.name, head)
   return buildPageMetadata({
     locale: 'en',
-    title: `${r.def.name} Class ${r.c} Result ${year}: Date and How to Check`,
-    description: `${r.def.name} class ${r.c} result ${year}: the date with its source, the official link, and how to check by roll number.`,
+    title,
+    description: `${title}. ${head.status === 'announced' ? 'Official result link, roll number and SMS check, gazette and pass percentage from the board.' : 'Date with its source, official link, roll number and SMS check; this page updates the moment the board announces.'}`.slice(0, 160),
     enPath: classPath(r.def.slug, r.c),
   })
 }
