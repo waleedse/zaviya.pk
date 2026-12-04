@@ -143,13 +143,20 @@ const pktDay = (ms: number) => new Date(ms + 5 * 3_600_000).toISOString().slice(
 
 /** "Petrol price in Pakistan from 5 December: Rs311" -> the day the price takes effect (YYYY-MM-DD, PKT). */
 export function effectiveDate(text: string, publishedMs: number): string | null {
-  const m = text.match(/\bfrom\s+(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)(?:,?\s+(\d{4}))?/i)
-  if (!m) return null
-  const month = MONTHS.indexOf(m[2]!.toLowerCase())
+  const M = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
+  // "from 4 December", "from 4th December 2026", "from Dec 4", "for December 4"
+  const a = text.match(new RegExp(`\\b(?:from|for)\\s+(\\d{1,2})(?:st|nd|rd|th)?\\s+${M}\\b(?:,?\\s+(\\d{4}))?`, 'i'))
+  const b = a ? null : text.match(new RegExp(`\\b(?:from|for)\\s+${M}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?`, 'i'))
+  if (!a && !b) return null
+  const day = Number(a ? a[1] : b![2])
+  const mon = (a ? a[2] : b![1])!.toLowerCase().slice(0, 3)
+  const yr = a ? a[3] : b![3]
+  const month = MONTHS.findIndex((m) => m.startsWith(mon))
+  if (month < 0 || day < 1 || day > 31) return null
   const pub = new Date(publishedMs + 5 * 3_600_000)
-  let year = m[3] ? Number(m[3]) : pub.getUTCFullYear()
-  if (!m[3] && month < pub.getUTCMonth() - 6) year += 1 // "from 1 January" written in late December
-  return `${year}-${String(month + 1).padStart(2, '0')}-${String(Number(m[1])).padStart(2, '0')}`
+  let year = yr ? Number(yr) : pub.getUTCFullYear()
+  if (!yr && month < pub.getUTCMonth() - 6) year += 1 // "from 1 January" written in late December
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
 /**
@@ -157,10 +164,35 @@ export function effectiveDate(text: string, publishedMs: number): string | null 
  * Reports that name their effective day win over undated ones: the price in force today is the one with the latest
  * effective day that is not in the future; a later one is the announced next price.
  */
-export function datedFuel(values: { value: number; from: string }[], nowMs: number): { current?: { value: number; from: string }; next?: { value: number; from: string } } {
+export function datedFuel(
+  values: { value: number; from: string; outlet?: string; at?: number }[],
+  nowMs: number,
+  undated: { value: number; outlet: string; at: number }[] = [],
+): { current?: { value: number; from: string }; next?: { value: number; from: string } } {
+  // 4 Dec 2026: Investify auto-posted "from 4 December: Rs312" at midnight while UrduPoint, Profit, Hamariweb and
+  // Pakistan Today said 311 the night before. Per effective day: undated reports from the day before count as support,
+  // the value with most outlets wins, and a tie goes to the value whose latest report came BEFORE that day began
+  // (an announcement, not a restatement).
+  const dayStart = (d: string) => Date.parse(`${d}T00:00:00+05:00`)
+  const best = (from: string) => {
+    const start = dayStart(from)
+    const sup = new Map<number, { outlets: Set<string>; lastBefore: number }>()
+    const add = (value: number, outlet: string, at: number | undefined) => {
+      const e = sup.get(value) ?? { outlets: new Set<string>(), lastBefore: 0 }
+      e.outlets.add(outlet)
+      if (at !== undefined && at < start) e.lastBefore = Math.max(e.lastBefore, at)
+      sup.set(value, e)
+    }
+    values.filter((v) => v.from === from).forEach((v, i) => add(v.value, v.outlet ?? `#${i}`, v.at))
+    undated.filter((u) => u.at >= start - 86_400_000 && u.at < start + 86_400_000 && sup.has(u.value)).forEach((u) => add(u.value, u.outlet, u.at))
+    const ranked = [...sup.entries()].sort((a, b) => b[1].outlets.size - a[1].outlets.size || b[1].lastBefore - a[1].lastBefore)
+    return { value: ranked[0]![0], from }
+  }
   const today = pktDay(nowMs)
-  const sorted = [...values].sort((a, b) => b.from.localeCompare(a.from))
-  return { current: sorted.find((v) => v.from <= today), next: sorted.find((v) => v.from > today) }
+  const days = [...new Set(values.map((v) => v.from))].sort().reverse()
+  const cur = days.find((d) => d <= today)
+  const nxt = days.find((d) => d > today)
+  return { current: cur ? best(cur) : undefined, next: nxt ? best(nxt) : undefined }
 }
 
 /** A price only counts when two different outlets report the same number. */
@@ -186,32 +218,47 @@ const rss = new Parser()
 
 export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: number; petrolNext?: { value: number; from: string } } | null> {
   try {
-    const url = 'https://news.google.com/rss/search?q=%22petrol+price%22+%22per+litre%22+Pakistan+when:10d&hl=en-PK&gl=PK&ceid=PK:en'
-    const res = await fetch(url, { headers: { 'User-Agent': ZAVIYA_USER_AGENT }, signal: AbortSignal.timeout(20_000) })
-    if (!res.ok) return null
-    const feed = await rss.parseString(await res.text())
-    const items = (feed.items ?? [])
+    // Two searches: the 10-day "per litre" one, and a 3-day one that carries the dated level headlines
+    // ("Petrol falls to Rs311 per litre, diesel rises to Rs342 from Dec 4", UrduPoint, 4 Dec 2026)
+    const urls = [
+      'https://news.google.com/rss/search?q=%22petrol+price%22+%22per+litre%22+Pakistan+when:10d&hl=en-PK&gl=PK&ceid=PK:en',
+      'https://news.google.com/rss/search?q=petrol+diesel+price+Pakistan+when:3d&hl=en-PK&gl=PK&ceid=PK:en',
+    ]
+    const feeds = await Promise.all(
+      urls.map(async (url) => {
+        const res = await fetch(url, { headers: { 'User-Agent': ZAVIYA_USER_AGENT }, signal: AbortSignal.timeout(20_000) }).catch(() => null)
+        return res?.ok ? (await rss.parseString(await res.text())).items ?? [] : []
+      }),
+    )
+    const seen = new Set<string>()
+    const items = feeds
+      .flat()
       .filter((i) => i.isoDate && Date.now() - new Date(i.isoDate).getTime() < 10 * 86_400_000)
+      .filter((i) => !seen.has(i.title ?? '') && seen.add(i.title ?? ''))
       .sort((a, b) => new Date(b.isoDate!).getTime() - new Date(a.isoDate!).getTime())
-      .slice(0, 25)
+      .slice(0, 80)
+    if (!items.length) return null
     const petrol: { value: number; outlet: string; at: number }[] = []
     const hsd: { value: number; outlet: string; at: number }[] = []
-    const datedPetrol: { value: number; from: string }[] = []
+    const datedPetrol: { value: number; from: string; outlet: string; at: number }[] = []
+    const datedHsd: { value: number; from: string; outlet: string; at: number }[] = []
     for (const i of items) {
       const outlet = (i.title ?? '').split(' - ').pop() ?? 'unknown'
       const found = extractFuelPrices(`${i.title ?? ''} ${i.contentSnippet ?? ''}`)
       const at = new Date(i.isoDate!).getTime()
       const from = effectiveDate(i.title ?? '', at)
-      if (found.petrol && from) datedPetrol.push({ value: found.petrol, from })
+      if (found.petrol && from) datedPetrol.push({ value: found.petrol, from, outlet, at })
       else if (found.petrol) petrol.push({ value: found.petrol, outlet, at })
-      if (found.hsd) hsd.push({ value: found.hsd, outlet, at })
+      if (found.hsd && from) datedHsd.push({ value: found.hsd, from, outlet, at })
+      else if (found.hsd) hsd.push({ value: found.hsd, outlet, at })
     }
-    const dated = datedFuel(datedPetrol, Date.now())
+    const dated = datedFuel(datedPetrol, Date.now(), petrol)
     if (dated.next) logger.info({ next: dated.next }, 'fuel: next petrol price announced')
     // an undated "cut to Rs311" headline is usually tomorrow's price, so a report dated for today wins
     const current = dated.current?.value ?? latestAgreedValue(petrol) ?? undefined
     const petrolNext = dated.next && dated.next.value !== current ? dated.next : undefined
-    return { petrol: current, hsd: latestAgreedValue(hsd) ?? undefined, petrolNext }
+    const hsdDated = datedFuel(datedHsd, Date.now(), hsd)
+    return { petrol: current, hsd: hsdDated.current?.value ?? latestAgreedValue(hsd) ?? undefined, petrolNext }
   } catch (e) {
     logger.debug({ err: e }, 'fuel-from-news failed')
     return null

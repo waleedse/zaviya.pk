@@ -70,3 +70,32 @@ describe('fuel effective dates (4 Dec 2026: cut announced, in force from 5 Dec)'
 it('labels the announced day', () => {
   expect(nextLabel('2026-12-05')).toBe('5 December')
 })
+
+describe('fuel on 4 Dec 2026 (cut announced 3 Dec night, in force from 4 Dec)', () => {
+  const pub = Date.parse('2026-12-03T18:10:00Z')
+  it('reads other date forms', () => {
+    expect(effectiveDate('Petrol falls to Rs311 per litre, diesel rises to Rs342 from Dec 4 - UrduPoint', pub)).toBe('2026-12-04')
+    expect(effectiveDate('Petrol gets Rs1 cheaper, diesel price rises by Rs2 for December 4', pub)).toBe('2026-12-04')
+    expect(effectiveDate('Petrol Price Drops to Rs 311 per Liter, Diesel Rises to Rs 342 from December 4', pub)).toBe('2026-12-04')
+  })
+  it('takes the value most outlets give for the day', () => {
+    const v = [
+      { value: 312, from: '2026-12-04', outlet: 'Investify' },
+      { value: 311, from: '2026-12-04', outlet: 'Investify' },
+      { value: 311, from: '2026-12-04', outlet: 'UrduPoint' },
+      { value: 311, from: '2026-12-04', outlet: 'Hamariweb.com' },
+      { value: 310, from: '2026-12-03', outlet: 'Investify' },
+    ]
+    expect(datedFuel(v, Date.parse('2026-12-04T12:00:00Z')).current).toEqual({ value: 311, from: '2026-12-04' })
+  })
+})
+
+it('a midnight restatement loses a tie to the announcement made the night before (4 Dec 2026)', () => {
+  const v = [
+    { value: 312, from: '2026-12-04', outlet: 'Investify', at: Date.parse('2026-12-03T19:00:00Z') },
+    { value: 311, from: '2026-12-04', outlet: 'UrduPoint', at: Date.parse('2026-12-03T18:10:00Z') },
+  ]
+  expect(datedFuel(v, Date.parse('2026-12-04T12:00:00Z')).current).toEqual({ value: 311, from: '2026-12-04' })
+  const undated = [{ value: 311, outlet: 'Pakistan Today', at: Date.parse('2026-12-03T17:49:00Z') }]
+  expect(datedFuel([v[0]!], Date.parse('2026-12-04T12:00:00Z'), undated).current).toEqual({ value: 312, from: '2026-12-04' })
+})
