@@ -3,7 +3,7 @@
  * result, and which exam (classes, session, year) a link names. No network here, so it is unit tested.
  */
 
-export type WatchKind = 'result' | 'datesheet' | 'rollslip' | 'other'
+export type WatchKind = 'result' | 'notice' | 'datesheet' | 'rollslip' | 'other'
 export interface LinkInfo { kind: WatchKind; classes: (9 | 10 | 11 | 12)[]; session: 'annual' | 'supplementary' | null; year: number | null }
 export interface FoundLink { href: string; text: string }
 
@@ -39,7 +39,10 @@ export function classify(raw: string): LinkInfo {
       ? 'rollslip'
       : /admission|form|fee|registration|re-?checking|re-?totall?ing/.test(t)
         ? 'other'
-        : /result|gazette|position holder/.test(t)
+        : // "Press Note ... Regarding Result Announcement of SSC 2nd Annual 2026" (Sargodha, 1 Dec 2026) gives the DATE, not the result
+          /press note|regarding|notification|will be (announced|declared)|announcement date|result date|to be announced/.test(t)
+          ? 'notice'
+          : /result|gazette|position holder/.test(t)
           ? 'result'
           : 'other'
   const years = [...t.matchAll(/\b(20[2-3]\d)\b/g)].map((m) => Number(m[1]))

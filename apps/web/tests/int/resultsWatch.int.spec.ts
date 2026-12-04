@@ -32,4 +32,8 @@ describe('results watch: extractLinks', () => {
       { href: 'https://x.pk/a.pdf', text: 'Result SSC 2nd Annual 2026' },
     ])
   })
+  it('a press note about the result date is a notice, not the result (Sargodha 4 Dec 2026)', () => {
+    expect(classify('Press Note No.249-ACE(M) Dated 01-12-2026 Regarding Result Announcement of SSC 2nd Annual Examination 2026 NEW').kind).toBe('notice')
+    expect(classify('Result SSC (Part-I & II) 2nd Annual 2026').kind).toBe('result')
+  })
 })
