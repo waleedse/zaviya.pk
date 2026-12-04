@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel } from './rates.js'
+import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel } from './rates.js'
 
 describe('rates', () => {
   it('parses forex.pk rows', () => {
@@ -98,4 +98,23 @@ it('a midnight restatement loses a tie to the announcement made the night before
   expect(datedFuel(v, Date.parse('2026-12-04T12:00:00Z')).current).toEqual({ value: 311, from: '2026-12-04' })
   const undated = [{ value: 311, outlet: 'Pakistan Today', at: Date.parse('2026-12-03T17:49:00Z') }]
   expect(datedFuel([v[0]!], Date.parse('2026-12-04T12:00:00Z'), undated).current).toEqual({ value: 312, from: '2026-12-04' })
+})
+
+describe('evening announcement without a date (4 Dec 2026 22:06 PKT: petrol Rs313 from 5 Dec)', () => {
+  const undated = [
+    { value: 313, outlet: 'Bol News', at: Date.parse('2026-12-04T17:40:00Z') },
+    { value: 313, outlet: 'Bloom Pakistan', at: Date.parse('2026-12-04T17:48:00Z') },
+    { value: 311, outlet: 'Pakistan Today', at: Date.parse('2026-12-03T17:49:00Z') },
+  ]
+  const dated = { current: { value: 311, from: '2026-12-04' } }
+  it('applies from the next day', () => {
+    expect(agreedWithDay(undated)).toEqual({ value: 313, from: '2026-12-05' })
+  })
+  it('is the next price before midnight and today\'s price after', () => {
+    expect(pickFuel(dated, agreedWithDay(undated), Date.parse('2026-12-04T18:45:00Z'))).toEqual({ current: 311, next: { value: 313, from: '2026-12-05' } })
+    expect(pickFuel(dated, agreedWithDay(undated), Date.parse('2026-12-04T19:10:00Z'))).toEqual({ current: 313, next: undefined })
+  })
+  it('an older undated agreement does not beat a newer dated report', () => {
+    expect(pickFuel({ current: { value: 311, from: '2026-12-04' } }, { value: 312, from: '2026-12-03' }, Date.parse('2026-12-04T12:00:00Z')).current).toBe(311)
+  })
 })
