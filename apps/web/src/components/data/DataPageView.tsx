@@ -14,6 +14,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbJsonLd, dataPageJsonLd, faqJsonLd } from '@/lib/seo'
 import { formatChange, formatNumber, formatPktTime, todayPktDate } from '@/lib/format'
 import { localePath, t } from '@/lib/i18n'
+import { nextPetrol } from '@/lib/data-page-seo'
 
 type Change = { date: string; label: string; href: string; value: number; change: number }
 
@@ -96,6 +97,22 @@ export default function DataPageView({ locale, page, slug, pastDays = [], change
               {isUr ? 'تازہ ترین ریٹ جلد یہاں دستیاب ہوں گے۔' : 'Today’s rates will appear here as soon as the source publishes them.'}
             </div>
           )}
+
+          {page.key === 'petrol' && h && (() => {
+            const next = nextPetrol(page)
+            if (!next) return null
+            const diff = Math.round((next.value - h.value) * 100) / 100
+            return (
+              <section className="mt-6 rounded-[18px] border-2 border-accent bg-surface p-5">
+                <h2 className="font-display text-xl font-extrabold">{isUr ? `کل سے پیٹرول کی قیمت (${next.day})` : `Petrol price from tomorrow (${next.day})`}</h2>
+                <p dir="ltr" className="mt-2 text-lg tabular-nums">
+                  <strong>Rs {formatNumber(next.value)}</strong> {isUr ? 'فی لیٹر' : 'per litre'}{' '}
+                  {diff !== 0 ? <span className={diff > 0 ? 'text-rose-600' : 'text-emerald-600'}>({diff > 0 ? '+' : '−'}Rs {formatNumber(Math.abs(diff))})</span> : null}
+                </p>
+                <p className="mt-1 text-sm text-fg-muted">{isUr ? `آج کی قیمت Rs ${formatNumber(h.value)} ہے؛ نئی قیمت ${next.day} سے لاگو ہوگی۔` : `Today’s price stays Rs ${formatNumber(h.value)}; the announced price applies from ${next.day}.`}</p>
+              </section>
+            )
+          })()}
 
           {page.key === 'gold' && h && h.series === 'gold_24k_tola' && <GoldCalculator locale={locale} rate24kTola={h.value} />}
 
