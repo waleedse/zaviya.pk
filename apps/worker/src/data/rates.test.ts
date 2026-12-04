@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue } from './rates.js'
+import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel } from './rates.js'
 
 describe('rates', () => {
   it('parses forex.pk rows', () => {
@@ -44,5 +44,25 @@ describe('fuel prices that change daily (4 Dec 2026)', () => {
     ]
     expect(latestAgreedValue(v)).toBe(311)
     expect(latestAgreedValue([{ value: 309, outlet: 'H', at: t }])).toBeNull()
+  })
+})
+
+describe('fuel effective dates (4 Dec 2026: cut announced, in force from 5 Dec)', () => {
+  const pub = Date.parse('2026-12-03T19:00:00Z')
+  it('reads the effective day from a headline', () => {
+    expect(effectiveDate('Petrol price in Pakistan from 4 December: Rs312 per litre - Investify', pub)).toBe('2026-12-04')
+    expect(effectiveDate('Petrol at Rs311 from 5th December 2026', pub)).toBe('2026-12-05')
+    expect(effectiveDate('Petrol price in Pakistan from 1 January: Rs300', Date.parse('2026-12-31T19:00:00Z'))).toBe('2027-01-01')
+    expect(effectiveDate('Govt reduces petrol price by Re1 per litre', pub)).toBeNull()
+  })
+  it('keeps today\'s price until the announced one takes effect', () => {
+    const v = [
+      { value: 310, from: '2026-12-03' },
+      { value: 312, from: '2026-12-04' },
+      { value: 311, from: '2026-12-05' },
+    ]
+    expect(datedFuel(v, Date.parse('2026-12-04T03:00:00Z'))).toEqual({ current: { value: 312, from: '2026-12-04' }, next: { value: 311, from: '2026-12-05' } })
+    // 00:30 PKT on 5 Dec
+    expect(datedFuel(v, Date.parse('2026-12-04T19:30:00Z')).current).toEqual({ value: 311, from: '2026-12-05' })
   })
 })

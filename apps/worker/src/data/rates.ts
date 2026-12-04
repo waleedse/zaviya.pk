@@ -138,6 +138,31 @@ export function latestAgreedValue(values: { value: number; outlet: string; at: n
   return ok[0]?.[0] ?? null
 }
 
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+const pktDay = (ms: number) => new Date(ms + 5 * 3_600_000).toISOString().slice(0, 10)
+
+/** "Petrol price in Pakistan from 5 December: Rs311" -> the day the price takes effect (YYYY-MM-DD, PKT). */
+export function effectiveDate(text: string, publishedMs: number): string | null {
+  const m = text.match(/\bfrom\s+(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)(?:,?\s+(\d{4}))?/i)
+  if (!m) return null
+  const month = MONTHS.indexOf(m[2]!.toLowerCase())
+  const pub = new Date(publishedMs + 5 * 3_600_000)
+  let year = m[3] ? Number(m[3]) : pub.getUTCFullYear()
+  if (!m[3] && month < pub.getUTCMonth() - 6) year += 1 // "from 1 January" written in late December
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(Number(m[1])).padStart(2, '0')}`
+}
+
+/**
+ * Announcements come the day before the price takes effect (4 Dec 2026: Re1 cut announced in the morning, in force from 5 Dec).
+ * Reports that name their effective day win over undated ones: the price in force today is the one with the latest
+ * effective day that is not in the future; a later one is the announced next price.
+ */
+export function datedFuel(values: { value: number; from: string }[], nowMs: number): { current?: { value: number; from: string }; next?: { value: number; from: string } } {
+  const today = pktDay(nowMs)
+  const sorted = [...values].sort((a, b) => b.from.localeCompare(a.from))
+  return { current: sorted.find((v) => v.from <= today), next: sorted.find((v) => v.from > today) }
+}
+
 /** A price only counts when two different outlets report the same number. */
 export function agreedValue(values: { value: number; outlet: string }[]): number | null {
   const byValue = new Map<number, Set<string>>()
@@ -171,14 +196,20 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
       .slice(0, 25)
     const petrol: { value: number; outlet: string; at: number }[] = []
     const hsd: { value: number; outlet: string; at: number }[] = []
+    const datedPetrol: { value: number; from: string }[] = []
     for (const i of items) {
       const outlet = (i.title ?? '').split(' - ').pop() ?? 'unknown'
       const found = extractFuelPrices(`${i.title ?? ''} ${i.contentSnippet ?? ''}`)
       const at = new Date(i.isoDate!).getTime()
-      if (found.petrol) petrol.push({ value: found.petrol, outlet, at })
+      const from = effectiveDate(i.title ?? '', at)
+      if (found.petrol && from) datedPetrol.push({ value: found.petrol, from })
+      else if (found.petrol) petrol.push({ value: found.petrol, outlet, at })
       if (found.hsd) hsd.push({ value: found.hsd, outlet, at })
     }
-    return { petrol: latestAgreedValue(petrol) ?? undefined, hsd: latestAgreedValue(hsd) ?? undefined }
+    const dated = datedFuel(datedPetrol, Date.now())
+    if (dated.next) logger.info({ next: dated.next }, 'fuel: next petrol price announced')
+    // an undated "cut to Rs311" headline is usually tomorrow's price, so a report dated for today wins
+    return { petrol: dated.current?.value ?? latestAgreedValue(petrol) ?? undefined, hsd: latestAgreedValue(hsd) ?? undefined }
   } catch (e) {
     logger.debug({ err: e }, 'fuel-from-news failed')
     return null
@@ -221,7 +252,7 @@ export async function collectRates(): Promise<{ points: RatePoint[]; snapshots: 
     snapshots.push({ key: 'gold', table })
   }
   if (fuel?.petrol) {
-    points.push({ series: 'petrol_super', value: fuel.petrol, unit: 'PKR/litre', source: 'Govt notification as reported by 2+ outlets', observedAt: now })
+    points.push({ series: 'petrol_super', value: fuel.petrol, unit: 'PKR/litre', source: 'Govt notification (effective-date reports, else 2+ outlets)', observedAt: now })
   }
   if (fuel?.hsd) {
     points.push({ series: 'hsd', value: fuel.hsd, unit: 'PKR/litre', source: 'Govt notification as reported by 2+ outlets', observedAt: now })
