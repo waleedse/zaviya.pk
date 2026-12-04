@@ -195,6 +195,34 @@ export function datedFuel(
   return { current: cur ? best(cur) : undefined, next: nxt ? best(nxt) : undefined }
 }
 
+/**
+ * The newest value 2+ outlets agree on, with the day it applies: Pakistani fuel prices are announced in the evening
+ * (4 Dec 2026, 22:06 PKT: petrol Rs313, diesel Rs341) and apply from the next midnight; a morning report is that day's.
+ */
+export function agreedWithDay(values: { value: number; outlet: string; at: number }[]): { value: number; from: string } | null {
+  const value = latestAgreedValue(values)
+  if (value === null) return null
+  const at = Math.min(...values.filter((v) => v.value === value).map((v) => v.at).filter((t, _, all) => t >= Math.max(...all) - 6 * 3_600_000))
+  const pkt = new Date(at + 5 * 3_600_000)
+  const from = pkt.getUTCHours() >= 12 ? pktDay(at + 24 * 3_600_000) : pktDay(at)
+  return { value, from }
+}
+
+/** Dated reports vs the newest undated agreement: the one that applies latest (but not in the future) is today's price. */
+export function pickFuel(
+  dated: { current?: { value: number; from: string }; next?: { value: number; from: string } },
+  undated: { value: number; from: string } | null,
+  nowMs: number,
+): { current?: number; next?: { value: number; from: string } } {
+  const today = pktDay(nowMs)
+  let current = dated.current
+  let next = dated.next
+  if (undated && undated.from <= today && (!current || undated.from > current.from)) current = undated
+  if (undated && undated.from > today && (!next || undated.from >= next.from)) next = undated
+  const cur = current?.value
+  return { current: cur, next: next && next.value !== cur ? next : undefined }
+}
+
 /** A price only counts when two different outlets report the same number. */
 export function agreedValue(values: { value: number; outlet: string }[]): number | null {
   const byValue = new Map<number, Set<string>>()
@@ -252,13 +280,11 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
       if (found.hsd && from) datedHsd.push({ value: found.hsd, from, outlet, at })
       else if (found.hsd) hsd.push({ value: found.hsd, outlet, at })
     }
-    const dated = datedFuel(datedPetrol, Date.now(), petrol)
-    if (dated.next) logger.info({ next: dated.next }, 'fuel: next petrol price announced')
-    // an undated "cut to Rs311" headline is usually tomorrow's price, so a report dated for today wins
-    const current = dated.current?.value ?? latestAgreedValue(petrol) ?? undefined
-    const petrolNext = dated.next && dated.next.value !== current ? dated.next : undefined
-    const hsdDated = datedFuel(datedHsd, Date.now(), hsd)
-    return { petrol: current, hsd: hsdDated.current?.value ?? latestAgreedValue(hsd) ?? undefined, petrolNext }
+    const now = Date.now()
+    const p = pickFuel(datedFuel(datedPetrol, now, petrol), agreedWithDay(petrol), now)
+    if (p.next) logger.info({ next: p.next }, 'fuel: next petrol price announced')
+    const d = pickFuel(datedFuel(datedHsd, now, hsd), agreedWithDay(hsd), now)
+    return { petrol: p.current, hsd: d.current, petrolNext: p.next }
   } catch (e) {
     logger.debug({ err: e }, 'fuel-from-news failed')
     return null
