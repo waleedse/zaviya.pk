@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dataPageDescription, dataPageTitle, priceChanges } from '@/lib/data-page-seo'
+import { nextPetrol as _np } from '@/lib/data-page-seo'
 
 const petrol = {
   key: 'petrol' as const,
@@ -42,5 +43,24 @@ describe('result page titles', () => {
   it('say 9th class, supplementary and the status', () => {
     expect(classPageTitle('BISE Lahore', { classLevel: 9 as never, session: 'supplementary', year: 2026, status: 'expected', expectedDate: '2026-12-08' })).toBe('BISE Lahore 9th Class Supplementary Result 2026 (Expected 8 Dec): How to Check')
     expect(classPageTitle('BISE Lahore', { classLevel: 10 as never, session: 'annual', year: 2026, status: 'announced', announcedDate: '2026-07-29' })).toBe('BISE Lahore 10th Class Result 2026: Announced 29 Jul, Check by Roll Number')
+  })
+})
+
+describe('announced next petrol price (4 Dec 2026: Rs 311 from 5 December)', () => {
+  const page = {
+    key: 'petrol',
+    title: 'Petrol Price Today in Pakistan',
+    headline: { value: 312, change: 0, label: 'Petrol (Super)' },
+    table: [
+      { label: 'Petrol (Super)', values: { price: 312 } },
+      { label: 'Petrol (Super) from 5 December (announced)', values: { price: 311 } },
+    ],
+    intro: '',
+    source: '',
+  } as any
+  it('reads the row and puts it in the title', () => {
+    expect(_np(page)).toEqual({ value: 311, day: '5 December' })
+    expect(dataPageTitle(page, new Date('2026-12-04T09:00:00Z'))).toBe('Petrol Price Today in Pakistan, 4 December 2026: Rs 312, from 5 Dec Rs 311')
+    expect(dataPageDescription(page, new Date('2026-12-04T09:00:00Z'))).toContain('From 5 December: Rs 311 (announced).')
   })
 })

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel } from './rates.js'
+import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel } from './rates.js'
 
 describe('rates', () => {
   it('parses forex.pk rows', () => {
@@ -65,4 +65,8 @@ describe('fuel effective dates (4 Dec 2026: cut announced, in force from 5 Dec)'
     // 00:30 PKT on 5 Dec
     expect(datedFuel(v, Date.parse('2026-12-04T19:30:00Z')).current).toEqual({ value: 311, from: '2026-12-05' })
   })
+})
+
+it('labels the announced day', () => {
+  expect(nextLabel('2026-12-05')).toBe('5 December')
 })

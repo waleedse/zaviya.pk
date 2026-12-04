@@ -184,7 +184,7 @@ export function agreedValue(values: { value: number; outlet: string }[]): number
 
 const rss = new Parser()
 
-export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: number } | null> {
+export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: number; petrolNext?: { value: number; from: string } } | null> {
   try {
     const url = 'https://news.google.com/rss/search?q=%22petrol+price%22+%22per+litre%22+Pakistan+when:10d&hl=en-PK&gl=PK&ceid=PK:en'
     const res = await fetch(url, { headers: { 'User-Agent': ZAVIYA_USER_AGENT }, signal: AbortSignal.timeout(20_000) })
@@ -209,12 +209,17 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
     const dated = datedFuel(datedPetrol, Date.now())
     if (dated.next) logger.info({ next: dated.next }, 'fuel: next petrol price announced')
     // an undated "cut to Rs311" headline is usually tomorrow's price, so a report dated for today wins
-    return { petrol: dated.current?.value ?? latestAgreedValue(petrol) ?? undefined, hsd: latestAgreedValue(hsd) ?? undefined }
+    const current = dated.current?.value ?? latestAgreedValue(petrol) ?? undefined
+    const petrolNext = dated.next && dated.next.value !== current ? dated.next : undefined
+    return { petrol: current, hsd: latestAgreedValue(hsd) ?? undefined, petrolNext }
   } catch (e) {
     logger.debug({ err: e }, 'fuel-from-news failed')
     return null
   }
 }
+
+/** '2026-12-05' -> '5 December' */
+export const nextLabel = (ymd: string) => `${Number(ymd.slice(8, 10))} ${MONTHS[Number(ymd.slice(5, 7)) - 1]!.replace(/^./, (c) => c.toUpperCase())}`
 
 export async function collectRates(): Promise<{ points: RatePoint[]; snapshots: RateSnapshot[] }> {
   const now = new Date().toISOString()
@@ -262,6 +267,8 @@ export async function collectRates(): Promise<{ points: RatePoint[]; snapshots: 
       key: 'petrol',
       table: [
         ...(fuel.petrol ? [{ label: 'Petrol (Super)', values: { price: fuel.petrol } }] : []),
+        // "petrol price from tomorrow in pakistan" is a real search (autocomplete pk, 4 Dec 2026)
+        ...(fuel.petrolNext ? [{ label: `Petrol (Super) from ${nextLabel(fuel.petrolNext.from)} (announced)`, values: { price: fuel.petrolNext.value } }] : []),
         ...(fuel.hsd ? [{ label: 'High Speed Diesel', values: { price: fuel.hsd } }] : []),
       ],
     })
