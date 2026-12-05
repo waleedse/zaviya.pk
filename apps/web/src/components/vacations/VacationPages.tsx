@@ -152,7 +152,7 @@ export function VacationRegionPage({ region, v, closures, today }: { region: Vac
     <div className="pb-10">
       <JsonLd data={[breadcrumbJsonLd([{ name: 'Home', url: '/' }, { name: `Winter vacations ${SEASON}`, url: vacationsHubPath() }, { name: region.name, url: path }]), faqJsonLd(faqs)]} />
       <PageHero
-        title={`Winter Vacations ${SEASON} in ${region.name}: Dates and School Closures`}
+        title={`Winter Vacation 2026 in ${region.name}: Notification and Dates`}
         description={`When the ${region.name} winter break starts and ends, the source of the date, last year's break, and smog closures.`}
         crumbs={[{ label: 'Home', href: '/' }, { label: `Winter vacations ${SEASON}`, href: vacationsHubPath() }, { label: region.name }]}
         icon={CalendarDays}
