@@ -125,11 +125,16 @@ export function extractFuelPrices(text: string): { petrol?: number; hsd?: number
  * Of the numbers that 2+ outlets agree on, take the one whose newest report is the most recent (ties: more outlets).
  */
 export function latestAgreedValue(values: { value: number; outlet: string; at: number }[]): number | null {
+  // 5 Dec 2026: PakWheels' "weekly trend: petrol at Rs311" (12:54) and Auto Power's midnight Rs311 (00:12) counted as
+  // two outlets agreeing, so an old price became "announced from 6 December". Outlets only agree when their reports are
+  // within 6 hours of that value's newest report (a real announcement is carried by several outlets within hours).
+  const newestOf = new Map<number, number>()
+  for (const v of values) newestOf.set(v.value, Math.max(newestOf.get(v.value) ?? 0, v.at))
   const by = new Map<number, { outlets: Set<string>; newest: number }>()
   for (const v of values) {
-    const e = by.get(v.value) ?? { outlets: new Set<string>(), newest: 0 }
-    e.outlets.add(v.outlet)
-    e.newest = Math.max(e.newest, v.at)
+    const newest = newestOf.get(v.value)!
+    const e = by.get(v.value) ?? { outlets: new Set<string>(), newest }
+    if (v.at >= newest - 6 * 3_600_000) e.outlets.add(v.outlet)
     by.set(v.value, e)
   }
   // a report counts as "newest" only to the hour, so two outlets an hour apart do not flip the answer
