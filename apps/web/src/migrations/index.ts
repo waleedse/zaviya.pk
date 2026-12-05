@@ -11,6 +11,7 @@ import * as migration_20261111_201829_youtube_social_posts from './20261111_2018
 import * as migration_20261122_030000_search_rekey from './20261122_030000_search_rekey';
 import * as migration_20261126_120000_product_pages from './20261126_120000_product_pages';
 import * as migration_20261202_220000_results_watch from './20261202_220000_results_watch';
+import * as migration_20261205_130000_offers_title_trgm from './20261205_130000_offers_title_trgm';
 import * as migration_20261122_010000_search_rules_version from './20261122_010000_search_rules_version';
 import * as migration_20261121_230000_search_recategorize from './20261121_230000_search_recategorize';
 import * as migration_20261121_210000_search_category from './20261121_210000_search_category';
@@ -113,5 +114,10 @@ export const migrations = [
     up: migration_20261202_220000_results_watch.up,
     down: migration_20261202_220000_results_watch.down,
     name: '20261202_220000_results_watch',
+  },
+  {
+    up: migration_20261205_130000_offers_title_trgm.up,
+    down: migration_20261205_130000_offers_title_trgm.down,
+    name: '20261205_130000_offers_title_trgm',
   },
 ];
