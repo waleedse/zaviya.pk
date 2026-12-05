@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel } from './rates.js'
+import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel, isFuelRoundup } from './rates.js'
 
 describe('rates', () => {
   it('parses forex.pk rows', () => {
@@ -142,5 +142,10 @@ describe('evening announcement without a date (4 Dec 2026 22:06 PKT: petrol Rs31
     const dated = datedFuel([{ value: 311, from: '2026-12-05', outlet: 'Investify', at: h('2026-12-04T19:00:00Z') }], h('2026-12-05T10:05:00Z'), undated)
     expect(pickFuel(dated, agreedWithDay(undated), h('2026-12-05T10:05:00Z'))).toEqual({ current: 313, next: undefined })
   })
-})
 
+  it('6 Dec: weekly-trend roundups are not fuel announcements', () => {
+    expect(isFuelRoundup('Weekly Fuel Price Trend: Petrol at Rs 311, Diesel at Rs 342- PakWheels Blog - Pakwheels')).toBe(true)
+    expect(isFuelRoundup('Petrol price in Pakistan from 6 December: Rs313 per litre - Investify')).toBe(false)
+    expect(isFuelRoundup('Petrol rises Rs2 to Rs313 per litre, diesel cut by Rs1 to Rs341 for three days - Profit')).toBe(false)
+  })
+})

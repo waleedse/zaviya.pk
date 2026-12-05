@@ -252,6 +252,14 @@ export function agreedValue(values: { value: number; outlet: string }[]): number
 
 const rss = new Parser()
 
+/**
+ * Roundups restate old prices and are not announcements (6 Dec 2026: PakWheels "Weekly Fuel Price Trend: Petrol at Rs 311"
+ * from 5 Dec afternoon outvoted Investify's "from 6 December: Rs313" and the page showed 311).
+ */
+export function isFuelRoundup(title: string): boolean {
+  return /\b(weekly|week'?s|trend|history|month(ly)?|last \d+ (days|weeks))\b/i.test(title)
+}
+
 export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: number; petrolNext?: { value: number; from: string } } | null> {
   try {
     // Two searches: the 10-day "per litre" one, and a 3-day one that carries the dated level headlines
@@ -279,6 +287,7 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
     const datedPetrol: { value: number; from: string; outlet: string; at: number }[] = []
     const datedHsd: { value: number; from: string; outlet: string; at: number }[] = []
     for (const i of items) {
+      if (isFuelRoundup(i.title ?? '')) continue
       const outlet = (i.title ?? '').split(' - ').pop() ?? 'unknown'
       const found = extractFuelPrices(`${i.title ?? ''} ${i.contentSnippet ?? ''}`)
       const at = new Date(i.isoDate!).getTime()
