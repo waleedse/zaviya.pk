@@ -184,7 +184,10 @@ export function datedFuel(
       sup.set(value, e)
     }
     values.filter((v) => v.from === from).forEach((v, i) => add(v.value, v.outlet ?? `#${i}`, v.at))
-    undated.filter((u) => u.at >= start - 86_400_000 && u.at < start + 86_400_000 && sup.has(u.value)).forEach((u) => add(u.value, u.outlet, u.at))
+    // 5 Dec 2026: the 22:06 announcement (petrol Rs313: Dawn, Geo, The News, Bol, WE News) had no "from <date>" wording,
+    // and Investify's midnight "from 5 December: Rs311" was the only dated post. Undated reports made from noon the day
+    // before are candidates of their own, not only support for a dated value.
+    undated.filter((u) => u.at >= start - 12 * 3_600_000 && u.at < start + 86_400_000).forEach((u) => add(u.value, u.outlet, u.at))
     const ranked = [...sup.entries()].sort((a, b) => b[1].outlets.size - a[1].outlets.size || b[1].lastBefore - a[1].lastBefore)
     return { value: ranked[0]![0], from }
   }

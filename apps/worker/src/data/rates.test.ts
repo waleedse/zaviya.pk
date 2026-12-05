@@ -97,7 +97,18 @@ it('a midnight restatement loses a tie to the announcement made the night before
   ]
   expect(datedFuel(v, Date.parse('2026-12-04T12:00:00Z')).current).toEqual({ value: 311, from: '2026-12-04' })
   const undated = [{ value: 311, outlet: 'Pakistan Today', at: Date.parse('2026-12-03T17:49:00Z') }]
-  expect(datedFuel([v[0]!], Date.parse('2026-12-04T12:00:00Z'), undated).current).toEqual({ value: 312, from: '2026-12-04' })
+  // an undated announcement made the evening before is a candidate of its own and wins the tie (311 was right on 4 Dec)
+  expect(datedFuel([v[0]!], Date.parse('2026-12-04T12:00:00Z'), undated).current).toEqual({ value: 311, from: '2026-12-04' })
+})
+
+it('a lone dated midnight post loses to an undated evening announcement many outlets carry (5 Dec 2026)', () => {
+  const dated = [{ value: 311, from: '2026-12-05', outlet: 'Investify', at: Date.parse('2026-12-04T19:00:00Z') }]
+  const undated = ['Dawn', 'Geo News', 'The News Pakistan', 'Bol News'].map((outlet, i) => ({
+    value: 313,
+    outlet,
+    at: Date.parse('2026-12-04T17:10:00Z') + i * 600_000,
+  }))
+  expect(datedFuel(dated, Date.parse('2026-12-05T03:00:00Z'), undated).current).toEqual({ value: 313, from: '2026-12-05' })
 })
 
 describe('evening announcement without a date (4 Dec 2026 22:06 PKT: petrol Rs313 from 5 Dec)', () => {
