@@ -23,18 +23,20 @@ several of these places at once, starting with searches that change every day an
 
 ## Ten moves (in priority order)
 
-| # | Move | Surface | Done when |
-|---|---|---|---|
-| 1 | **Daily dated rate pages**: petrol + diesel, gold, dollar; one URL per day with the figure, the change, the notification source, published within 15 minutes of the change, IndexNow ping + GSC request | Google blue links, Bing | 5 Dec |
-| 2 | **Petrol page = best on the web**: petrol, diesel, kerosene, LDO; change vs previous with date; every change since 2020 in a table; tax per litre; "cost to fill a 125cc / 1000cc car"; next review explained; Urdu summary | Google, PAA | 6 Dec |
-| 3 | **8 Dec result day**: 9 Punjab board pages for supplementary 9th/10th, results watch every 30 minutes, story + home band + GSC request within 30 minutes of the board | Google, Top stories | 8 Dec |
-| 4 | **YouTube Shorts for rates**: one 20-second Short a day "Petrol price today <date>" on Zaviya PK with the page link; Google shows videos for these searches | Google video row, YouTube | from 5 Dec |
-| 5 | **Web Stories** for daily rates and the result day | Discover, Google Images | 7 Dec |
-| 6 | **Trust clean-up**: count thin rewritten news (short, no own fact, 0 views in 14 days) and noindex it; keep the strong stories | Site-wide quality | measure 5 Dec, act 6 Dec |
-| 7 | **Fee and how-to pages that already won before**: gas reconnection fee, CNIC/smart card fee 2026 by category, urgent passport fee, driving licence fee, token tax; each with the official table and date | Google | 2 pages a day |
-| 8 | **Product budget and model pages** on the re-classified catalogue (Daraz + 8 stores): phones under 30k/50k, model pages with PTA/non-PTA | Google | after taxonomy v5 sync |
-| 9 | **Bing**: IndexNow already pings; verify Bing Webmaster (Waleed signs in once) | Bing, DuckDuckGo, ChatGPT search | Waleed |
-| 10 | **Links people give freely**: the petrol change history and the results table as citable data; send to Pakistani journalists and bloggers who cover petrol and results | Authority, brand | from 7 Dec |
+| # | Move | Surface | Done when | Status (5 Dec) |
+|---|---|---|---|---|
+| 1 | **Daily dated rate pages**: petrol + diesel, gold, dollar; one URL per day with the figure, the change, the notification source, published within 15 minutes of the change, IndexNow ping + GSC request | Google blue links, Bing | 5 Dec | Partial: petrol/diesel dated title + fuel logic fixes (PR 315, 324, 329); gold/dollar dated pages not yet |
+| 2 | **Petrol page = best on the web**: petrol, diesel, kerosene, LDO; change vs previous with date; every change since 2020 in a table; tax per litre; "cost to fill a 125cc / 1000cc car"; next review explained; Urdu summary | Google, PAA | 6 Dec | Partial: diesel, change vs previous, announced next price; history table + fill cost not yet |
+| 3 | **8 Dec result day**: 9 Punjab board pages for supplementary 9th/10th, results watch every 30 minutes, story + home band + GSC request within 30 minutes of the board | Google, Top stories | 8 Dec | Pending (8 Dec) |
+| 4 | **YouTube Shorts for rates**: one 20-second Short a day "Petrol price today <date>" on Zaviya PK with the page link; Google shows videos for these searches | Google video row, YouTube | from 5 Dec | Not started |
+| 5 | **Web Stories** for daily rates and the result day | Discover, Google Images | 7 Dec | Not started |
+| 6 | **Trust clean-up**: count thin rewritten news (short, no own fact, 0 views in 14 days) and noindex it; keep the strong stories | Site-wide quality | measure 5 Dec, act 6 Dec | Done 5 Dec: 322 thin zero-view stories noindexed (list in shared/noindex-thin-2026-12-05.csv) |
+| 7 | **Fee and how-to pages that already won before**: gas reconnection fee, CNIC/smart card fee 2026 by category, urgent passport fee, driving licence fee, token tax; each with the official table and date | Google | 2 pages a day | Not started |
+| 8 | **Product budget and model pages** on the re-classified catalogue (Daraz + 8 stores): phones under 30k/50k, model pages with PTA/non-PTA | Google | after taxonomy v5 sync | Not started |
+| 9 | **Bing**: IndexNow already pings; verify Bing Webmaster (Waleed signs in once) | Bing, DuckDuckGo, ChatGPT search | Waleed | Waleed |
+| 10 | **Links people give freely**: the petrol change history and the results table as citable data; send to Pakistani journalists and bloggers who cover petrol and results | Authority, brand | from 7 Dec | Not started |
+
+Also 5 Dec (outside the ten moves): city rate-list pages /prices/rate-list/<city> (PR 327), grocery titles say 'rate list' (PR 325), winter vacation Punjab/Sindh dates + titles.
 
 ## Daily scoreboard (watch rounds)
 

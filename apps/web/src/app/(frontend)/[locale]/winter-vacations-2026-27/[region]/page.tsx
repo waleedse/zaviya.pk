@@ -20,8 +20,9 @@ export async function generateMetadata({ params }: Props) {
   if (!r) return {}
   return buildPageMetadata({
     locale: 'en',
-    title: `Winter Vacations ${SEASON} in ${r.name}: Dates and School Closures`,
-    description: `${r.name} winter vacation dates ${SEASON} with the source, last year's break and smog school closures.`,
+    // 5 Dec 2026 autocomplete pk: "winter vacation 2026 punjab", "... notification 2026 punjab", "college winter vacation 2026 punjab"
+    title: `Winter Vacation 2026 ${r.name}: Notification and Dates for Schools and Colleges`,
+    description: `${r.name} winter vacation 2026-27: start and end date from the notification, schools and colleges, any extension, last year's break and smog closures.`,
     enPath: vacationRegionPath(r.slug),
   })
 }
