@@ -128,4 +128,19 @@ describe('evening announcement without a date (4 Dec 2026 22:06 PKT: petrol Rs31
   it('an older undated agreement does not beat a newer dated report', () => {
     expect(pickFuel({ current: { value: 311, from: '2026-12-04' } }, { value: 312, from: '2026-12-03' }, Date.parse('2026-12-04T12:00:00Z')).current).toBe(311)
   })
+
+  it('5 Dec: a weekly-trend restatement 12 h after an old report is not an announcement', () => {
+    const h = (iso: string) => Date.parse(iso)
+    const undated = [
+      { value: 313, outlet: 'Bloom Pakistan', at: h('2026-12-04T17:56:00Z') },
+      { value: 313, outlet: 'UrduPoint', at: h('2026-12-04T18:00:00Z') },
+      { value: 311, outlet: 'Auto Power', at: h('2026-12-04T19:12:00Z') },
+      { value: 313, outlet: 'Bol News', at: h('2026-12-05T05:29:00Z') },
+      { value: 311, outlet: 'Pakwheels', at: h('2026-12-05T07:54:00Z') },
+    ]
+    expect(latestAgreedValue(undated)).not.toBe(311)
+    const dated = datedFuel([{ value: 311, from: '2026-12-05', outlet: 'Investify', at: h('2026-12-04T19:00:00Z') }], h('2026-12-05T10:05:00Z'), undated)
+    expect(pickFuel(dated, agreedWithDay(undated), h('2026-12-05T10:05:00Z'))).toEqual({ current: 313, next: undefined })
+  })
 })
+
