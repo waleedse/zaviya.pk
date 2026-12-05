@@ -1,0 +1,170 @@
+import { Fragment } from 'react'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { Plug } from 'lucide-react'
+import { formatPkr } from '@zaviya/shared'
+import { FAQAccordion } from '@/components/article/FAQAccordion'
+import { PageHero } from '@/components/layout/PageHero'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { applianceHref, PRICES_HUB } from '@/components/appliances/ApplianceViews'
+import { getAppliances } from '@/lib/appliances/queries'
+import { cityHref, hasCityPages, rateListCities, rateListHref, rateListRows, rateListTitle, type RateListRow } from '@/lib/appliances/cities'
+import { monthYear } from '@/lib/appliances/logic'
+import { parseLocale } from '@/lib/locale'
+import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
+
+export const revalidate = 1800
+
+type Params = { params: Promise<{ locale: string; city: string }> }
+
+const rs = (n: number | null | undefined) => (n ? formatPkr(Math.round(n)) : '—')
+const dateText = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Karachi' }) : '')
+const withUnit = (r: RateListRow) => `${r.item.name} ${rs(r.row.avg)}${r.item.unit ? ` (${r.item.unit})` : ''}`
+
+async function load(city: string) {
+  const all = await getAppliances()
+  const list = rateListRows(all, city)
+  return list ? { all, ...list } : null
+}
+
+export async function generateMetadata({ params }: Params) {
+  const { locale: raw, city } = await params
+  const d = await load(city)
+  if (!d) return { title: 'Not found', robots: { index: false } }
+  const veg = d.rows.filter((r) => r.item.category.slug === 'vegetables-fruits')
+  const sample = [...veg.slice(0, 3), ...d.rows.filter((r) => r.item.category.slug !== 'vegetables-fruits').slice(0, 2)]
+  return buildPageMetadata({
+    locale: parseLocale(raw),
+    title: rateListTitle(d.city, monthYear()),
+    description: `Sabzi and grocery rates in ${d.city} this week: ${sample.map((r) => `${r.item.name} ${rs(r.row.avg)}`).join(', ')} and ${Math.max(d.rows.length - sample.length, 0)} more items, with the lowest and highest market price. Official PBS weekly survey.`.slice(0, 300),
+    enPath: rateListHref(d.city),
+    absoluteTitle: true,
+  })
+}
+
+export default async function CityRateListPage({ params }: Params) {
+  const { locale: raw, city } = await params
+  if (parseLocale(raw) === 'ur') notFound()
+  const d = await load(city)
+  if (!d) notFound()
+  const { rows, all } = d
+  const place = d.city
+  const first = rows[0]!.item
+  const collected = first.specs.find((s) => /collected on/i.test(s.label))?.value
+  const when = collected ? dateText(collected) : dateText(first.priceUpdatedAt)
+  const veg = rows.filter((r) => r.item.category.slug === 'vegetables-fruits')
+  const cheaper = rows.filter((r) => r.row.avg < r.national)
+  const others = rateListCities(all).filter((c) => c !== place)
+  const groups = [...new Set(rows.map((r) => r.item.category.name))].map((name) => ({ name, rows: rows.filter((r) => r.item.category.name === name) }))
+  const pick = (re: RegExp) => rows.find((r) => re.test(r.item.slug))
+  const staples = [pick(/^atta-20kg/), pick(/^sugar/), pick(/^ghee-1kg/), pick(/^live-chicken/), pick(/^eggs/)].filter((r): r is RateListRow => !!r)
+  const faqs = [
+    ...(veg.length ? [{ q: `What is the sabzi rate list in ${place} today?`, a: `${veg.map(withUnit).join(', ')}, on average in ${place}${when ? ` in the PBS survey of ${when}` : ''}.` }] : []),
+    ...(staples.length ? [{ q: `What are atta, sugar, ghee and chicken rates in ${place}?`, a: `${staples.map(withUnit).join(', ')}, this week's averages in ${place}.` }] : []),
+    { q: `Is ${place} cheaper than the rest of Pakistan?`, a: `${cheaper.length} of ${rows.length} items cost less in ${place} than the national average this week.` },
+    { q: 'Where do these rates come from?', a: "The Pakistan Bureau of Statistics' Weekly Sensitive Price Indicator, collected in 50 markets of 17 cities. These are market averages, not the district price control list, and are updated when PBS publishes, usually on Fridays." },
+  ]
+  const share = `Sabzi rate list ${place}: ${veg
+    .slice(0, 5)
+    .map((r) => `${r.item.name} ${rs(r.row.avg)}`)
+    .join(', ')}. Poori list: ${absoluteUrl(rateListHref(place))}?utm_source=whatsapp&utm_medium=share&utm_campaign=price`
+  return (
+    <div className="pb-10">
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: 'Home', url: '/' },
+            { name: 'Prices', url: PRICES_HUB },
+            { name: `Rate list ${place}`, url: rateListHref(place) },
+          ]),
+          faqJsonLd(faqs),
+        ]}
+      />
+      <PageHero
+        title={`Sabzi and grocery rate list today in ${place}`}
+        description={`This week's average market rates of ${rows.length} items in ${place}: vegetables, fruit, atta, sugar, ghee, chicken, milk and more, with the lowest and highest price${when ? ` (PBS survey of ${when})` : ''}.`}
+        icon={Plug}
+        color="#0f766e"
+        eyebrow={`Weekly official rates · ${place}`}
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Prices', href: PRICES_HUB }, { label: `Rate list ${place}` }]}
+        stats={[
+          { label: 'Items', value: rows.length },
+          { label: 'Cheaper than national', value: cheaper.length },
+        ]}
+      />
+      <div className="container-wide mt-8 max-w-[960px] space-y-8">
+        <section aria-labelledby="rate-list" className="card-surface overflow-x-auto p-4 md:p-5">
+          <h2 id="rate-list" className="font-display text-xl font-bold">
+            Rate list in {place}
+          </h2>
+          <table className="mt-3 w-full min-w-[520px] border-collapse text-start text-sm">
+            <thead>
+              <tr className="border-b border-border text-fg-muted">
+                <th className="py-2 text-start">Item</th>
+                <th className="py-2 text-start">Average in {place}</th>
+                <th className="py-2 text-start">Lowest</th>
+                <th className="py-2 text-start">Highest</th>
+                <th className="py-2 text-start">Pakistan average</th>
+              </tr>
+            </thead>
+            <tbody>
+              {groups.map((g) => (
+                <Fragment key={g.name}>
+                  <tr className="border-b border-border bg-surface-2">
+                    <th colSpan={5} scope="colgroup" className="py-2 text-start font-display font-bold">
+                      {g.name}
+                    </th>
+                  </tr>
+                  {g.rows.map((r) => (
+                    <tr key={r.item.slug} className="border-b border-border">
+                      <td className="py-2">
+                        <Link href={hasCityPages(r.item) ? cityHref(r.item, place) : applianceHref(r.item)} className="underline-offset-2 hover:underline">
+                          {r.item.name}
+                        </Link>
+                        {r.item.nameUr ? <span className="ms-1 text-fg-muted">({r.item.nameUr})</span> : null}
+                        {r.item.unit ? <span className="block text-xs text-fg-muted">{r.item.unit}</span> : null}
+                      </td>
+                      <td className="py-2 font-semibold">{rs(r.row.avg)}</td>
+                      <td className="py-2">{rs(r.row.min)}</td>
+                      <td className="py-2">{rs(r.row.max)}</td>
+                      <td className="py-2 text-fg-muted">{rs(r.national)}</td>
+                    </tr>
+                  ))}
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-sm text-fg-muted">
+            {when ? `Collected on ${when}. ` : ''}Source:{' '}
+            <a href={first.officialUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline">
+              Pakistan Bureau of Statistics weekly price survey
+            </a>
+            .
+          </p>
+          <div className="mt-4">
+            <a href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center rounded-xl bg-[#25D366] px-4 font-semibold text-white">
+              Share on WhatsApp
+            </a>
+          </div>
+        </section>
+        {others.length ? (
+          <section aria-labelledby="other-cities">
+            <h2 id="other-cities" className="font-display text-xl font-bold">
+              Rate list in other cities
+            </h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {others.map((c) => (
+                <li key={c}>
+                  <Link href={rateListHref(c)} className="chip">
+                    {c}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        <FAQAccordion faqs={faqs} locale="en" />
+      </div>
+    </div>
+  )
+}

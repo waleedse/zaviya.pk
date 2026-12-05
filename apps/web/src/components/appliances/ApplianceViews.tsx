@@ -473,6 +473,7 @@ export function ApplianceListView({
   brands,
   activeBrand,
   faqs,
+  cityLists,
 }: {
   title: string
   description: string
@@ -483,6 +484,8 @@ export function ApplianceListView({
   brands: { slug: string; name: string; count: number }[]
   activeBrand?: string
   faqs: FAQ[]
+  /** grocery categories: one rate list per city */
+  cityLists?: { city: string; href: string }[]
 }) {
   const priced = items.filter((a) => a.pricePkr)
   return (
@@ -505,6 +508,20 @@ export function ApplianceListView({
       />
       <div className="container-wide mt-8 space-y-6">
         <CategoryChips summaries={summaries} active={category.slug} />
+        {cityLists?.length ? (
+          <nav aria-label="Rate list by city" className="card-surface p-4">
+            <h2 className="font-display text-lg font-bold">{category.slug === 'vegetables-fruits' ? 'Sabzi rate list by city' : 'Rate list by city'}</h2>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {cityLists.map((c) => (
+                <li key={c.city}>
+                  <Link href={c.href} className="chip">
+                    {c.city}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
         {brands.length > 1 ? (
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1" role="list" aria-label="Brands">
             <Link href={categoryHref(category.slug)} role="listitem" className={cn('chip', !activeBrand && 'border-transparent bg-accent text-accent-fg')}>
