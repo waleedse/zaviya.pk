@@ -14,8 +14,13 @@ export function categoryCopy(cat: CategoryDef, items: ApplianceView[], when: str
   const kw = cat.keywords[0]
 
   if (cat.group === 'groceries') {
+    // Pakistanis search grocery prices as a "rate list": "vegetable rate list today lahore", "sabzi rate list today",
+    // "fruit rate list today rawalpindi" (Google autocomplete gl=pk, 5 Dec 2026)
+    const veg = cat.slug === 'vegetables-fruits'
     return {
-      metaTitle: `${cat.name} Prices Today in Pakistan (${when}): Lahore, Karachi, Islamabad`,
+      metaTitle: veg
+        ? `Vegetable & Fruit Rate List Today (${when}): Sabzi Rates in Lahore, Karachi, Islamabad`
+        : `${cat.name} Rate List Today in Pakistan (${when}): Lahore, Karachi, Islamabad`,
       metaDescription: `${kw} and more: ${named || cat.name.toLowerCase()} on average this week, with the price in 17 cities from the Pakistan Bureau of Statistics weekly survey.`.slice(0, 300),
       h1: `${cat.name} prices today in Pakistan`,
       intro: `This week's official prices of ${items.length} items (${cat.ur}) in 17 cities, from the Pakistan Bureau of Statistics. Open an item to see the price in Lahore, Karachi, Islamabad and every other city surveyed.`,
