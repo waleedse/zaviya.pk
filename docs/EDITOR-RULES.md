@@ -141,3 +141,23 @@ Editor rules from this:
 2. Give those stories the same search term every time (e.g. "<board> result 2026", "<department> jobs last date") and link them from /prices, /results and the front page.
 3. Keep updating the same page instead of writing a new one for a repeat topic.
 4. Busy hours (PKT): 07-09, 13, 16, 19-23. Publish lookup stories just before.
+
+## 9. Daily tracker sync and one new page a day (Waleed, 6 Dec 2026)
+
+Price and date pages are the pages Google can send us. Keeping them correct every day is the editor's job, not the SEO session's.
+
+**Every morning cycle (first cycle after 08:00 PKT), then again at 14:00 and 21:00:**
+1. Petrol and diesel: compare `/petrol-price-today-pakistan` with the newest notification in the news (Dawn, Geo, The News, Express Tribune, Profit, UrduPoint). Ignore weekly/trend roundups (PakWheels "Weekly Fuel Price Trend"). If the page is wrong, correct the `data_points` row (petrol_super, hsd) and write it in the journal.
+2. Gold and dollar: `/gold-rate-today-pakistan` and `/dollar-rate-today-pakistan` must show today's date and a value no older than 24 hours.
+3. Winter vacations and school closures (`/winter-vacations-2026-27/<region>`, `vacation_notices`, `school-closures`): search "winter vacation <province>" and "schools closed tomorrow <city>". Set the status, dates and source the same day as the notification. On 5 Dec, Punjab and Sindh had been notified for 3 days while our page still said "not announced". Never again.
+4. Results: board result dates and status on `/results/<board>/<class>` match the newest official notice (on 8 Dec: Punjab supplementary 9th/10th).
+5. Grocery and sabzi pages (`/prices/rate-list/<city>`, `/prices/vegetables-fruits`): confirm that the newest PBS weekly survey (Fridays) has loaded.
+
+**One new page every day.** Choose it from what Pakistanis are searching that day: Google autocomplete gl=pk, Trends PK, and the queries in `~/.zaviya-agents/shared/seo-learnings.md`. Prefer a lookup people repeat, built from an official source: a fee table (CNIC, passport, licence, token tax), a dated rate, a notification, or a last-date list. Rules for the page:
+- The title uses the searcher's own words, e.g. "Winter Vacation 2026 Punjab: Notification and Dates".
+- The answer, figure or date comes in the first two lines.
+- Cite the source with its date.
+- Link it from the matching hub (/prices, /results, the front page).
+- Write it in the journal as `NEW PAGE <date>: <url> <keyword>`.
+
+Log each sync as one journal line: `SYNC <time>: petrol ok|fixed, gold ok, dollar ok, vacations ok|fixed, results ok`.
