@@ -128,6 +128,8 @@ describe('price engine: pages', () => {
     expect(copy.metaTitle).toContain('CD 70')
     expect(copy.metaDescription).toContain('bike price in Pakistan')
     expect(categoryCopy(categoryBySlug('atta-rice')!, [atta], 'November 2026').metaTitle).toContain('Lahore, Karachi, Islamabad')
+    expect(categoryCopy(categoryBySlug('atta-rice')!, [atta], 'November 2026').metaTitle).toContain('Rate List Today')
+    expect(categoryCopy(categoryBySlug('vegetables-fruits')!, [], 'November 2026').metaTitle).toMatch(/^Vegetable & Fruit Rate List Today .*Sabzi Rates/)
   })
   it('ranks trending items by hot score and skips unpriced ones', () => {
     const t = trendingItems([view('a', 1000, { hotScore: 5 }), view('b', 1000, { hotScore: 50 }), view('c', null, { hotScore: 99 }), view('d', 1000)])
