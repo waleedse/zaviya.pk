@@ -1,3 +1,4 @@
+import { rateListCities, rateListHref } from '@/lib/appliances/cities'
 import { notFound } from 'next/navigation'
 import { ApplianceListView } from '@/components/appliances/ApplianceViews'
 import { getAppliances } from '@/lib/appliances/queries'
@@ -46,6 +47,7 @@ export default async function CategoryPage({ params }: Params) {
       category={cat}
       brands={brands}
       faqs={categoryFaqs(cat, items)}
+      cityLists={cat.group === 'groceries' ? rateListCities(all).map((city) => ({ city, href: rateListHref(city) })) : undefined}
     />
   )
 }

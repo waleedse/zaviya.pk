@@ -74,3 +74,49 @@ export const cityTitle = (a: ApplianceView, city: string, when: string): string 
 export function cityPages(all: ApplianceView[]): { item: ApplianceView; city: string }[] {
   return all.filter(hasCityPages).flatMap((item) => pricedCities(item).map((c) => ({ item, city: c.city })))
 }
+
+/**
+ * City rate lists (/prices/rate-list/<city>): every PBS grocery item in one city, vegetables and fruit first.
+ * People search "vegetable rate list today lahore", "sabzi rate list today karachi", "fruit rate list today rawalpindi"
+ * (Google autocomplete gl=pk, 5 Dec 2026). PBS has only 5 vegetables/fruit, so the page carries all ~50 groceries.
+ */
+export const RATE_LIST_MIN_ITEMS = 10
+
+export const rateListHref = (city: string) => `/prices/rate-list/${citySlug(city)}`
+
+export interface RateListRow {
+  item: ApplianceView
+  row: CityPrice
+  national: number
+}
+
+const isPbs = (item: ApplianceView) => item.category.group === 'groceries' && item.brand.kind === 'source' && item.pricePkr != null
+
+export function rateListRows(all: ApplianceView[], slug: string): { city: string; rows: RateListRow[] } | null {
+  let city: string | null = null
+  const rows: RateListRow[] = []
+  for (const item of all) {
+    if (!isPbs(item)) continue
+    const row = item.cityPrices.find((c) => c.avg > 0 && citySlug(c.city) === slug)
+    if (!row) continue
+    city ??= row.city
+    rows.push({ item, row, national: item.pricePkr! })
+  }
+  if (!city || rows.length < RATE_LIST_MIN_ITEMS) return null
+  const rank = (r: RateListRow) => (r.item.category.slug === 'vegetables-fruits' ? 0 : 1)
+  rows.sort((x, y) => rank(x) - rank(y) || x.item.category.name.localeCompare(y.item.category.name) || x.item.name.localeCompare(y.item.name))
+  return { city, rows }
+}
+
+/** Cities that have a rate list, most priced items first */
+export function rateListCities(all: ApplianceView[]): string[] {
+  const count = new Map<string, number>()
+  for (const item of all) {
+    if (!isPbs(item)) continue
+    for (const c of item.cityPrices) if (c.avg > 0) count.set(c.city, (count.get(c.city) ?? 0) + 1)
+  }
+  return [...count.entries()].filter(([, n]) => n >= RATE_LIST_MIN_ITEMS).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([c]) => c)
+}
+
+/** "Sabzi & Grocery Rate List Today in Lahore (December 2026): Atta, Ghee, Chicken" */
+export const rateListTitle = (city: string, when: string): string => `Sabzi & Grocery Rate List Today in ${city} (${when}): Atta, Ghee, Chicken`

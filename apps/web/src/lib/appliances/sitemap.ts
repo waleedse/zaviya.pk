@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { getAppliances } from './queries'
-import { cityHref, cityPages } from './cities'
+import { cityHref, cityPages, rateListCities, rateListHref } from './cities'
 import { MIN_INDEXABLE_APPLIANCE_LIST, applianceIndexable, categorySummaries, comparePairs, sitemapItems } from './logic'
 
 type Entry = MetadataRoute.Sitemap[number]
@@ -33,6 +33,9 @@ export async function applianceSitemapEntries(siteUrl: string): Promise<Entry[]>
     }
     // one page per city for the groceries people search by city (PBS data only)
     for (const { item, city } of cityPages(all)) entries.push({ url: `${siteUrl}${cityHref(item, city)}`, lastModified: item.priceUpdatedAt ?? item.updatedAt, changeFrequency: 'weekly', priority: 0.6 })
+    // one grocery rate list per city ("sabzi rate list today lahore"), PBS data only
+    const pbsNewest = all.filter((a) => a.category.group === 'groceries').map((a) => a.priceUpdatedAt ?? a.updatedAt).sort().at(-1)
+    for (const city of rateListCities(all)) entries.push({ url: `${siteUrl}${rateListHref(city)}`, lastModified: pbsNewest, changeFrequency: 'weekly', priority: 0.6 })
     for (const p of comparePairs(all, 30)) entries.push({ url: `${siteUrl}/prices/compare/${p.key}`, lastModified: newest, changeFrequency: 'weekly', priority: 0.5 })
     return entries
   } catch (err) {
