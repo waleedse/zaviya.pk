@@ -70,6 +70,44 @@ function PetrolExplainer({ isUr, today, changes, diesel }: { isUr: boolean; toda
   )
 }
 
+/**
+ * Plain-words summary for the gold and dollar pages, from our own change log (same reason as PetrolExplainer).
+ * Gold: 24K per tola from the international spot price at the market dollar rate. Dollar: open-market selling rate.
+ */
+function MarketExplainer({ isUr, kind, changes }: { isUr: boolean; kind: 'gold' | 'usd'; changes: Change[] }) {
+  const last = changes[0]
+  const oldest = changes[changes.length - 1]
+  const start = oldest.value - oldest.change
+  const net = Math.round((last.value - start) * 100) / 100
+  const pct = start ? Math.round((net / start) * 1000) / 10 : 0
+  const cutoff = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10)
+  const week = changes.filter((c) => c.date >= cutoff)
+  const weekNet = Math.round(week.reduce((a, c) => a + c.change, 0) * 100) / 100
+  const ups = changes.filter((c) => c.change > 0).length
+  const rs = (n: number) => `Rs ${formatNumber(Math.abs(n))}`
+  const gold = kind === 'gold'
+  if (isUr) {
+    return (
+      <section className="mt-8 card-surface p-5 md:p-6">
+        <SectionHeader title={gold ? 'سونے کا ریٹ: آسان الفاظ میں' : 'ڈالر کا ریٹ: آسان الفاظ میں'} />
+        <div className="space-y-3 text-[15px] leading-relaxed">
+          <p>{gold ? '24 قیراط سونا' : 'اوپن مارکیٹ میں ڈالر (فروخت)'} آج <strong>{rs(last.value)}</strong> {gold ? 'فی تولہ' : ''} ہے۔ {oldest.label} سے اب تک یہ {rs(net)} ({Math.abs(pct)}٪) {net >= 0 ? 'بڑھا' : 'کم ہوا'}؛ {changes.length} میں سے {ups} دن اضافہ ہوا۔ پچھلے 7 دن میں فرق {weekNet >= 0 ? '+' : '−'}{rs(weekNet)} رہا۔</p>
+          <p>{gold ? 'یہ ریٹ عالمی مارکیٹ میں سونے کی قیمت کو مارکیٹ ڈالر ریٹ پر روپے میں بدل کر نکالا جاتا ہے۔ صرافہ بازار کا ریٹ اس سے کچھ مختلف (عموماً زیادہ) ہو سکتا ہے، اور زیور پر بنوائی الگ لگتی ہے۔' : 'انٹربینک ریٹ بینکوں کے درمیان لین دین سے بنتا ہے اور اسٹیٹ بینک روزانہ اوسط شائع کرتا ہے؛ نقد ڈالر کا ریٹ ایکسچینج کمپنیاں طے کرتی ہیں اور یہ عموماً چند روپے زیادہ ہوتا ہے۔'}</p>
+        </div>
+      </section>
+    )
+  }
+  return (
+    <section className="mt-8 card-surface p-5 md:p-6">
+      <SectionHeader title={gold ? 'Gold rate in Pakistan, explained' : 'Dollar rate in Pakistan, explained'} />
+      <div className="space-y-3 text-[15px] leading-relaxed">
+        <p>{gold ? '24K gold' : 'The US dollar (open market, selling)'} is <strong>{rs(last.value)}</strong>{gold ? ' per tola' : ''} in Pakistan on our latest reading ({last.label}). Since {oldest.label} it has moved {net >= 0 ? 'up' : 'down'} by {rs(net)} ({Math.abs(pct)}%), rising on {ups} of the {changes.length} days it changed. Over the last 7 days the net move is {weekNet >= 0 ? '+' : '−'}{rs(weekNet)}.</p>
+        <p>{gold ? 'Zaviya calculates this rate from the international spot price of gold, converted to rupees at the market dollar rate (1 tola = 11.66 grams). The rate quoted in your local Sarafa bazaar can be somewhat higher, and jewellery adds making charges on top, so use this page to see the direction and size of the move.' : 'Two dollar rates matter in Pakistan. The interbank rate comes from trading between banks, and the State Bank of Pakistan publishes its daily average. The open-market rate is what exchange companies charge for cash dollars, usually a few rupees higher. Importers and remittances follow the interbank rate; travellers and cash buyers pay the open-market rate.'}</p>
+      </div>
+    </section>
+  )
+}
+
 export default function DataPageView({ locale, page, slug, pastDays = [], changes = [] }: { locale: Locale; page: DataPageFull; slug: string; pastDays?: { date: string; label: string; href: string }[]; changes?: Change[] }) {
   const d = t(locale)
   const isUr = locale === 'ur'
@@ -222,6 +260,8 @@ export default function DataPageView({ locale, page, slug, pastDays = [], change
           )}
 
           {page.key === 'petrol' && h && changes.length > 1 && <PetrolExplainer isUr={isUr} today={h.value} changes={changes} diesel={dieselValue(page.table)} />}
+
+          {(page.key === 'gold' || page.key === 'usd-pkr') && changes.length > 1 && <MarketExplainer isUr={isUr} kind={page.key === 'gold' ? 'gold' : 'usd'} changes={changes} />}
 
           {changes.length > 0 && (
             <section className="mt-8 card-surface p-5 md:p-6">
