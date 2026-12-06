@@ -184,7 +184,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                   const off = Math.max(0, ...p.offers.map(discountPct))
                   const best = [...p.offers].filter((o) => o.in_stock).sort((a, b) => a.price - b.price)[0] ?? p.offers[0]
                   return (
-                    <Link key={p.id} href={`/product/${p.id}`} rel={p.store_count < 2 ? 'nofollow' : undefined} className="card-surface flex flex-col gap-2 p-3">
+                    <Link key={p.id} href={`/product/${p.id}`} rel={p.store_count < 3 ? 'nofollow' : undefined} className="card-surface flex flex-col gap-2 p-3">
                       <span className="relative flex h-36 items-center justify-center overflow-hidden rounded-xl bg-white">
                         {p.image ? <img src={p.image} alt={p.title} loading="lazy" className="h-full w-full object-contain" /> : null}
                         {off >= 5 ? <span className="absolute left-2 top-2 rounded-lg bg-breaking px-2 py-1 text-xs font-extrabold text-white">−{off}%</span> : null}
