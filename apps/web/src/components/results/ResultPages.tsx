@@ -114,6 +114,11 @@ export function ResultsHub({ boards, exams, year, latest }: { boards: BoardView[
         eyebrow="Results hub"
       />
       <div className="container-wide mt-8 max-w-[960px] space-y-10">
+        <p className="rounded-2xl border border-border bg-surface p-4">
+          <Link href="/results/matric-supplementary-result-2026" className="font-semibold text-accent underline">
+            Matric supplementary result 2026 date (all Punjab boards, 9th and 10th)
+          </Link>
+        </p>
         {announced.length > 0 && (
           <section>
             <h2 className="font-display text-xl font-bold">Announced</h2>

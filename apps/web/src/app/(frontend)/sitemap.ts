@@ -150,6 +150,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Results hub, one page per board and class, winter vacations and school closures (English only)
   entries.push({ url: `${siteUrl}${resultsPath()}`, changeFrequency: 'daily', priority: 0.9 })
+  entries.push({ url: `${siteUrl}/results/matric-supplementary-result-2026`, changeFrequency: 'hourly', priority: 0.9 })
   for (const b of await getBoards()) {
     entries.push({ url: `${siteUrl}${boardPath(b.slug)}`, changeFrequency: 'daily', priority: 0.8 })
     for (const c of b.classes) entries.push({ url: `${siteUrl}${classPath(b.slug, c)}`, changeFrequency: 'daily', priority: 0.7 })
