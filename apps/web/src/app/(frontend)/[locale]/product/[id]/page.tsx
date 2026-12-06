@@ -49,7 +49,8 @@ export async function generateMetadata({ params }: Props) {
     description: `${name} price in Pakistan today: ${formatPkr(best.price)} at ${best.store_name}${best.in_stock ? ' (in stock)' : ' (out of stock)'}. ${p.store_count} store${p.store_count === 1 ? '' : 's'} compared: ${sortOffers(p.offers).slice(0, 3).map((o) => `${o.store_name} ${formatPkr(o.price)}`).join(', ')}. Price history, specs and where to buy.`,
     enPath: `/product/${id}`,
     absoluteTitle: true,
-    noindex: p.store_count < 2 && !p.match_slug,
+    // 7 Dec 2026: 3+ stores (was 2+), same rule as product-sitemap.xml; keeps Google's crawl on pages with real comparison value
+    noindex: p.store_count < 3 && !p.match_slug,
   })
 }
 

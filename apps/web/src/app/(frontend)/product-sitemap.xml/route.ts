@@ -4,12 +4,14 @@ import { getCategoryTree } from '@/lib/search/categories'
 import { catHref } from '@/lib/search/hub-data'
 
 /**
- * /product-sitemap.xml: every product page Google may index (sold by 2+ stores, same rule as the noindex
- * in /product/[id]). Without it the 70k+ product pages were undiscoverable. One file holds at most 50,000 URLs.
+ * /product-sitemap.xml: the product pages Google may index (sold by 3+ stores, same rule as the noindex in /product/[id]).
+ * 7 Dec 2026: 15.8K two-store products here + 27K blocked compare URLs left Google with 42K 'Discovered - not indexed'
+ * and our news/results/rate pages waiting for crawl. A 6-week-old site gets a small crawl budget, so the sitemap now
+ * carries only the products with real comparison value (3+ stores), at most 3,000.
  */
 export const dynamic = 'force-dynamic'
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-const MAX_URLS = 40_000
+const MAX_URLS = 3_000
 const PAGE = 1000
 
 type Doc = { id: string; updated_at?: number | string }
@@ -22,7 +24,7 @@ export async function GET() {
         const res = await meili<{ results: Doc[] }>(
           'POST',
           `/indexes/${PRODUCTS_INDEX}/documents/fetch`,
-          { filter: 'store_count >= 2', fields: ['id', 'updated_at'], limit: PAGE, offset },
+          { filter: 'store_count >= 3', fields: ['id', 'updated_at'], limit: PAGE, offset },
           10_000,
         )
         for (const d of res.results) {
