@@ -27,6 +27,49 @@ const TANKS = [
   { en: '1300cc car (City, Corolla)', ur: '1300 سی سی گاڑی (سٹی، کرولا)', litres: 45 },
 ]
 
+function dieselValue(table: DataPageFull['table']): number | undefined {
+  const row = table.find((r) => /diesel|hsd/i.test(r.label))
+  const v = row ? Object.values(row.values).find((x) => typeof x === 'number') : undefined
+  return typeof v === 'number' ? v : undefined
+}
+
+/**
+ * Plain-words summary of the petrol price built from our own change log (6 Dec 2026: GSC showed the petrol page
+ * "Crawled - currently not indexed"; it was numbers only, with more nav text than content). Every figure comes
+ * from `changes`, newest first; nothing is invented.
+ */
+function PetrolExplainer({ isUr, today, changes, diesel }: { isUr: boolean; today: number; changes: Change[]; diesel?: number }) {
+  const last = changes[0]
+  const oldest = changes[changes.length - 1]
+  const since = Math.round((today - (oldest.value - oldest.change)) * 100) / 100
+  const cutoff = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10)
+  const in30 = changes.filter((c) => c.date >= cutoff).length
+  const ups = changes.filter((c) => c.change > 0).length
+  const downs = changes.length - ups
+  const rs = (n: number) => `Rs ${formatNumber(Math.abs(n))}`
+  const dir = (n: number, up: string, down: string) => (n > 0 ? up : down)
+  return (
+    <section className="mt-8 card-surface p-5 md:p-6">
+      <SectionHeader title={isUr ? 'پیٹرول کی قیمت: آسان الفاظ میں' : 'Petrol price in Pakistan, explained'} />
+      {isUr ? (
+        <div className="space-y-3 text-[15px] leading-relaxed">
+          <p>آج پاکستان میں پیٹرول (سپر) کی قیمت <strong>{rs(today)}</strong> فی لیٹر ہے{diesel ? <> اور ہائی اسپیڈ ڈیزل <strong>{rs(diesel)}</strong> فی لیٹر</> : null}۔ آخری تبدیلی {last.label} کو ہوئی، جب قیمت {rs(last.change)} {dir(last.change, 'بڑھی', 'کم ہوئی')}۔</p>
+          <p>{oldest.label} سے اب تک قیمت {changes.length} بار بدلی ({ups} بار اضافہ، {downs} بار کمی)، اور کل ملا کر {rs(since)} {dir(since, 'مہنگا', 'سستا')} ہوا۔ پچھلے 30 دن میں {in30} بار تبدیلی آئی۔</p>
+          <p>قیمت حکومت پاکستان (فنانس ڈویژن اور پیٹرولیم ڈویژن) اوگرا کی سفارش پر ایک نوٹیفکیشن کے ذریعے طے کرتی ہے۔ نئی قیمت عموماً اعلان کے اگلے دن سے لاگو ہوتی ہے۔ قیمت میں تیل کی اصل لاگت کے علاوہ پیٹرولیم لیوی، کسٹمز ڈیوٹی اور آئل کمپنیوں اور ڈیلرز کا مارجن شامل ہوتا ہے۔</p>
+          <p>زاویہ یہ قیمت تب ہی بدلتا ہے جب کم از کم دو پاکستانی خبر رساں ادارے ایک ہی سرکاری قیمت رپورٹ کریں۔</p>
+        </div>
+      ) : (
+        <div className="space-y-3 text-[15px] leading-relaxed">
+          <p>Petrol (super) costs <strong>{rs(today)}</strong> per litre in Pakistan today{diesel ? <>, and high-speed diesel <strong>{rs(diesel)}</strong> per litre</> : null}. The last change came on {last.label}, when petrol went {dir(last.change, 'up', 'down')} by {rs(last.change)} a litre.</p>
+          <p>Since {oldest.label} the price has changed {changes.length} times ({ups} increases, {downs} cuts) and is now {rs(since)} {dir(since, 'higher', 'lower')} a litre. In the last 30 days it changed {in30} times, so a price from last week may already be out of date.</p>
+          <p>The Government of Pakistan (Finance Division and Petroleum Division) sets the price by notification, on the working of the regulator OGRA. A new price usually applies from the day after it is announced. On top of the cost of the fuel itself, the price includes the petroleum levy, customs duty and the margins of oil marketing companies and petrol pump dealers.</p>
+          <p>Zaviya updates this page only when at least two Pakistani news outlets report the same notified price.</p>
+        </div>
+      )}
+    </section>
+  )
+}
+
 export default function DataPageView({ locale, page, slug, pastDays = [], changes = [] }: { locale: Locale; page: DataPageFull; slug: string; pastDays?: { date: string; label: string; href: string }[]; changes?: Change[] }) {
   const d = t(locale)
   const isUr = locale === 'ur'
@@ -178,9 +221,11 @@ export default function DataPageView({ locale, page, slug, pastDays = [], change
             </section>
           )}
 
+          {page.key === 'petrol' && h && changes.length > 1 && <PetrolExplainer isUr={isUr} today={h.value} changes={changes} diesel={dieselValue(page.table)} />}
+
           {changes.length > 0 && (
             <section className="mt-8 card-surface p-5 md:p-6">
-              <SectionHeader title={isUr ? 'قیمت کب کب بدلی' : `Every change in the ${page.key === 'petrol' ? 'petrol price' : page.key === 'gold' ? 'gold rate' : 'dollar rate'}`} />
+              <SectionHeader title={isUr ? 'قیمت کب کب بدلی': `Every change in the ${page.key === 'petrol' ? 'petrol price' : page.key === 'gold' ? 'gold rate' : 'dollar rate'}`} />
               <ul className="divide-y divide-border text-sm">
                 {changes.map((c) => (
                   <li key={c.date} className="flex items-center justify-between gap-3 py-2">
