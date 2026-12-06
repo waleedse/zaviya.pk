@@ -23,10 +23,10 @@ several of these places at once, starting with searches that change every day an
 
 ## Ten moves (in priority order)
 
-| # | Move | Surface | Done when | Status (5 Dec) |
+| # | Move | Surface | Done when | Status (6 Dec) |
 |---|---|---|---|---|
-| 1 | **Daily dated rate pages**: petrol + diesel, gold, dollar; one URL per day with the figure, the change, the notification source, published within 15 minutes of the change, IndexNow ping + GSC request | Google blue links, Bing | 5 Dec | Partial: petrol/diesel dated title + fuel logic fixes (PR 315, 324, 329); gold/dollar dated pages not yet |
-| 2 | **Petrol page = best on the web**: petrol, diesel, kerosene, LDO; change vs previous with date; every change since 2020 in a table; tax per litre; "cost to fill a 125cc / 1000cc car"; next review explained; Urdu summary | Google, PAA | 6 Dec | Partial: diesel, change vs previous, announced next price; history table + fill cost not yet |
+| 1 | **Daily dated rate pages**: petrol + diesel, gold, dollar; one URL per day with the figure, the change, the notification source, published within 15 minutes of the change, IndexNow ping + GSC request | Google blue links, Bing | 5 Dec | Done: dated pages /<rate>/<date> + /history for petrol, gold, dollar, all in sitemap.xml (checked 6 Dec); fuel logic fixes PR 315/324/329/331. GSC: dated pages still unknown to Google, indexing requested 6 Dec |
+| 2 | **Petrol page = best on the web**: petrol, diesel, kerosene, LDO; change vs previous with date; every change since 2020 in a table; tax per litre; "cost to fill a 125cc / 1000cc car"; next review explained; Urdu summary | Google, PAA | 6 Dec | Partial: diesel, change vs previous, next price, fill cost, every-change table, plain-words explainer EN+UR (6 Dec, PR this day); GSC 6 Dec: hub "Crawled - currently not indexed", so content depth is the fix; kerosene/LDO + tax per litre not yet |
 | 3 | **8 Dec result day**: 9 Punjab board pages for supplementary 9th/10th, results watch every 30 minutes, story + home band + GSC request within 30 minutes of the board | Google, Top stories | 8 Dec | Pending (8 Dec) |
 | 4 | **YouTube Shorts for rates**: one 20-second Short a day "Petrol price today <date>" on Zaviya PK with the page link; Google shows videos for these searches | Google video row, YouTube | from 5 Dec | Not started |
 | 5 | **Web Stories** for daily rates and the result day | Discover, Google Images | 7 Dec | Not started |
@@ -35,6 +35,8 @@ several of these places at once, starting with searches that change every day an
 | 8 | **Product budget and model pages** on the re-classified catalogue (Daraz + 8 stores): phones under 30k/50k, model pages with PTA/non-PTA | Google | after taxonomy v5 sync | Not started |
 | 9 | **Bing**: IndexNow already pings; verify Bing Webmaster (Waleed signs in once) | Bing, DuckDuckGo, ChatGPT search | Waleed | Waleed |
 | 10 | **Links people give freely**: the petrol change history and the results table as citable data; send to Pakistani journalists and bloggers who cover petrol and results | Authority, brand | from 7 Dec | Not started |
+
+Also 6 Dec: sitemap.xml cut 4,778 -> 1,220 URLs (single-store item pages out, PR 333); Google re-read sitemap.xml 6 Dec (last 18 Nov).
 
 Also 5 Dec (outside the ten moves): city rate-list pages /prices/rate-list/<city> (PR 327), grocery titles say 'rate list' (PR 325), winter vacation Punjab/Sindh dates + titles.
 
