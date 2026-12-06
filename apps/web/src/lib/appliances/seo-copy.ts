@@ -21,7 +21,8 @@ export function categoryCopy(cat: CategoryDef, items: ApplianceView[], when: str
       metaTitle: veg
         ? `Vegetable & Fruit Rate List Today (${when}): Sabzi Rates in Lahore, Karachi, Islamabad`
         : `${cat.name} Rate List Today in Pakistan (${when}): Lahore, Karachi, Islamabad`,
-      metaDescription: `${kw} and more: ${named || cat.name.toLowerCase()} on average this week, with the price in 17 cities from the Pakistan Bureau of Statistics weekly survey.`.slice(0, 300),
+      // The snippet opens with the searched phrase, capitalised, and the month (it read "tomato price today and more: ...")
+      metaDescription: `${veg ? 'Sabzi rate list today' : `${cat.name} rate list today`} (${when}): ${named ? `${named} on average this week` : `official prices of ${cat.name.toLowerCase()}`}, with prices in Lahore, Karachi, Islamabad and 14 more cities from the Pakistan Bureau of Statistics weekly survey.`.slice(0, 300),
       h1: `${cat.name} prices today in Pakistan`,
       intro: `This week's official prices of ${items.length} items (${cat.ur}) in 17 cities, from the Pakistan Bureau of Statistics. Open an item to see the price in Lahore, Karachi, Islamabad and every other city surveyed.`,
     }

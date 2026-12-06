@@ -130,6 +130,8 @@ describe('price engine: pages', () => {
     expect(categoryCopy(categoryBySlug('atta-rice')!, [atta], 'November 2026').metaTitle).toContain('Lahore, Karachi, Islamabad')
     expect(categoryCopy(categoryBySlug('atta-rice')!, [atta], 'November 2026').metaTitle).toContain('Rate List Today')
     expect(categoryCopy(categoryBySlug('vegetables-fruits')!, [], 'November 2026').metaTitle).toMatch(/^Vegetable & Fruit Rate List Today .*Sabzi Rates/)
+    expect(categoryCopy(categoryBySlug('vegetables-fruits')!, [], 'November 2026').metaDescription).toMatch(/^Sabzi rate list today \(November 2026\): official prices/)
+    expect(categoryCopy(categoryBySlug('atta-rice')!, [atta], 'November 2026').metaDescription).toMatch(/^[A-Z].* rate list today \(November 2026\): .*Rs .*on average this week, with prices in Lahore/)
   })
   it('ranks trending items by hot score and skips unpriced ones', () => {
     const t = trendingItems([view('a', 1000, { hotScore: 5 }), view('b', 1000, { hotScore: 50 }), view('c', null, { hotScore: 99 }), view('d', 1000)])
@@ -146,7 +148,7 @@ describe('price engine: pages', () => {
     const { renderToStaticMarkup } = await import('react-dom/server')
     const V = await import('@/components/appliances/ApplianceViews')
     const html = renderToStaticMarkup(h(V.AppliancePageView, { a: atta, similar: [], faqs: productFaqs(atta) }))
-    expect(html).toContain('price today in Pakistan')
+    expect(html).toMatch(/price today in Pakistan/i)
     expect(html).toContain('Multan')
     expect(html).toContain('Source: PBS weekly price release')
     expect(html).not.toContain('Buy from')
