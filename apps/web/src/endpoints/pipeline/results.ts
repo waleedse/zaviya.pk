@@ -38,6 +38,9 @@ async function news(boardName: string): Promise<FoundLink[]> {
   return [...xml.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<link>([\s\S]*?)<\/link>/g)]
     .map((m) => ({ text: m[1]!.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').trim(), href: m[2]!.trim() }))
     .filter((l) => /result|gazette|date ?sheet/i.test(l.text))
+    // 6 Dec 2026: "Hyderabad" also matched Indian lottery / NEET / Telangana items. Keep only Pakistani board news.
+    .filter((l) => /\b(bise|board|matric|inter|ssc|hssc|class (9|10|11|12)|9th|10th|11th|12th|pakistan|punjab|sindh|kp|balochistan)\b/i.test(l.text))
+    .filter((l) => !/lottery|sambad|neet|jee|cbse|icse|telangana|ts ?bie|\bts (inter|ssc)\b|assam|kerala|andhra|india/i.test(l.text))
     .slice(0, 10)
 }
 
