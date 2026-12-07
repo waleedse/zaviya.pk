@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
+import { TokenTaxCalculator } from '@/components/data/TokenTaxCalculator'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const locale = parseLocale((await params).locale)
   return buildPageMetadata({
     locale,
-    title: locale === 'ur' ? 'ٹوکن ٹیکس 2026-27 پنجاب: کار اور موٹر سائیکل کے ریٹ' : 'Token Tax 2026-27 Punjab: Car and Bike Rates by Engine CC',
+    title: locale === 'ur' ? 'ٹوکن ٹیکس پنجاب 2026-27: ریٹ اور کیلکولیٹر (کار اور موٹر سائیکل)' : 'Token Tax Punjab 2026-27: Rates and Calculator (0.3% and 0.4% of Car Value)',
     description:
       locale === 'ur'
         ? 'پنجاب ایکسائز کے سرکاری ریٹ: 2026-27 کا ٹوکن ٹیکس (انوائس قیمت کا 0.3٪ یا 0.4٪)، فائلر اور نان فائلر انکم ٹیکس، ٹرانسفر فیس۔'
@@ -76,7 +77,7 @@ export default async function TokenTaxPunjabPage({ params }: { params: Promise<{
             › {isUr ? 'ٹوکن ٹیکس پنجاب' : 'Token tax Punjab'}
           </nav>
           <h1 className="font-display text-[clamp(1.9rem,1.4rem+2vw,3rem)] font-extrabold leading-tight">
-            {isUr ? `پنجاب ٹوکن ٹیکس ${TOKEN.year}` : `Punjab token tax ${TOKEN.year}`}
+            {isUr ? `ٹوکن ٹیکس پنجاب ${TOKEN.year}: ریٹ اور کیلکولیٹر` : `Token tax Punjab ${TOKEN.year}: rates and calculator`}
           </h1>
           <p className="max-w-[720px] text-fg-muted">
             {isUr
@@ -90,6 +91,13 @@ export default async function TokenTaxPunjabPage({ params }: { params: Promise<{
       </section>
 
       <div className="container-wide mt-8 max-w-[900px] space-y-8">
+        <section>
+          <h2 className="font-display text-xl font-bold">{isUr ? 'ٹوکن ٹیکس کیلکولیٹر' : 'Token tax calculator Punjab 2026-27'}</h2>
+          <div className="mt-3">
+            <TokenTaxCalculator isUr={isUr} />
+          </div>
+        </section>
+
         <section>
           <h2 className="font-display text-xl font-bold">{isUr ? 'کار اور موٹر سائیکل: ٹوکن، انکم اور پروفیشنل ٹیکس' : 'Cars and bikes: token, income and professional tax'}</h2>
           <div className="mt-3 overflow-x-auto">
