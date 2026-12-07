@@ -5,7 +5,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
-import { FEES, PASSPORT, SOURCES, rs } from '@/lib/passport-fees'
+import { DELIVERY, FEES, PASSPORT, SOURCES, rs } from '@/lib/passport-fees'
 
 export const revalidate = 86400
 
@@ -13,11 +13,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const locale = parseLocale((await params).locale)
   return buildPageMetadata({
     locale,
-    title: locale === 'ur' ? 'پاسپورٹ فیس پاکستان 2026: 9,000 سے 40,500 روپے (ای پاسپورٹ چارٹ)' : 'Passport Fee in Pakistan 2026: Rs9,000 to Rs40,500 (E-Passport Chart)',
+    title: locale === 'ur' ? 'پاسپورٹ فیس اور وقت 2026: ارجنٹ 15,000 روپے (5 دن)، عام 9,000 روپے (14 دن)' : 'Passport Fee and Time in Pakistan 2026: Urgent Rs15,000 (5 Days), Normal Rs9,000 (14 Days)',
     description:
       locale === 'ur'
         ? 'ای پاسپورٹ کی فیس: 36 اور 72 صفحات، 5 اور 10 سال، عام اور ارجنٹ۔ آن لائن ادائیگی اور درخواست کا طریقہ۔'
-        : 'Passport fee in Pakistan 2026: 5-year 36-page e-passport Rs9,000 normal, Rs15,000 urgent; full chart for 36 and 72 pages, 5 and 10 years, and how to pay online.',
+        : 'Urgent passport fee and time in Pakistan 2026: Rs15,000 and 5 working days (5-year, 36 pages); normal Rs9,000 and 14 working days. Full e-passport chart, 72 pages, 10 years, how to pay online.',
     enPath: '/passport-fee-pakistan',
     urPath: '/ur/passport-fee-pakistan',
     absoluteTitle: true,
@@ -32,6 +32,7 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
 
   const faqs = isUr
     ? [
+        { q: 'ارجنٹ پاسپورٹ کتنے دن میں ملتا ہے؟', a: `DGIP کے مطابق ارجنٹ پاسپورٹ ${DELIVERY.urgentDays} ورکنگ دن اور عام ${DELIVERY.normalDays} ورکنگ دن میں تیار ہوتا ہے۔ کورئیر کا وقت الگ ہے۔` },
         { q: 'ای پاسپورٹ کی فیس کتنی ہے؟', a: `رپورٹ شدہ فیس: 5 سال 36 صفحات ${rs(f(5, 36).normal)} (عام) اور ${rs(f(5, 36).urgent)} (ارجنٹ)؛ 10 سال 36 صفحات ${rs(f(10, 36).normal)} اور ${rs(f(10, 36).urgent)}۔ تازہ ترین رقم DGIP سے تصدیق کریں۔` },
         { q: 'Passport fee kitni hai?', a: `5 saal 36 pages ki normal fee ${rs(f(5, 36).normal)} aur urgent ${rs(f(5, 36).urgent)} report hui hai. Poora chart upar hai; DGIP se confirm kar lein.` },
         { q: '72 صفحات کے پاسپورٹ کی فیس کتنی ہے؟', a: `5 سال: ${rs(f(5, 72).normal)} عام، ${rs(f(5, 72).urgent)} ارجنٹ۔ 10 سال: ${rs(f(10, 72).normal)} عام، ${rs(f(10, 72).urgent)} ارجنٹ۔` },
@@ -39,6 +40,7 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
         { q: 'کیا کوئی الگ فاسٹ ٹریک فیس ہے؟', a: 'ہم کوئی الگ فاسٹ ٹریک فیس نہیں دکھا رہے کیونکہ رپورٹس میں صرف عام اور ارجنٹ فیس ہے اور DGIP نے دوسری رقم کی تصدیق نہیں کی۔' },
       ]
     : [
+        { q: 'What is the urgent passport fee and time in Pakistan 2026?', a: `Urgent: ${rs(f(5, 36).urgent)} for a 5-year 36-page passport, ready in ${DELIVERY.urgentDays} working days per DGIP. Normal: ${rs(f(5, 36).normal)} in ${DELIVERY.normalDays} working days (cut from 21 days on 30 April 2026). Courier time is extra.` },
         { q: 'How much is the e-passport fee in Pakistan?', a: `As reported: 5 years, 36 pages is ${rs(f(5, 36).normal)} normal and ${rs(f(5, 36).urgent)} urgent; 10 years, 36 pages is ${rs(f(10, 36).normal)} normal and ${rs(f(10, 36).urgent)} urgent. Confirm the current amount with DGIP.` },
         { q: 'Passport fee kitni hai?', a: `5 saal 36 pages ki normal fee ${rs(f(5, 36).normal)} aur urgent ${rs(f(5, 36).urgent)} report hui hai. Poora chart upar hai; DGIP se confirm kar lein.` },
         { q: 'What is the fee for a 72-page passport?', a: `5 years: ${rs(f(5, 72).normal)} normal, ${rs(f(5, 72).urgent)} urgent. 10 years: ${rs(f(10, 72).normal)} normal, ${rs(f(10, 72).urgent)} urgent.` },
@@ -66,12 +68,17 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
             › {isUr ? 'ای پاسپورٹ فیس' : 'E-passport fee'}
           </nav>
           <h1 className="font-display text-[clamp(1.9rem,1.4rem+2vw,3rem)] font-extrabold leading-tight">
-            {isUr ? 'پاکستان ای پاسپورٹ فیس 2026' : 'Pakistan e-passport fee chart 2026'}
+            {isUr ? 'پاسپورٹ فیس اور وقت 2026 (ای پاسپورٹ)' : 'Urgent and normal passport fee and time in Pakistan 2026'}
           </h1>
           <p className="max-w-[720px] text-fg-muted">
             {isUr
               ? `رپورٹ شدہ فیس، ماخذ DGIP کا اعلان۔ معلومات کی تاریخ: ${asOf}۔ ہم نے DGIP کا اصل نوٹیفکیشن نہیں دیکھا، اس لیے درخواست سے پہلے سرکاری سائٹ سے تصدیق کریں۔`
               : `Fees as reported by ProPakistani and ARY News from the Directorate General of Immigration and Passports (DGIP). As of ${asOf}. Neither report links the DGIP notice itself, so confirm on the official site before you pay.`}
+          </p>
+          <p className="max-w-[720px] text-lg font-semibold">
+            {isUr
+              ? `ارجنٹ پاسپورٹ (5 سال، 36 صفحات): ${rs(f(5, 36).urgent)}، ${DELIVERY.urgentDays} ورکنگ دن۔ عام: ${rs(f(5, 36).normal)}، ${DELIVERY.normalDays} ورکنگ دن۔`
+              : `Urgent passport fee in Pakistan 2026 (5 years, 36 pages): ${rs(f(5, 36).urgent)}, ready in ${DELIVERY.urgentDays} working days. Normal: ${rs(f(5, 36).normal)}, ${DELIVERY.normalDays} working days.`}
           </p>
           <p className="max-w-[720px] rounded-xl bg-accent-soft p-3 text-sm">
             {isUr ? 'خلاصہ (رومن اردو): 5 saal 36 pages ki normal fee Rs9,000, urgent Rs15,000. Cash band, online payment.' : 'In short (Roman Urdu): 5 saal 36 pages ki normal fee Rs9,000, urgent Rs15,000. Cash band, online payment.'}
@@ -85,6 +92,39 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
           <div className="mt-3">
             <PassportFeePicker isUr={isUr} />
           </div>
+        </section>
+
+        <section>
+          <h2 className="font-display text-xl font-bold">{isUr ? 'پاسپورٹ ملنے کا وقت' : 'Passport delivery time 2026'}</h2>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[420px] border-collapse text-start">
+              <thead>
+                <tr className="border-b border-border text-sm text-fg-muted">
+                  <th className="py-2 text-start">{isUr ? 'سروس' : 'Service'}</th>
+                  <th className="py-2 text-start">{isUr ? 'وقت' : 'Time'}</th>
+                  <th className="py-2 text-start">{isUr ? 'فیس (5 سال، 36 صفحات)' : 'Fee (5 years, 36 pages)'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-border">
+                  <td className="py-2">{isUr ? 'ارجنٹ' : 'Urgent'}</td>
+                  <td className="py-2 font-semibold">{isUr ? `${DELIVERY.urgentDays} ورکنگ دن` : `${DELIVERY.urgentDays} working days`}</td>
+                  <td className="py-2 font-semibold">{rs(f(5, 36).urgent)}</td>
+                </tr>
+                <tr className="border-b border-border">
+                  <td className="py-2">{isUr ? 'عام' : 'Normal'}</td>
+                  <td className="py-2 font-semibold">{isUr ? `${DELIVERY.normalDays} ورکنگ دن` : `${DELIVERY.normalDays} working days`}</td>
+                  <td className="py-2 font-semibold">{rs(f(5, 36).normal)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-sm text-fg-muted">
+            {isUr
+              ? 'ماخذ: DGIP کی سرکاری ویب سائٹ کا ٹیبل (7 دسمبر 2026 کو دیکھا)۔ وزیر داخلہ نے 30 اپریل 2026 کو عام پاسپورٹ کا وقت 21 سے 14 دن کیا (ڈان)۔ دور دراز علاقوں اور بیرون ملک مشنز کے لیے کورئیر کا وقت شامل نہیں۔'
+              : 'Source: the delivery table on DGIP\'s official ordinary-passport page (checked 7 December 2026). The Interior Minister cut normal delivery from 21 to 14 days on 30 April 2026 (Dawn). Courier time to remote areas and missions abroad is extra; offices with a backlog can take longer.'}{' '}
+            <a href={DELIVERY.dgipUrl} rel="noopener" className="underline">DGIP</a>
+          </p>
         </section>
 
         <section>
