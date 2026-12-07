@@ -38,7 +38,7 @@ export function FrontendShell({
     .map((path) => TOOLS.find((tool) => tool.path === path)!)
     .map((tool) => ({ label: isUr ? tool.ur : tool.en, href: localePath(locale, tool.path) }))
   const trending: SearchSuggestion[] = [
-    ...trendingTags.slice(0, 7).map((tag) => ({ label: tag.name, href: localePath(locale, `/tag/${tag.slug}`) })),
+    ...trendingTags.slice(0, 4).map((tag) => ({ label: tag.name, href: localePath(locale, `/tag/${tag.slug}`) })),
     ...evergreen,
   ]
   return (
