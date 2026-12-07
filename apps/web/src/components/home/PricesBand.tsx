@@ -36,6 +36,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     en: 'Results and jobs',
     ur: 'نتائج اور ملازمتیں',
     items: [
+      { path: '/results/matric-supplementary-result-2026', en: 'Matric supplementary result 2026 date', ur: 'میٹرک سپلیمنٹری رزلٹ 2026' },
       { path: '/results', en: 'Board results 2026', ur: 'بورڈ کے نتائج' },
       { path: '/education-jobs', en: 'Jobs and admissions', ur: 'ملازمتیں اور داخلے' },
       { path: '/namaz-timings', en: 'Namaz timings', ur: 'نماز کے اوقات' },
@@ -48,6 +49,17 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
       { path: '/passport-fee-pakistan', en: 'Passport fee 2026', ur: 'پاسپورٹ فیس 2026' },
       { path: '/cnic-fee-pakistan', en: 'NADRA CNIC fee', ur: 'شناختی کارڈ فیس' },
       { path: '/driving-licence-fee-punjab', en: 'Driving licence fee Punjab', ur: 'ڈرائیونگ لائسنس فیس پنجاب' },
+      { path: '/token-tax-punjab', en: 'Token tax Punjab 2026', ur: 'ٹوکن ٹیکس پنجاب 2026' },
+    ],
+  },
+  {
+    en: 'Winter vacations 2026',
+    ur: 'سردیوں کی چھٹیاں 2026',
+    items: [
+      { path: '/winter-vacations-2026-27/punjab', en: 'Winter vacation Punjab 2026', ur: 'پنجاب سردیوں کی چھٹیاں' },
+      { path: '/winter-vacations-2026-27/sindh', en: 'Sindh winter vacation 2026', ur: 'سندھ سردیوں کی چھٹیاں' },
+      { path: '/winter-vacations-2026-27/islamabad', en: 'Winter vacation Islamabad 2026', ur: 'اسلام آباد سردیوں کی چھٹیاں' },
+      { path: '/winter-vacations-2026-27/kp', en: 'Winter vacation KPK 2026', ur: 'خیبر پختونخوا سردیوں کی چھٹیاں' },
     ],
   },
 ]
@@ -67,7 +79,7 @@ export function PricesBand({ locale }: { locale: Locale }) {
             <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
           </Link>
         </div>
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 md:grid-cols-3 lg:grid-cols-5">
           {GROUPS.map((g) => (
             <div key={g.en}>
               <p className="eyebrow mb-2">{isUr ? g.ur : g.en}</p>
