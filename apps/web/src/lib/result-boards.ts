@@ -218,8 +218,10 @@ const shortDay = (d: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UT
  * "BISE Lahore 9th Class Supplementary Result 2026 (Expected 8 Dec): How to Check" / "...: Announced, Check by Roll Number"
  */
 export function classPageTitle(boardName: string, e: Pick<ExamView, 'classLevel' | 'session' | 'year' | 'status' | 'expectedDate' | 'announcedDate'>): string {
-  const base = `${boardName} ${ORD[e.classLevel as ResultClass] ?? `Class ${e.classLevel}`} Class ${e.session === 'supplementary' ? 'Supplementary ' : ''}Result ${e.year}`
+  // 7 Dec autocomplete: "matric supplementary result 2026 lahore board", "... roll number check online": 10th supplementary says "Matric".
+  const cls = e.classLevel === 10 && e.session === 'supplementary' ? 'Matric (10th Class)' : `${ORD[e.classLevel as ResultClass] ?? `Class ${e.classLevel}`} Class`
+  const base = `${boardName} ${cls} ${e.session === 'supplementary' ? 'Supplementary ' : ''}Result ${e.year}`
   if (e.status === 'announced') return `${base}: Announced${e.announcedDate ? ` ${shortDay(e.announcedDate)}` : ''}, Check by Roll Number`
-  if (e.status === 'expected' && e.expectedDate) return `${base} (Expected ${shortDay(e.expectedDate)}): How to Check`
+  if (e.status === 'expected' && e.expectedDate) return `${base} (${shortDay(e.expectedDate)}): Check by Roll Number`
   return `${base}: Date and How to Check`
 }
