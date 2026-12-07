@@ -36,6 +36,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     en: 'Results and jobs',
     ur: 'نتائج اور ملازمتیں',
     items: [
+      { path: '/results/matric-supplementary-result-2026', en: 'Matric supplementary result 2026', ur: 'میٹرک سپلیمنٹری رزلٹ 2026' },
       { path: '/results', en: 'Board results 2026', ur: 'بورڈ کے نتائج' },
       { path: '/education-jobs', en: 'Jobs and admissions', ur: 'ملازمتیں اور داخلے' },
       { path: '/namaz-timings', en: 'Namaz timings', ur: 'نماز کے اوقات' },
