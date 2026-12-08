@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { Coins, DollarSign, Fuel } from 'lucide-react'
 import { PageHero } from '@/components/layout/PageHero'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
@@ -68,7 +69,9 @@ export function RateDayPage({
         icon={meta.icon}
         color={meta.color}
         eyebrow={label}
-      />
+      >
+        <WhatsAppShare fact={title} path={rateDayPath(family, date)} />
+      </PageHero>
       <div className="container-wide max-w-[860px] space-y-8 pt-8">
         <section>
           <h2 className="font-display text-xl font-bold">{`${family.noun} on ${label}`}</h2>

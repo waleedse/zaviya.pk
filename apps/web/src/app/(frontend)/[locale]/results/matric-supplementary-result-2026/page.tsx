@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { GraduationCap } from 'lucide-react'
 import { PageHero } from '@/components/layout/PageHero'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
@@ -92,7 +93,9 @@ export default async function Page({ params }: Props) {
         icon={GraduationCap}
         color="#0f766e"
         eyebrow="Punjab boards"
-      />
+      >
+        <WhatsAppShare fact={answer} path={PATH} />
+      </PageHero>
       <div className="container-wide mt-8 max-w-[960px] space-y-10">
         <p className="text-lg">
           <strong>{answer}</strong>
