@@ -488,6 +488,7 @@ export function ApplianceListView({
   cityLists?: { city: string; href: string }[]
 }) {
   const priced = items.filter((a) => a.pricePkr)
+  const latest = priced.map((a) => a.priceUpdatedAt).filter((d): d is string => !!d).sort().pop()
   return (
     <div className="pb-10">
       <JsonLd
@@ -566,6 +567,12 @@ export function ApplianceListView({
                 ))}
               </tbody>
             </table>
+            {latest ? (
+              <p className="mt-3 text-sm text-fg-muted">
+                Updated {dateText(latest)}.{' '}
+                {category.group === 'groceries' ? 'Source: Pakistan Bureau of Statistics weekly price survey.' : category.group === 'vehicles' ? "Source: the makers' official price lists." : "Source: the brands' official Pakistan stores."}
+              </p>
+            ) : null}
           </section>
         ) : null}
         {items.length ? <ApplianceGrid items={items} /> : <p className="rounded-2xl border border-border bg-surface p-6 text-fg-muted">No models listed here yet.</p>}
