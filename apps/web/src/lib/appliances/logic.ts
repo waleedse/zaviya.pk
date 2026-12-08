@@ -51,6 +51,14 @@ export function dayDate(d = new Date()): string {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Karachi' })
 }
 
+/** Date of the data itself ("4 Dec 2026") and whether it is from the current PKT day: titles say "today" only then */
+export function dataDay(iso?: string | null): { date: string; today: boolean } {
+  const now = dayDate()
+  if (!iso || Number.isNaN(new Date(iso).getTime())) return { date: now, today: false }
+  const date = dayDate(new Date(iso))
+  return { date, today: date === now }
+}
+
 /** Where the price comes from, in words, for the page and the FAQs */
 export function sourceText(a: Pick<ApplianceView, 'brand' | 'category'>): string {
   if (a.brand.kind === 'source') return "the Pakistan Bureau of Statistics' weekly price survey (17 cities)"

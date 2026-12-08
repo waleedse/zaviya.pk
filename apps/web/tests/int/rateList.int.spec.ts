@@ -41,7 +41,8 @@ describe('city rate lists (sabzi rate list today lahore)', () => {
 
   it('builds the URL and the search title', () => {
     expect(rateListHref('Dera Ghazi Khan')).toBe('/prices/rate-list/dera-ghazi-khan')
-    expect(rateListTitle('Lahore', '8 Dec 2026')).toBe('Sabzi Rate List Today Lahore (8 Dec 2026): Vegetables, Fruit, Atta')
+    expect(rateListTitle('Lahore', '4 Dec 2026')).toBe('Sabzi Rate List Lahore (4 Dec 2026): Vegetables, Fruit, Atta')
+    expect(rateListTitle('Lahore', '8 Dec 2026', true)).toBe('Sabzi Rate List Today Lahore (8 Dec 2026): Vegetables, Fruit, Atta')
     expect(rateListTitle('Rawalpindi', '8 Dec 2026').length).toBeLessThanOrEqual(68)
   })
 })

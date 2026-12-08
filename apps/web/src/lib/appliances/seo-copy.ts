@@ -6,7 +6,8 @@ import { applianceIndexable, fullName, sortByPrice, type ApplianceView, type Cat
  * ("atta price today", "bike price in Pakistan", "AC price in Pakistan") and the month, which people add to price searches.
  * Built only from the data we list, so every number on the page is true.
  */
-export function categoryCopy(cat: CategoryDef, items: ApplianceView[], when: string) {
+/** `when` = date of the newest price in the list ("4 Dec 2026"); `today` = that date is the current PKT day, the only case where titles say "today" */
+export function categoryCopy(cat: CategoryDef, items: ApplianceView[], when: string, today = true) {
   const priced = sortByPrice(items.filter(applianceIndexable))
   const top = [...priced].sort((a, b) => b.hotScore - a.hotScore || b.popularity - a.popularity).slice(0, 3)
   const named = top.map((a) => `${fullName(a)} ${formatPkr(a.pricePkr!)}`).join(', ')
@@ -19,16 +20,18 @@ export function categoryCopy(cat: CategoryDef, items: ApplianceView[], when: str
     // One query per page: "sabzi rate list today", "chicken / egg rate today"; `when` is the day ("8 Dec 2026")
     const veg = cat.slug === 'vegetables-fruits'
     const meat = cat.slug === 'meat-chicken-eggs'
-    const lead = veg ? 'Sabzi rate list today' : meat ? 'Chicken, egg and meat rate today' : `${cat.name} rate list today`
+    const td = today ? ' today' : ''
+    const Td = today ? ' Today' : ''
+    const lead = veg ? `Sabzi rate list${td}` : meat ? `Chicken, egg and meat rate${td}` : `${cat.name} rate list${td}`
     return {
       metaTitle: veg
-        ? `Sabzi Rate List Today in Pakistan (${when}): Vegetable and Fruit Prices`
+        ? `Sabzi Rate List${Td} in Pakistan (${when}): Vegetable and Fruit Prices`
         : meat
-          ? `Chicken, Egg and Meat Rate Today in Pakistan (${when})`
-          : `${cat.name} Rate List Today in Pakistan (${when}): Lahore, Karachi, Islamabad`,
+          ? `Chicken, Egg and Meat Rate${Td} in Pakistan (${when})`
+          : `${cat.name} Rate List${Td} in Pakistan (${when}): Lahore, Karachi, Islamabad`,
       // The snippet opens with the searched phrase, capitalised, and the month (it read "tomato price today and more: ...")
-      metaDescription: `${veg ? 'Sabzi rate list today' : `${cat.name} rate list today`} (${when}): ${named ? `${named} on average this week` : `official prices of ${cat.name.toLowerCase()}`}, with prices in Lahore, Karachi, Islamabad and 14 more cities from the Pakistan Bureau of Statistics weekly survey.`.slice(0, 300),
-      h1: veg ? 'Sabzi rate list today in Pakistan' : meat ? 'Chicken, egg and meat rate today in Pakistan' : `${cat.name} prices today in Pakistan`,
+      metaDescription: `${lead.charAt(0).toUpperCase()}${lead.slice(1)} (${when}): ${named ? `${named} on average this week` : `official prices of ${cat.name.toLowerCase()}`}, with prices in Lahore, Karachi, Islamabad and 14 more cities from the Pakistan Bureau of Statistics weekly survey.`.slice(0, 300),
+      h1: veg ? `Sabzi rate list${td} in Pakistan` : meat ? `Chicken, egg and meat rate${td} in Pakistan` : `${cat.name} prices${td} in Pakistan`,
       intro: `${lead.charAt(0).toUpperCase()}${lead.slice(1)}: ${named ? `${named} on average this week. ` : ''}Official prices of ${items.length} items (${cat.ur}) in 17 cities from the Pakistan Bureau of Statistics weekly survey; open an item for Lahore, Karachi, Islamabad and every other city.`,
     }
   }
