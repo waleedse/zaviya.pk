@@ -161,3 +161,15 @@ Price and date pages are the pages Google can send us. Keeping them correct ever
 - Write it in the journal as `NEW PAGE <date>: <url> <keyword>`.
 
 Log each sync as one journal line: `SYNC <time>: petrol ok|fixed, gold ok, dollar ok, vacations ok|fixed, results ok`.
+
+## 10. T0: Google traffic first (Waleed, 9 Dec 2026)
+
+Number one target: 5,000+ page views a day FROM GOOGLE (now ~2). On 8 Dec the only Google visits went to a news story, not to tool pages: Google takes fresh, original news first. These rules come before the pace and mix rules above.
+
+1. **One page per search query.** Before approving a pitch or making a page, search our site for the same query: `node ops/bin/payload.mjs GET "/api/articles?where[title][like]=<2-3 key words>&limit=5&depth=0&locale=en"` and check the tool page list below. If we already have it, UPDATE that page (fresh facts, `updates[]`, newer date) instead of a new story. If a second story is still news (a real new event), set its `seo.canonical` to the main page only when it repeats the same facts (9 Dec: three passport-fee pages split one query and none ranked).
+2. **Approve demand.** Each cycle, check Trends PK past 4 h + autocomplete. A rising Pakistani query that 2+ Pakistani outlets are reporting = approve within this cycle (Top Stories keeps stories about 48 h). Aim 3-5 such stories a day, on top of the normal mix.
+3. **Headline = the searcher's words + the concrete fact**, e.g. "Petrol price Rs315 from 8 December: Rs2 rise, diesel unchanged". Keep `seo.metaTitle` at 65 characters or less when the headline is longer.
+4. **First paragraph links the matching tool page** with the query as anchor text: petrol/diesel -> `/petrol-price-today-pakistan`; gold -> `/gold-rate-today-pakistan`; dollar/riyal/dirham -> `/dollar-rate-today-pakistan`, `/riyal-dirham-rate-pakistan`; board results -> `/results/<board>/<class>` or `/results/matric-supplementary-result-2026`; school holidays -> `/winter-vacations-2026-27/<region>`; passport -> `/passport-fee-pakistan`; CNIC -> `/cnic-fee-pakistan`; token tax -> `/token-tax-punjab`; licence -> `/driving-licence-fee-punjab`; sabzi/grocery -> `/prices/rate-list/<city>`; prize bond -> `/prize-bond-list/rs-<denomination>`; namaz -> `/namaz-timings`; weather -> `/weather`.
+5. **Pictures for Discover:** a real, licensed, credited photo at least 1200 px wide is first choice for demand stories (`photo:true` in reimage). Never a text card or logo as the hero.
+6. **Byline and dates:** every story keeps a named author/desk and a true updated time; when you add facts, add an `updates[]` line with the PKT time.
+7. **Journal** each demand approval as `T0 <time>: <query> -> <url> (new|updated)`, so the main SEO session can match it with Search Console a few days later.
