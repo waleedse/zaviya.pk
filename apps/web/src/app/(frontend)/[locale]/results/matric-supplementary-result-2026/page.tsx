@@ -64,7 +64,13 @@ export default async function Page({ params }: Props) {
 
   const faqs = [
     { q: `What is the matric supplementary result ${YEAR} date?`, a: answer + (pressNote ? ` BISE Sargodha's own press note says the result comes at 10:00 AM on its website.` : '') },
-    { q: 'Is the 9th class 2nd annual result on the same day?', a: `Yes, Punjab boards announce the 9th and 10th class 2nd annual (supplementary) results together. Check the 9th class column in the table for your board.` },
+    {
+      q: 'Is the 9th class 2nd annual result on the same day?',
+      a:
+        announcedCount > 0 && !rows.some((r) => r.c9?.status === 'announced')
+          ? `No. On 8 December ${YEAR} the boards put only the 10th class (SSC Part-II) and combined 2nd annual result online; no separate 9th class result is on any board site yet. The 9th class column shows the latest status for your board.`
+          : `The Punjab boards' schedule listed 9th and 10th class 2nd annual results for the same day. Check the 9th class column in the table for your board.`,
+    },
     { q: 'How do I check the result?', a: `Open your board's official website from the table, choose SSC / Matric 2nd Annual ${YEAR}, and enter your roll number. Keep your roll number slip with you; some boards also send results by SMS, which is listed on each board's page here.` },
     { q: 'The website is not opening. What should I do?', a: 'Board sites slow down in the first hour. Wait 10-15 minutes and try again, or check the gazette later in the day. Do not pay any website or app that asks money for your result.' },
     { q: 'When is the inter (11th, 12th) supplementary result?', a: 'Punjab boards scheduled the intermediate supplementary result for 12 January 2027 (tentative). Each board page here shows it.' },
