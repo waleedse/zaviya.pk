@@ -68,6 +68,8 @@ export function buildPageMetadata(opts: {
   section?: string
   tags?: string[]
   noindex?: boolean
+  /** Editor-set canonical (absolute zaviya.pk URL): consolidates a duplicate story into the main page (9 Dec 2026: 3 passport-fee pages split one query) */
+  canonical?: string
   /** Use the title as-is, without the " | Zaviya" suffix */
   absoluteTitle?: boolean
 }): Metadata {
@@ -75,7 +77,8 @@ export function buildPageMetadata(opts: {
   // English-only mode: English pages don't advertise Urdu versions, and Urdu pages stay out of Google.
   const urPath = urduEnabled() || locale === 'ur' ? opts.urPath : undefined
   const noindex = opts.noindex || (locale === 'ur' && !urduEnabled())
-  const alternates = hreflangAlternates(locale, enPath, urPath)
+  const custom = opts.canonical && /^https:\/\/zaviya\.pk\//.test(opts.canonical) ? opts.canonical : undefined
+  const alternates = custom ? { canonical: custom } : hreflangAlternates(locale, enPath, urPath)
   const url = alternates?.canonical as string | undefined
   const image = ogImage?.startsWith('/') ? absoluteUrl(ogImage) : ogImage ?? absoluteUrl(`/api/og?${new URLSearchParams({ title: title.slice(0, 120) }).toString()}`)
 

@@ -91,6 +91,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { publishedAt: { greater_than_equal: sitemapArticleCutoff() } },
           // Thin rewrites are noindex (5 Nov): a sitemap must not list them
           { 'seo.noindex': { not_equals: true } },
+          // a story canonicalised to another page (seo.canonical) is not its own page: keep it out too
+          { 'seo.canonical': { exists: false } },
       ],
     },
     locale: 'all',
