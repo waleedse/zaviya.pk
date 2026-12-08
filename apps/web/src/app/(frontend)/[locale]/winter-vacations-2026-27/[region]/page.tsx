@@ -18,10 +18,18 @@ type Props = { params: Promise<{ locale: string; region: string }> }
 export async function generateMetadata({ params }: Props) {
   const r = vacationRegionBySlug((await params).region)
   if (!r) return {}
+  const v = (await getVacations()).find((x) => x.region === r.slug)
+  const short = r.slug === 'kp' ? 'KPK' : r.name
+  const day = (d: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${d}T12:00:00Z`))
+  // 8 Dec 2026 SEO audit: titles were 75-88 chars (cut in Google). Keyword first ("winter vacation islamabad 2026", "winter vacation kpk 2026"),
+  // then the answer when notified, all within ~60 chars.
+  const title =
+    v && v.status !== 'not_announced' && v.startDate && v.endDate
+      ? `Winter Vacation ${short} 2026: ${day(v.startDate)} to ${day(v.endDate)} (Notified)`
+      : `Winter Vacation ${short} 2026: Dates and Notification Status`
   return buildPageMetadata({
     locale: 'en',
-    // 5 Dec 2026 autocomplete pk: "winter vacation 2026 punjab", "... notification 2026 punjab", "college winter vacation 2026 punjab"
-    title: `Winter Vacation 2026 ${r.name}: Notification and Dates for Schools and Colleges`,
+    title,
     description: `${r.name} winter vacation 2026-27: start and end date from the notification, schools and colleges, any extension, last year's break and smog closures.`,
     enPath: vacationRegionPath(r.slug),
   })

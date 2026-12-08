@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const locale = parseLocale((await params).locale)
   return buildPageMetadata({
     locale,
-    title: locale === 'ur' ? 'ٹوکن ٹیکس پنجاب 2026-27: ریٹ اور کیلکولیٹر (کار اور موٹر سائیکل)' : 'Token Tax Punjab 2026-27: Rates and Calculator (0.3% and 0.4% of Car Value)',
+    title: locale === 'ur' ? 'ٹوکن ٹیکس پنجاب 2026-27: ریٹ اور کیلکولیٹر (کار اور موٹر سائیکل)' : 'Token Tax Punjab 2026-27: Rates and Calculator',
     description:
       locale === 'ur'
         ? 'پنجاب ایکسائز کے سرکاری ریٹ: 2026-27 کا ٹوکن ٹیکس (انوائس قیمت کا 0.3٪ یا 0.4٪)، فائلر اور نان فائلر انکم ٹیکس، ٹرانسفر فیس۔'
