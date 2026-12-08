@@ -46,6 +46,11 @@ export function monthYear(d = new Date()): string {
   return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Karachi' })
 }
 
+/** Day for "today" titles: "8 Dec 2026" */
+export function dayDate(d = new Date()): string {
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Karachi' })
+}
+
 /** Where the price comes from, in words, for the page and the FAQs */
 export function sourceText(a: Pick<ApplianceView, 'brand' | 'category'>): string {
   if (a.brand.kind === 'source') return "the Pakistan Bureau of Statistics' weekly price survey (17 cities)"

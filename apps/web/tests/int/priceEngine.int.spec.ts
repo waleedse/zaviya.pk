@@ -123,13 +123,14 @@ describe('price engine: pages', () => {
   })
   it('puts keywords and the month in category titles', () => {
     const bikes = [view('honda-cd-70', 159_900, { name: 'CD 70', hotScore: 50 }), view('honda-cg-125', 238_500, { name: 'CG 125' })]
-    const copy = categoryCopy(categoryBySlug('motorcycles')!, bikes, 'November 2026')
-    expect(copy.metaTitle).toContain('November 2026')
-    expect(copy.metaTitle).toContain('CD 70')
+    const copy = categoryCopy(categoryBySlug('motorcycles')!, bikes, '8 Dec 2026')
+    expect(copy.metaTitle).toBe('Motorcycle Prices in Pakistan 2026: Honda')
+    expect(copy.h1).toBe('Motorcycle prices in Pakistan 2026')
     expect(copy.metaDescription).toContain('bike price in Pakistan')
     expect(categoryCopy(categoryBySlug('atta-rice')!, [atta], 'November 2026').metaTitle).toContain('Lahore, Karachi, Islamabad')
     expect(categoryCopy(categoryBySlug('atta-rice')!, [atta], 'November 2026').metaTitle).toContain('Rate List Today')
-    expect(categoryCopy(categoryBySlug('vegetables-fruits')!, [], 'November 2026').metaTitle).toMatch(/^Vegetable & Fruit Rate List Today .*Sabzi Rates/)
+    expect(categoryCopy(categoryBySlug('vegetables-fruits')!, [], 'November 2026').metaTitle).toMatch(/^Sabzi Rate List Today in Pakistan .*Vegetable and Fruit/)
+    expect(categoryCopy(categoryBySlug('meat-chicken-eggs')!, [atta], '8 Dec 2026').metaTitle).toBe('Chicken, Egg and Meat Rate Today in Pakistan (8 Dec 2026)')
     expect(categoryCopy(categoryBySlug('vegetables-fruits')!, [], 'November 2026').metaDescription).toMatch(/^Sabzi rate list today \(November 2026\): official prices/)
     expect(categoryCopy(categoryBySlug('atta-rice')!, [atta], 'November 2026').metaDescription).toMatch(/^[A-Z].* rate list today \(November 2026\): .*Rs .*on average this week, with prices in Lahore/)
   })

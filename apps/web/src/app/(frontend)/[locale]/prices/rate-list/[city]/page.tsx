@@ -9,7 +9,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { applianceHref, PRICES_HUB } from '@/components/appliances/ApplianceViews'
 import { getAppliances } from '@/lib/appliances/queries'
 import { cityHref, hasCityPages, rateListCities, rateListHref, rateListRows, rateListTitle, type RateListRow } from '@/lib/appliances/cities'
-import { monthYear } from '@/lib/appliances/logic'
+import { dayDate } from '@/lib/appliances/logic'
 import { parseLocale } from '@/lib/locale'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Params) {
   const sample = [...veg.slice(0, 3), ...d.rows.filter((r) => r.item.category.slug !== 'vegetables-fruits').slice(0, 2)]
   return buildPageMetadata({
     locale: parseLocale(raw),
-    title: rateListTitle(d.city, monthYear()),
+    title: rateListTitle(d.city, dayDate()),
     description: `Sabzi and grocery rates in ${d.city} this week: ${sample.map((r) => `${r.item.name} ${rs(r.row.avg)}`).join(', ')} and ${Math.max(d.rows.length - sample.length, 0)} more items, with the lowest and highest market price. Official PBS weekly survey.`.slice(0, 300),
     enPath: rateListHref(d.city),
     absoluteTitle: true,
@@ -81,8 +81,8 @@ export default async function CityRateListPage({ params }: Params) {
         ]}
       />
       <PageHero
-        title={`Sabzi and grocery rate list today in ${place}`}
-        description={`This week's average market rates of ${rows.length} items in ${place}: vegetables, fruit, atta, sugar, ghee, chicken, milk and more, with the lowest and highest price${when ? ` (PBS survey of ${when})` : ''}.`}
+        title={`Sabzi rate list today ${place}`}
+        description={`Sabzi rate list today in ${place}: ${veg.slice(0, 3).map(withUnit).join(', ')}${veg.length ? ' on average' : ''}${when ? `, Pakistan Bureau of Statistics survey of ${when}` : ''}. ${rows.length} items with the lowest and highest price: vegetables, fruit, atta, sugar, ghee, chicken, milk.`}
         icon={Plug}
         color="#0f766e"
         eyebrow={`Weekly official rates · ${place}`}
@@ -135,7 +135,7 @@ export default async function CityRateListPage({ params }: Params) {
             </tbody>
           </table>
           <p className="mt-3 text-sm text-fg-muted">
-            {when ? `Collected on ${when}. ` : ''}Source:{' '}
+            Updated {dayDate()}. {when ? `Collected on ${when}. ` : ''}Source:{' '}
             <a href={first.officialUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline">
               Pakistan Bureau of Statistics weekly price survey
             </a>

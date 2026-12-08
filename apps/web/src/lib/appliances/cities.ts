@@ -118,5 +118,9 @@ export function rateListCities(all: ApplianceView[]): string[] {
   return [...count.entries()].filter(([, n]) => n >= RATE_LIST_MIN_ITEMS).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([c]) => c)
 }
 
-/** "Sabzi & Grocery Rate List Today in Lahore (December 2026): Atta, Ghee, Chicken" */
-export const rateListTitle = (city: string, when: string): string => `Sabzi & Grocery Rate List Today in ${city} (${when}): Atta, Ghee, Chicken`
+/** "Sabzi Rate List Today Lahore (8 Dec 2026): Vegetables, Fruit, Atta"; the tail is dropped when the title would pass ~68 chars */
+export const rateListTitle = (city: string, when: string): string => {
+  const head = `Sabzi Rate List Today ${city} (${when})`
+  const full = `${head}: Vegetables, Fruit, Atta`
+  return full.length <= 68 ? full : `${head}: Vegetables, Fruit`
+}

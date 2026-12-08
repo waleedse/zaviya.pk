@@ -2,7 +2,7 @@ import { rateListCities, rateListHref } from '@/lib/appliances/cities'
 import { notFound } from 'next/navigation'
 import { ApplianceListView } from '@/components/appliances/ApplianceViews'
 import { getAppliances } from '@/lib/appliances/queries'
-import { MIN_INDEXABLE_APPLIANCE_LIST, applianceIndexable, categoryBySlug, categoryFaqs, categorySummaries, monthYear, sortByPrice } from '@/lib/appliances/logic'
+import { MIN_INDEXABLE_APPLIANCE_LIST, applianceIndexable, categoryBySlug, categoryFaqs, categorySummaries, dayDate, sortByPrice } from '@/lib/appliances/logic'
 import { categoryCopy } from '@/lib/appliances/seo-copy'
 import { parseLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Params) {
   const cat = categoryBySlug(category)
   if (!cat) return { title: 'Not found', robots: { index: false } }
   const items = (await getAppliances()).filter((a) => a.category.slug === category)
-  const copy = categoryCopy(cat, items, monthYear())
+  const copy = categoryCopy(cat, items, dayDate())
   return buildPageMetadata({
     locale: parseLocale(raw),
     title: copy.metaTitle,
@@ -36,7 +36,7 @@ export default async function CategoryPage({ params }: Params) {
   const items = sortByPrice(all.filter((a) => a.category.slug === category))
   if (!items.length) notFound()
   const brands = [...new Set(items.map((a) => a.brand.slug))].map((slug) => ({ slug, name: items.find((a) => a.brand.slug === slug)!.brand.name, count: items.filter((a) => a.brand.slug === slug).length }))
-  const copy = categoryCopy(cat, items, monthYear())
+  const copy = categoryCopy(cat, items, dayDate())
   return (
     <ApplianceListView
       title={copy.h1}
