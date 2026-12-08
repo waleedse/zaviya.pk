@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { TokenTaxCalculator } from '@/components/data/TokenTaxCalculator'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -84,6 +85,7 @@ export default async function TokenTaxPunjabPage({ params }: { params: Promise<{
               ? `یہ ریٹ پنجاب ایکسائز اینڈ ٹیکسیشن کی سرکاری ویب سائٹ سے ${readOn} کو لیے گئے ہیں۔`
               : `Rates from the Punjab Excise & Taxation Department's official site, read on ${readOn}. Above 1000cc the 2026-27 token tax is a share of the car's invoice price, so the amount differs by model.`}
           </p>
+          <WhatsAppShare locale={locale} fact={isUr ? 'ٹوکن ٹیکس پنجاب 2026-27: ریٹ اور کیلکولیٹر' : `Token tax Punjab 2026-27: 1300cc car pays ${rs(exTax)} on a Rs50 lakh invoice`} path={localePath(locale, '/token-tax-punjab')} />
           <p dir="ltr" className="max-w-[720px] rounded-xl bg-accent-soft p-3 text-sm">
             {`${isUr ? 'خلاصہ (رومن اردو)' : 'In short (Roman Urdu)'}: 1000cc tak ${rs(20000)} lifetime. 1001-2000cc invoice price ka 0.3% (Rs50 lakh ki car = ${rs(exTax)}). 2000cc se upar 0.4%. 31 August tak poora saal bharein to 10% kam.`}
           </p>

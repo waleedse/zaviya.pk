@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { CalendarDays, SnowflakeIcon } from 'lucide-react'
 import { PageHero } from '@/components/layout/PageHero'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
@@ -82,7 +83,9 @@ export function VacationsHub({ vacations, closures, today }: { vacations: Vacati
         icon={SnowflakeIcon}
         color={COLOR}
         eyebrow="Winter break tracker"
-      />
+      >
+        <WhatsAppShare fact={`Winter vacations ${SEASON}: dates for every province`} path={vacationsHubPath()} />
+      </PageHero>
       <div className="container-wide mt-8 max-w-[860px] space-y-8">
         {tomorrow.length > 0 && (
           <section>
@@ -158,7 +161,9 @@ export function VacationRegionPage({ region, v, closures, today }: { region: Vac
         icon={CalendarDays}
         color={COLOR}
         eyebrow="Winter break"
-      />
+      >
+        <WhatsAppShare fact={`${region.name} winter vacation ${SEASON}: ${v.status === 'not_announced' || !v.startDate ? 'not announced yet' : vacationText(v)}`} path={path} />
+      </PageHero>
       <div className="container-wide mt-8 max-w-[860px] space-y-8">
         <div className="rounded-2xl border border-border bg-surface p-5">
           <p className="text-sm font-semibold uppercase tracking-wide text-fg-muted">{`Winter break ${SEASON}`}</p>

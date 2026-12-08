@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { GraduationCap, ShieldAlert } from 'lucide-react'
 import { PageHero } from '@/components/layout/PageHero'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
@@ -112,7 +113,9 @@ export function ResultsHub({ boards, exams, year, latest }: { boards: BoardView[
         icon={GraduationCap}
         color={COLOR}
         eyebrow="Results hub"
-      />
+      >
+        <WhatsAppShare fact={`Board results ${year}: dates and official links for every board`} path={resultsPath()} />
+      </PageHero>
       <div className="container-wide mt-8 max-w-[960px] space-y-10">
         <p className="rounded-2xl border border-border bg-surface p-4">
           <Link href="/results/matric-supplementary-result-2026" className="font-semibold text-accent underline">
@@ -228,7 +231,9 @@ export function BoardPage({ board, exams, year, news, siblings }: { board: Board
         icon={GraduationCap}
         color={COLOR}
         eyebrow={`${board.city} · ${REGION_LABEL[board.region]}`}
-      />
+      >
+        <WhatsAppShare fact={`${board.name} result ${year}: date and official link`} path={boardPath(board.slug)} />
+      </PageHero>
       <div className="container-wide mt-8 max-w-[860px] space-y-8">
         <OfficialLink board={board} />
         <section>
@@ -356,7 +361,9 @@ export function ClassPage({ board, classLevel, exams, year, news }: { board: Boa
         icon={GraduationCap}
         color={COLOR}
         eyebrow={examTitle(head)}
-      />
+      >
+        <WhatsAppShare fact={`${board.name} ${CLASS_LABEL[classLevel]} result ${year}: ${statusText(head)}`} path={path} />
+      </PageHero>
       <div className="container-wide mt-8 max-w-[860px] space-y-8">
         <div className="rounded-2xl border border-border bg-surface p-5">
           <p className="text-sm font-semibold uppercase tracking-wide text-fg-muted">Result date</p>

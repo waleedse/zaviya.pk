@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { PassportFeePicker } from '@/components/data/PassportFeePicker'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -75,6 +76,7 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
               ? `رپورٹ شدہ فیس، ماخذ DGIP کا اعلان۔ معلومات کی تاریخ: ${asOf}۔ ہم نے DGIP کا اصل نوٹیفکیشن نہیں دیکھا، اس لیے درخواست سے پہلے سرکاری سائٹ سے تصدیق کریں۔`
               : `Fees as reported by ProPakistani and ARY News from the Directorate General of Immigration and Passports (DGIP). As of ${asOf}. Neither report links the DGIP notice itself, so confirm on the official site before you pay.`}
           </p>
+          <WhatsAppShare locale={locale} fact={isUr ? `پاسپورٹ فیس 2026: 5 سال 36 صفحات ${rs(f(5, 36).normal)} عام، ${rs(f(5, 36).urgent)} ارجنٹ` : `Passport fee 2026: 5 years, 36 pages ${rs(f(5, 36).normal)} normal, ${rs(f(5, 36).urgent)} urgent`} path={localePath(locale, '/passport-fee-pakistan')} />
           <p className="max-w-[720px] text-lg font-semibold">
             {isUr
               ? `ارجنٹ پاسپورٹ (5 سال، 36 صفحات): ${rs(f(5, 36).urgent)}، ${DELIVERY.urgentDays} ورکنگ دن۔ عام: ${rs(f(5, 36).normal)}، ${DELIVERY.normalDays} ورکنگ دن۔`
