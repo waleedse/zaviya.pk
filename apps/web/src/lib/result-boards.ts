@@ -218,10 +218,17 @@ const shortDay = (d: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UT
  * "BISE Lahore 9th Class Supplementary Result 2026 (Expected 8 Dec): How to Check" / "...: Announced, Check by Roll Number"
  */
 export function classPageTitle(boardName: string, e: Pick<ExamView, 'classLevel' | 'session' | 'year' | 'status' | 'expectedDate' | 'announcedDate'>): string {
-  // 7 Dec autocomplete: "matric supplementary result 2026 lahore board", "... roll number check online": 10th supplementary says "Matric".
-  const cls = e.classLevel === 10 && e.session === 'supplementary' ? 'Matric (10th Class)' : `${ORD[e.classLevel as ResultClass] ?? `Class ${e.classLevel}`} Class`
-  const base = `${boardName} ${cls} ${e.session === 'supplementary' ? 'Supplementary ' : ''}Result ${e.year}`
-  if (e.status === 'announced') return `${base}: Announced${e.announcedDate ? ` ${shortDay(e.announcedDate)}` : ''}, Check by Roll Number`
-  if (e.status === 'expected' && e.expectedDate) return `${base} (${shortDay(e.expectedDate)}): Check by Roll Number`
-  return `${base}: Date and How to Check`
+  // 8 Dec 2026 SEO audit: titles over 65 chars are cut in Google. Keyword first, always "Check by Roll Number";
+  // the date and "(10th Class)" are added only while the title still fits in 65 chars.
+  const ord = `${ORD[e.classLevel as ResultClass] ?? `Class ${e.classLevel}`} Class`
+  // 7 Dec autocomplete: "matric supplementary result 2026 lahore board": 10th supplementary says "Matric".
+  const matric = e.classLevel === 10 && e.session === 'supplementary'
+  const supp = e.session === 'supplementary' ? 'Supplementary ' : ''
+  const date = e.status === 'announced' ? e.announcedDate : e.status === 'expected' ? e.expectedDate : undefined
+  const tail = 'Check by Roll Number'
+  const build = (cls: string, withDate: boolean) =>
+    `${boardName} ${cls} ${supp}Result ${e.year}${withDate && date ? ` (${shortDay(date)})` : ''}: ${tail}`
+  const classes = matric ? ['Matric (10th Class)', 'Matric'] : [ord]
+  const options = classes.flatMap((c) => [build(c, true), build(c, false)])
+  return options.find((t) => t.length <= 65) ?? options[options.length - 1]!
 }

@@ -356,7 +356,7 @@ export function ClassPage({ board, classLevel, exams, year, news }: { board: Boa
       />
       <PageHero
         title={classPageTitle(board.name, head)}
-        description={`${CLASS_LABEL[classLevel]}: result date, official link and roll number check for ${board.name}.`}
+        description={`${board.name} ${classLevel}th class result ${year}: ${statusText(head)}. Here is the official link and how to check it by roll number.`}
         crumbs={[{ label: 'Home', href: '/' }, { label: 'Results', href: resultsPath() }, { label: board.name, href: boardPath(board.slug) }, { label: `Class ${classLevel}` }]}
         icon={GraduationCap}
         color={COLOR}

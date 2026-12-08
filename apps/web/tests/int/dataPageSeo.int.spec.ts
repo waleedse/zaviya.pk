@@ -41,9 +41,9 @@ describe('rate page SEO', () => {
 import { classPageTitle } from '@/lib/result-boards'
 describe('result page titles', () => {
   it('say 9th class, supplementary and the status', () => {
-    expect(classPageTitle('BISE Lahore', { classLevel: 9 as never, session: 'supplementary', year: 2026, status: 'expected', expectedDate: '2026-12-08' })).toBe('BISE Lahore 9th Class Supplementary Result 2026 (8 Dec): Check by Roll Number')
-    expect(classPageTitle('BISE Lahore', { classLevel: 10 as never, session: 'supplementary', year: 2026, status: 'announced', announcedDate: '2026-12-08' })).toBe('BISE Lahore Matric (10th Class) Supplementary Result 2026: Announced 8 Dec, Check by Roll Number')
-    expect(classPageTitle('BISE Lahore', { classLevel: 10 as never, session: 'annual', year: 2026, status: 'announced', announcedDate: '2026-07-29' })).toBe('BISE Lahore 10th Class Result 2026: Announced 29 Jul, Check by Roll Number')
+    expect(classPageTitle('BISE Lahore', { classLevel: 9 as never, session: 'supplementary', year: 2026, status: 'expected', expectedDate: '2026-12-08' })).toBe('BISE Lahore 9th Class Supplementary Result 2026: Check by Roll Number')
+    expect(classPageTitle('BISE Lahore', { classLevel: 10 as never, session: 'supplementary', year: 2026, status: 'announced', announcedDate: '2026-12-08' })).toBe('BISE Lahore Matric Supplementary Result 2026: Check by Roll Number')
+    expect(classPageTitle('BISE Lahore', { classLevel: 10 as never, session: 'annual', year: 2026, status: 'announced', announcedDate: '2026-07-29' })).toBe('BISE Lahore 10th Class Result 2026 (29 Jul): Check by Roll Number')
   })
 })
 

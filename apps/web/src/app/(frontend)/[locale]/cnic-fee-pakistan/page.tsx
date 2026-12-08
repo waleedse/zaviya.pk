@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
+import { DeskLine } from '@/components/seo/DeskLine'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
@@ -76,8 +77,9 @@ export default async function CnicFeePage({ params }: { params: Promise<{ locale
           <p className="max-w-[720px] text-fg-muted">
             {isUr
               ? `یہ فیس نادرا کی اپنی ویب سائٹ کے فیس صفحے سے لی گئی ہے (نادرا کے مطابق آخری اپڈیٹ: ${asOf})۔`
-              : `Fees taken from NADRA's own fee page (NADRA's last update: ${asOf}). Days are NADRA's processing times, counted from when you pay.`}
+              : `CNIC fee 2026: fees taken from NADRA's own fee page (NADRA's last update: ${asOf}). Days are NADRA's processing times, counted from when you pay.`}
           </p>
+          <DeskLine locale={locale} date={CNIC.asOf} source={isUr ? 'نادرا فیس صفحہ' : "NADRA's official fee page"} />
           <WhatsAppShare locale={locale} fact={isUr ? 'نادرا شناختی کارڈ فیس 2026: نیا، تجدید اور سمارٹ کارڈ' : 'NADRA CNIC fee 2026: new, renewal and smart card fees'} path={localePath(locale, '/cnic-fee-pakistan')} />
           <p dir="ltr" className="max-w-[720px] rounded-xl bg-accent-soft p-3 text-sm">
             {`${isUr ? 'خلاصہ (رومن اردو)' : 'In short (Roman Urdu)'}: Pehla ID card normal mein free. Renewal ${r(renew.normal)} normal, ${r(renew.urgent)} urgent, ${r(renew.executive)} executive. Smart card ${r(smart.normal)} se shuru.`}

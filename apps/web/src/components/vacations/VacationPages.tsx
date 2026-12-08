@@ -3,6 +3,7 @@ import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { CalendarDays, SnowflakeIcon } from 'lucide-react'
 import { PageHero } from '@/components/layout/PageHero'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
+import { DeskLine } from '@/components/seo/DeskLine'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { absoluteUrl, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo'
 import { dateLabel } from '@/lib/result-boards'
@@ -156,7 +157,7 @@ export function VacationRegionPage({ region, v, closures, today }: { region: Vac
       <JsonLd data={[breadcrumbJsonLd([{ name: 'Home', url: '/' }, { name: `Winter vacations ${SEASON}`, url: vacationsHubPath() }, { name: region.name, url: path }]), faqJsonLd(faqs)]} />
       <PageHero
         title={`Winter Vacation 2026 in ${region.name}: Notification and Dates`}
-        description={`When the ${region.name} winter break starts and ends, the source of the date, last year's break, and smog closures.`}
+        description={`Winter vacation ${region.name} 2026: ${vacationText(v)}. Here is when the break starts and ends, the source of the date, last year's break, and smog closures.`}
         crumbs={[{ label: 'Home', href: '/' }, { label: `Winter vacations ${SEASON}`, href: vacationsHubPath() }, { label: region.name }]}
         icon={CalendarDays}
         color={COLOR}
@@ -165,6 +166,7 @@ export function VacationRegionPage({ region, v, closures, today }: { region: Vac
         <WhatsAppShare fact={`${region.name} winter vacation ${SEASON}: ${v.status === 'not_announced' || !v.startDate ? 'not announced yet' : vacationText(v)}`} path={path} />
       </PageHero>
       <div className="container-wide mt-8 max-w-[860px] space-y-8">
+        {updated && <DeskLine date={updated} source={region.authority} />}
         <div className="rounded-2xl border border-border bg-surface p-5">
           <p className="text-sm font-semibold uppercase tracking-wide text-fg-muted">{`Winter break ${SEASON}`}</p>
           <p className="mt-1 font-display text-2xl font-bold">{vacationText(v)}</p>
