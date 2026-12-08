@@ -43,7 +43,7 @@ export function categoryCopy(cat: CategoryDef, items: ApplianceView[], when: str
     const lead = `${cat.slug === 'motorcycles' ? 'Motorcycle' : cat.singular} prices in Pakistan`
     return {
       // "Car Prices in Pakistan", "Motorcycle Prices in Pakistan 2026: Honda, Yamaha, Suzuki": the phrase people search
-      metaTitle: `${lead.charAt(0).toUpperCase()}${lead.slice(1).replace('prices', 'Prices')} ${year}: ${byCount.slice(0, 3).join(', ') || [...new Set(top.map((a) => a.name))].slice(0, 3).join(', ') || 'Latest Price List'}`,
+      metaTitle: `${lead.charAt(0).toUpperCase()}${lead.slice(1).replace('prices', 'Prices')} ${year}: ${(byCount.length >= 2 ? byCount.slice(0, 3).join(', ') : '') || [...new Set(top.map((a) => a.name))].slice(0, 3).join(', ') || 'Latest Price List'}`,
       metaDescription: `${kw}: ${named || 'latest official prices'}. ${items.length} ${cat.name.toLowerCase()} with ${what}${brands.length ? ` (${brands.join(', ')})` : ''}, checked every day, with price history.`.slice(0, 300),
       h1: cat.slug === 'motorcycles' ? `Motorcycle prices in Pakistan ${year}` : `${cat.name} prices in Pakistan (${when})`,
       intro: `${lead.charAt(0).toUpperCase()}${lead.slice(1)}: ${named ? `${named}. ` : ''}Official ${what} for ${items.length} ${cat.name.toLowerCase()}${brands.length ? ` from ${brands.join(', ')}` : ''}, cheapest first and checked every day.${cat.slug === 'cars' ? ' Registration, taxes and freight are extra.' : ''}`,
