@@ -124,7 +124,7 @@ describe('price engine: pages', () => {
   it('puts keywords and the month in category titles', () => {
     const bikes = [view('honda-cd-70', 159_900, { name: 'CD 70', hotScore: 50 }), view('honda-cg-125', 238_500, { name: 'CG 125' })]
     const copy = categoryCopy(categoryBySlug('motorcycles')!, bikes, '8 Dec 2026')
-    expect(copy.metaTitle).toBe('Motorcycle Prices in Pakistan 2026: Honda')
+    expect(copy.metaTitle).toBe('Motorcycle Prices in Pakistan 2026: CD 70, CG 125')
     expect(copy.h1).toBe('Motorcycle prices in Pakistan 2026')
     expect(copy.metaDescription).toContain('bike price in Pakistan')
     expect(categoryCopy(categoryBySlug('atta-rice')!, [atta], 'November 2026').metaTitle).toContain('Lahore, Karachi, Islamabad')
