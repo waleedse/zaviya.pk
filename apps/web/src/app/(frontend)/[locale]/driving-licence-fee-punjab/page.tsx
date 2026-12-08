@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
+import { DeskLine } from '@/components/seo/DeskLine'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
@@ -75,8 +76,9 @@ export default async function DlFeePunjabPage({ params }: { params: Promise<{ lo
           <p className="max-w-[720px] text-fg-muted">
             {isUr
               ? `یہ فیس پنجاب حکومت کے DLIMS فیس صفحے سے ${readOn} کو لی گئی ہے۔ فیس ایک سال کی ہے۔`
-              : `Fees from the Punjab government's DLIMS fee page, read on ${readOn}. DLIMS says the fees are for one year; a licence can be made for 1 to 5 years.`}
+              : `Driving licence fee Punjab 2026: fees from the Punjab government's DLIMS fee page, read on ${readOn}. DLIMS says the fees are for one year; a licence can be made for 1 to 5 years.`}
           </p>
+          <DeskLine locale={locale} date={DLIMS.readOn} source={isUr ? 'پنجاب DLIMS فیس صفحہ' : "the Punjab government's DLIMS fee page"} />
           <WhatsAppShare locale={locale} fact={isUr ? 'پنجاب ڈرائیونگ لائسنس فیس 2026' : `Punjab motorcycle licence 2026: test ${rs(bike.test)} + fee ${rs(bike.fee)}`} path={localePath(locale, '/driving-licence-fee-punjab')} />
           <p dir="ltr" className="max-w-[720px] rounded-xl bg-accent-soft p-3 text-sm">
             {`${isUr ? 'خلاصہ (رومن اردو)' : 'In short (Roman Urdu)'}: Learner ${rs(LEARNER_FEE)}. Bike ${rs(bike.fee)} + test ${rs(bike.test)}. Car ${rs(car.fee)} + test ${rs(car.test)}. Courier ${rs(COURIER)} alag.`}

@@ -21,7 +21,7 @@ export const revalidate = 300
 
 const YEAR = 2026
 const PATH = '/results/matric-supplementary-result-2026'
-const TITLE = `Matric Supplementary Result ${YEAR} Date: All Punjab Boards (9th and 10th, 2nd Annual)`
+const TITLE = `Matric Supplementary Result ${YEAR} Date: All Punjab Boards`
 
 type Props = { params: Promise<{ locale: string }> }
 
