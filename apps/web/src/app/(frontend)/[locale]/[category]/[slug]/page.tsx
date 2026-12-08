@@ -84,6 +84,7 @@ export async function generateMetadata({ params }: Props) {
     publishedTime: article.publishedAt,
     modifiedTime: article.updatedAt,
     noindex: article.seo.noindex,
+    canonical: article.seo.canonical,
   })
 }
 
