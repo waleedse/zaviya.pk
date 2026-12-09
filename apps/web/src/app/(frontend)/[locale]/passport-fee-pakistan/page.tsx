@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const locale = parseLocale((await params).locale)
   return buildPageMetadata({
     locale,
-    title: locale === 'ur' ? 'پاسپورٹ فیس اور وقت 2026: ارجنٹ 15,000 روپے (5 دن)، عام 9,000 روپے (14 دن)' : 'Urgent Passport Fee and Time 2026: Rs15,000, 5 Days (Normal Rs9,000)',
+    title: locale === 'ur' ? 'پاسپورٹ فیس اور وقت 2026: ارجنٹ 15,000 روپے (5 دن)، عام 9,000 روپے (14 دن)' : 'Urgent Passport Fee 2026: Rs15,000, 5 Days (Normal Rs9,000)',
     description:
       locale === 'ur'
         ? 'ای پاسپورٹ کی فیس: 36 اور 72 صفحات، 5 اور 10 سال، عام اور ارجنٹ۔ آن لائن ادائیگی اور درخواست کا طریقہ۔'
