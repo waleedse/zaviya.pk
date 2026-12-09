@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { HTML_CACHE_CONTROL, HTML_HEADER_SOURCE, PRICES_CACHE_CONTROL, PRICES_HEADER_SOURCES, sitemapArticleCutoff } from '../../src/lib/crawl-cache'
 
 describe('crawl cache (ZAV-229)', () => {
-  it('edge caches 5 min, browser always revalidates, stale window under a minute', () => {
+  it('edge caches 5 min, browser always revalidates, edge may serve stale for a day while it refreshes (crawlers never wait)', () => {
     expect(HTML_CACHE_CONTROL).toContain('s-maxage=300')
     expect(HTML_CACHE_CONTROL).toContain('max-age=0')
-    expect(HTML_CACHE_CONTROL).toContain('stale-while-revalidate=60')
+    expect(HTML_CACHE_CONTROL).toContain('stale-while-revalidate=86400')
   })
   it('header source covers pages but not api, admin, assets or files', () => {
     // Next compiles the source with path-to-regexp; the group is a plain regex, so test it directly
