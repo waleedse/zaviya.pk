@@ -9,8 +9,6 @@ export interface ImageRef {
   height: number
   credit?: string
   isAiGenerated?: boolean
-  /** Payload image size URLs, when available */
-  sizes?: Partial<Record<'thumb' | 'card' | 'hero' | 'square' | 'portrait', string>>
 }
 
 export interface CategoryRef {
