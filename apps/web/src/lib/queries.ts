@@ -84,11 +84,15 @@ function localMediaPath(url: string | null | undefined): string | undefined {
   return m ? m[1] : url
 }
 
+/**
+ * Only the fields the components read. The Payload size variants (thumb/card/hero/square/portrait) are deliberately not
+ * passed on: nothing renders them, but every one was serialized into the page HTML/RSC payload and Googlebot-Image
+ * crawled each (54% of crawl, 9 Dec 2026). next/image resizes from `url`.
+ */
 function mapMedia(m: Media | number | null | undefined, locale: Locale): ImageRef | undefined {
   if (!m || typeof m === 'number') return undefined
   const alt = typeof m.alt === 'string' ? m.alt : (m.alt as Record<string, string> | undefined)?.[locale] ?? ''
   const url = localMediaPath(m.url) ?? ''
-  const sizes = m.sizes
   return {
     url,
     alt,
@@ -96,15 +100,6 @@ function mapMedia(m: Media | number | null | undefined, locale: Locale): ImageRe
     height: m.height ?? 900,
     credit: m.credit ?? undefined,
     isAiGenerated: m.isAiGenerated ?? undefined,
-    sizes: sizes
-      ? {
-          thumb: localMediaPath(sizes.thumb?.url),
-          card: localMediaPath(sizes.card?.url),
-          hero: localMediaPath(sizes.hero?.url),
-          square: localMediaPath(sizes.square?.url),
-          portrait: localMediaPath(sizes.portrait?.url),
-        }
-      : undefined,
   }
 }
 
