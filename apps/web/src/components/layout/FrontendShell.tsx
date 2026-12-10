@@ -11,6 +11,7 @@ import type { ArticleCard, RateTick } from '@zaviya/shared'
 import { localePath, t } from '@/lib/i18n'
 import { PageviewBeacon } from '@/components/analytics/PageviewBeacon'
 import { HideOnShop } from '@/components/layout/HideOnShop'
+import { OffHome, OnHome } from '@/components/layout/RouteGate'
 
 export function FrontendShell({
   locale,
@@ -47,16 +48,34 @@ export function FrontendShell({
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg">
         {d.skipToContent}
       </a>
-      <TopBar locale={locale} rates={rates} langHref={langHref} />
-      <RatesStripMobile locale={locale} rates={rates} />
+      {/* Home: the full news chrome on top. Every other page: a compact top (date, language), the answer first, the rest below. */}
+      <OnHome>
+        <TopBar locale={locale} rates={rates} langHref={langHref} />
+        <RatesStripMobile locale={locale} rates={rates} />
+      </OnHome>
+      <OffHome>
+        <TopBar locale={locale} rates={rates} langHref={langHref} variant="compact" />
+      </OffHome>
       <SiteHeader locale={locale} categories={categories} langHref={langHref} suggestions={trending} />
-      <HideOnShop>
-        <TrendingStrip locale={locale} items={trending} />
-        <BreakingTicker items={breaking} locale={locale} label={tickerLabel} />
-      </HideOnShop>
+      <OnHome>
+        <HideOnShop>
+          <TrendingStrip locale={locale} items={trending} />
+          <BreakingTicker items={breaking} locale={locale} label={tickerLabel} />
+        </HideOnShop>
+      </OnHome>
       <main id="main-content" className="min-h-[50vh]">
         {children}
       </main>
+      <OffHome>
+        <HideOnShop>
+          <aside aria-label={isUr ? 'تازہ ترین اور ٹرینڈنگ' : 'Latest and trending'}>
+            <TopBar locale={locale} rates={rates} langHref={langHref} variant="extras" />
+            <RatesStripMobile locale={locale} rates={rates} />
+            <TrendingStrip locale={locale} items={trending} />
+            <BreakingTicker items={breaking} locale={locale} label={tickerLabel} />
+          </aside>
+        </HideOnShop>
+      </OffHome>
       <SiteFooter locale={locale} />
       <MobileBottomNav locale={locale} langHref={langHref} />
     </>

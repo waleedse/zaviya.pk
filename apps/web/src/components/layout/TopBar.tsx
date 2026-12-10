@@ -27,7 +27,18 @@ function dates(locale: Locale) {
 }
 
 /** Dark utility bar: dates, live rates, the next namaz and the language switch. */
-export function TopBar({ locale, rates, langHref }: { locale: Locale; rates: RateTick[]; langHref: string }) {
+export function TopBar({
+  locale,
+  rates,
+  langHref,
+  variant = 'full',
+}: {
+  locale: Locale
+  rates: RateTick[]
+  langHref: string
+  /** compact: date + language switch only (top of every non-home page); extras: hijri date, rates, namaz (below the content); full: all (home) */
+  variant?: 'full' | 'compact' | 'extras'
+}) {
   const { greg, hijri } = dates(locale)
   const now = pktNow()
   const city = PK_CITIES[0]!
@@ -36,12 +47,17 @@ export function TopBar({ locale, rates, langHref }: { locale: Locale; rates: Rat
       <div className="container-wide flex h-10 items-center justify-between gap-6">
         <p className="flex shrink-0 items-center gap-2">
           <CalendarDays className="h-4 w-4 text-emerald-300" aria-hidden />
-          <span className="font-semibold text-ink-fg">{greg}</span>
-          <span className="text-ink-line" aria-hidden>
-            |
-          </span>
-          <span>{hijri}</span>
+          {variant !== 'extras' && <span className="font-semibold text-ink-fg">{greg}</span>}
+          {variant === 'full' && (
+            <span className="text-ink-line" aria-hidden>
+              |
+            </span>
+          )}
+          {variant !== 'compact' && <span>{hijri}</span>}
         </p>
+        {variant === 'compact' ? (
+          <LanguageSwitch locale={locale} href={langHref} className="border-ink-line text-ink-muted hover:text-ink-fg" />
+        ) : (
         <div className="flex min-w-0 items-center gap-5">
           {rates.length > 0 && (
             <div className="no-scrollbar hidden min-w-0 items-center gap-5 overflow-x-auto lg:flex">
@@ -67,8 +83,9 @@ export function TopBar({ locale, rates, langHref }: { locale: Locale; rates: Rat
             times={prayerTimes(city, now)}
             serverMinutes={now.minutes}
           />
-          <LanguageSwitch locale={locale} href={langHref} className="border-ink-line text-ink-muted hover:text-ink-fg" />
+          {variant === 'full' && <LanguageSwitch locale={locale} href={langHref} className="border-ink-line text-ink-muted hover:text-ink-fg" />}
         </div>
+        )}
       </div>
     </div>
   )
