@@ -6,6 +6,7 @@ import { CategoryNav } from '@/components/layout/CategoryNav'
 import { SearchDialog, type SearchSuggestion } from '@/components/layout/SearchDialog'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { MobileMenu } from '@/components/layout/MobileMenu'
+import { OnHome } from '@/components/layout/RouteGate'
 import { localePath } from '@/lib/i18n'
 
 export function SiteHeader({
@@ -32,9 +33,8 @@ export function SiteHeader({
             <SearchDialog locale={locale} suggestions={suggestions} />
           </div>
           <ThemeToggle locale={locale} />
-          <div className="lg:hidden">
-            <MobileMenu locale={locale} categories={categories} langHref={langHref} />
-          </div>
+          {/* The menu button is on every screen size: it holds all sections and tools, so the desktop bar only needs four of them. */}
+          <MobileMenu locale={locale} categories={categories} langHref={langHref} />
         </div>
       </div>
       <div className="hidden border-t border-border/70 lg:block">
@@ -47,7 +47,7 @@ export function SiteHeader({
             {isUr ? 'ہوم' : 'Home'}
           </Link>
           <div className="min-w-0 flex-1">
-            <CategoryNav categories={categories} locale={locale} variant="inline" />
+            <CategoryNav categories={categories.slice(0, 4)} locale={locale} variant="inline" />
           </div>
           <Link href={localePath(locale, '/prices')} className="flex h-12 shrink-0 items-center gap-2 px-3 text-[15px] font-semibold text-fg-muted hover:text-accent">
             <Tag className="h-4 w-4" aria-hidden />
@@ -59,9 +59,12 @@ export function SiteHeader({
           </Link>
         </div>
       </div>
-      <div className="lg:hidden">
-        <CategoryNav categories={categories} locale={locale} variant="strip" />
-      </div>
+      {/* Phone chip strip: home only. Other pages open the menu, so no second copy of every section sits above the answer. */}
+      <OnHome>
+        <div className="lg:hidden">
+          <CategoryNav categories={categories} locale={locale} variant="strip" />
+        </div>
+      </OnHome>
     </header>
   )
 }
