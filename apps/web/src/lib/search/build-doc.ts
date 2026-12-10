@@ -43,6 +43,8 @@ export function buildDoc(key: string, rows: Row[], storeName: (slug: string) => 
       drop = Math.max(drop, Math.round((1 - Number(r.price_pkr) / Number(r.prev_price_pkr)) * 100))
     }
   }
+  const changedMs = rows.map((r) => (r.price_changed_at ? new Date(r.price_changed_at).getTime() : NaN)).filter((t) => Number.isFinite(t))
+  const priceChangedAt = changedMs.length ? Math.floor(Math.max(...changedMs) / 1000) : undefined
   const stores = [...new Set(offers.map((o) => o.store))]
   return {
     id: docId(key),
@@ -68,5 +70,7 @@ export function buildDoc(key: string, rows: Row[], storeName: (slug: string) => 
     // main products rank above their accessories ("iphone" shows phones before chargers); more stores and a match to our own page rank higher
     popularity: stores.length * 10 + (offers.some((o) => o.in_stock) ? 5 : 0) + (best.match_slug ? 20 : 0) + (['mobiles', 'laptops', 'tablets', 'tvs', 'cameras', 'home-appliances', 'smartwatches'].includes(String(best.group)) ? 25 : 0) - (best.group === 'accessories' ? 10 : 0),
     updated_at: Math.max(...offers.map((o) => o.updated_at)),
+    // last real price change (seen_at above moves on every crawl); the product sitemap uses this one for lastmod
+    ...(priceChangedAt ? { price_changed_at: priceChangedAt } : {}),
   }
 }

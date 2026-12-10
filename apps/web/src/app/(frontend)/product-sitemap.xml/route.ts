@@ -1,6 +1,7 @@
 import { PRODUCTS_INDEX } from '@zaviya/shared'
 import { meili, meiliConfigured } from '@/lib/search/meili'
 import { getCategoryTree } from '@/lib/search/categories'
+import { productLastmod } from '@/lib/lastmod'
 import { catHref } from '@/lib/search/hub-data'
 
 /**
@@ -14,7 +15,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 const MAX_URLS = 3_000
 const PAGE = 1000
 
-type Doc = { id: string; updated_at?: number | string }
+type Doc = { id: string; price_changed_at?: number | string }
 
 export async function GET() {
   const urls: string[] = []
@@ -24,13 +25,12 @@ export async function GET() {
         const res = await meili<{ results: Doc[] }>(
           'POST',
           `/indexes/${PRODUCTS_INDEX}/documents/fetch`,
-          { filter: 'store_count >= 3', fields: ['id', 'updated_at'], limit: PAGE, offset },
+          { filter: 'store_count >= 3', fields: ['id', 'price_changed_at'], limit: PAGE, offset },
           10_000,
         )
         for (const d of res.results) {
           if (!/^[A-Za-z0-9_-]{1,480}$/.test(d.id)) continue
-          const t = typeof d.updated_at === 'number' ? new Date(d.updated_at * (d.updated_at < 1e12 ? 1000 : 1)) : d.updated_at ? new Date(d.updated_at) : null
-          const lastmod = t && !Number.isNaN(t.getTime()) ? `<lastmod>${t.toISOString()}</lastmod>` : ''
+          const lastmod = productLastmod(d)
           urls.push(`<url><loc>${siteUrl}/product/${d.id}</loc>${lastmod}<changefreq>daily</changefreq><priority>0.5</priority></url>`)
         }
         if (res.results.length < PAGE) break

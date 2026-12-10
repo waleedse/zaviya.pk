@@ -42,7 +42,10 @@ export interface ProductDoc {
   match_slug: string | null
   price_drop_pct: number
   popularity: number
+  /** Last crawl of any store (moves daily; not a content change) */
   updated_at: number
+  /** Last real price change of any store, epoch seconds; absent until a store's price has changed */
+  price_changed_at?: number
 }
 
 const SYNONYM_GROUPS: string[][] = [
