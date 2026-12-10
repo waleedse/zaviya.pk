@@ -108,7 +108,7 @@ function MarketExplainer({ isUr, kind, changes }: { isUr: boolean; kind: 'gold' 
   )
 }
 
-export default function DataPageView({ locale, page, slug, pastDays = [], changes = [] }: { locale: Locale; page: DataPageFull; slug: string; pastDays?: { date: string; label: string; href: string }[]; changes?: Change[] }) {
+export default function DataPageView({ locale, page, slug, pastDays = [], changes = [], nextReview }: { locale: Locale; page: DataPageFull; slug: string; pastDays?: { date: string; label: string; href: string }[]; changes?: Change[]; nextReview?: { href: string; label: string } }) {
   const d = t(locale)
   const isUr = locale === 'ur'
   const h = page.headline
@@ -140,6 +140,13 @@ export default function DataPageView({ locale, page, slug, pastDays = [], change
       />
       <div className="container-wide grid gap-8 pt-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
+          {nextReview && !isUr && (
+            <p className="mb-4 rounded-2xl bg-surface-2 p-3 font-semibold">
+              <Link href={nextReview.href} className="underline">
+                Petrol price from {nextReview.label}
+              </Link>
+            </p>
+          )}
           {h ? (
             <div className="overflow-hidden rounded-[22px] bg-ink text-ink-muted">
               <div className="flex flex-wrap items-end justify-between gap-6 p-6 md:p-8">
