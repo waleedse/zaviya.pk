@@ -43,13 +43,14 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     ],
   },
   {
-    en: 'Government fees',
-    ur: 'سرکاری فیس',
+    en: 'Government fees and services',
+    ur: 'سرکاری فیس اور سہولیات',
     items: [
       { path: '/passport-fee-pakistan', en: 'Passport fee 2026', ur: 'پاسپورٹ فیس 2026' },
       { path: '/cnic-fee-pakistan', en: 'NADRA CNIC fee', ur: 'شناختی کارڈ فیس' },
       { path: '/driving-licence-fee-punjab', en: 'Driving licence fee Punjab', ur: 'ڈرائیونگ لائسنس فیس پنجاب' },
       { path: '/token-tax-punjab', en: 'Token tax Punjab 2026', ur: 'ٹوکن ٹیکس پنجاب 2026' },
+      { path: '/bisp-8171-pakistan', en: 'BISP 8171 online check', ur: 'بی آئی ایس پی 8171 آن لائن چیک' },
     ],
   },
   {
