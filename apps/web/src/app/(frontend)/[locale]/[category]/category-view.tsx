@@ -13,6 +13,7 @@ import { localePath, t } from '@/lib/i18n'
 import { dataPageSlugToKey, SECTION_SEO } from '@/lib/seo'
 import { rateDateLabel, rateDayPath, rateFamilyBySlug } from '@/lib/rate-history'
 import { getRateDays } from '@/lib/rate-history-data'
+import { dayMonth, pendingReviewDate } from '@/lib/petrol-next-review'
 import { priceChanges } from '@/lib/data-page-seo'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbJsonLd } from '@/lib/seo'
@@ -29,7 +30,10 @@ export async function renderCategoryPage(locale: Locale, category: string, pageN
     const pastDays = family ? days.slice(1, 8).map((d) => ({ date: d.date, label: rateDateLabel(d.date), href: rateDayPath(family, d.date) })) : []
     // every day the figure moved, with a link to that day's page (unique history no rival page shows in one list)
     const changes = family ? priceChanges(days, 30).map((c) => ({ ...c, label: rateDateLabel(c.date), href: rateDayPath(family, c.date) })) : []
-    return <DataPageView locale={locale} page={page} slug={category} pastDays={pastDays} changes={changes} />
+    // Link to the pending next-review page (petrol only), "Petrol price from 16 December"
+    const review = family?.key === 'petrol' && days.length ? pendingReviewDate(new Date(), days.map((d) => d.date)) : null
+    const nextReview = family && review ? { href: rateDayPath(family, review), label: dayMonth(review) } : undefined
+    return <DataPageView locale={locale} page={page} slug={category} pastDays={pastDays} changes={changes} nextReview={nextReview} />
   }
 
   const feed = await getCategoryFeed(locale, category, pageNum)
