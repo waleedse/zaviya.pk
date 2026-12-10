@@ -158,7 +158,7 @@ export function HistoryChart({ points }: { points: HistoryPoint[] }) {
 
 interface Hit { id: string; title: string; image: string | null; min_price: number; store_count: number }
 
-/** "Compare with…": type any product, or pick a suggestion; opens /compare-products/<a>/<b>, one page per pair */
+/** "Compare with…": type any product, or pick a suggestion; opens /products/compare?a=&b= (noindex, never crawled) */
 export function CompareBox({ id, title, suggestions }: { id: string; title: string; suggestions: Hit[] }) {
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<Hit[]>([])

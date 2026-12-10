@@ -7,9 +7,10 @@ import { buyingPick, compareHref, discountPct, productHref } from '@/lib/search/
 import { parseLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
 
-/** /compare-products/<idA>/<idB>: any two products side by side. Not indexed and blocked in robots.txt (a pair per product x product is a crawl trap); A > B redirects to A < B. */
-export const revalidate = 300
-type Props = { params: Promise<{ locale: string; a: string; b: string }> }
+/** /products/compare?a=<idA>&b=<idB>: any two products side by side. noindex, nofollow and blocked in robots.txt (a pair per product x product is a crawl trap); A > B redirects to A < B.
+ * Old /compare-products/** URLs answer 410 from src/proxy.ts. */
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ a?: string | string[]; b?: string | string[] }> }
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
 
 const ID = /^[A-Za-z0-9_-]{1,480}$/
 async function load(id: string): Promise<ProductDoc | null> {
@@ -23,11 +24,14 @@ async function load(id: string): Promise<ProductDoc | null> {
 
 const shortTitle = (t: string) => (t.length > 60 ? `${t.slice(0, 57).replace(/\s+\S*$/, '')}…` : t)
 
-export async function generateMetadata({ params }: Props) {
-  const { locale, a, b } = await params
+export async function generateMetadata({ params, searchParams }: Props) {
+  const { locale } = await params
+  const sp = await searchParams
+  const a = one(sp.a)
+  const b = one(sp.b)
   const [x, y] = await Promise.all([load(a), load(b)])
-  if (!x || !y || a === b) return { title: 'Not found', robots: { index: false } }
-  return buildPageMetadata({
+  if (!x || !y || a === b) return { title: 'Not found', robots: { index: false, follow: false } }
+  const meta = buildPageMetadata({
     locale: parseLocale(locale),
     title: `${shortTitle(x.title)} vs ${shortTitle(y.title)}: price in Pakistan compared | Zaviya`,
     description: `${shortTitle(x.title)} from ${formatPkr(x.min_price)} at ${x.store_count} store${x.store_count === 1 ? '' : 's'}, ${shortTitle(y.title)} from ${formatPkr(y.min_price)} at ${y.store_count}. Prices, stock and specs side by side.`,
@@ -36,6 +40,7 @@ export async function generateMetadata({ params }: Props) {
     // Pairs are made by visitors, one per product x product: 40k+ URLs sat in Google's queue (GSC 2 Dec 2026). Useful to a reader, never indexed.
     noindex: true,
   })
+  return { ...meta, robots: { index: false, follow: false } }
 }
 
 function verdict(x: ProductDoc, y: ProductDoc): string {
@@ -48,8 +53,10 @@ function verdict(x: ProductDoc, y: ProductDoc): string {
   return `${shortTitle(lo.title)} costs ${formatPkr(diff)} less (${formatPkr(loP.best.price)} against ${formatPkr(hiP.best.price)}; ${stock}). The dearer one may still suit you better: compare the specs below and check each store's warranty.`
 }
 
-export default async function ComparePage({ params }: Props) {
-  const { a, b } = await params
+export default async function ComparePage({ searchParams }: Props) {
+  const sp = await searchParams
+  const a = one(sp.a)
+  const b = one(sp.b)
   if (a === b) notFound()
   if (a > b) permanentRedirect(compareHref(a, b))
   const [x, y] = await Promise.all([load(a), load(b)])

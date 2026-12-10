@@ -10,7 +10,7 @@ export const sortOffers = (offers: ProductOffer[], by: 'price' | 'discount' = 'p
 /** Compare page URL of two products: ids in a fixed order, so A vs B and B vs A are one page */
 export const compareHref = (a: string, b: string) => {
   const [x, y] = a < b ? [a, b] : [b, a]
-  return `/compare-products/${x}/${y}`
+  return `/products/compare?a=${encodeURIComponent(x)}&b=${encodeURIComponent(y)}`
 }
 
 export const productHref = (id: string) => `/product/${id}`
