@@ -38,7 +38,7 @@ export function AdSlot({
   const spec = SIZES[size]
   const pushed = useRef(false)
   useEffect(() => {
-    if (!client || pushed.current) return
+    if (!client || process.env.NEXT_PUBLIC_ADSENSE_SLOTS !== 'on' || pushed.current) return
     try {
       window.adsbygoogle = window.adsbygoogle || []
       window.adsbygoogle.push({})
@@ -49,7 +49,8 @@ export function AdSlot({
   }, [client])
 
   // Ads stay off until AdSense approves the site: no placeholders, no reserved space.
-  if (!client) return null
+  // The AdSense script (layout) loads with the client id for site review; ad units render only once NEXT_PUBLIC_ADSENSE_SLOTS=on.
+  if (!client || process.env.NEXT_PUBLIC_ADSENSE_SLOTS !== 'on') return null
 
   return (
     <aside className={cn('my-8 flex flex-col items-center', className)} aria-label={d.advertisement}>
