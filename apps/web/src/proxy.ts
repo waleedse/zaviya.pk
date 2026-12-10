@@ -13,8 +13,17 @@ export function paginate(url: URL): void {
   }
 }
 
+/** The old per-pair compare pages (~27K URLs in Google's queue) are gone for good: 410 so Google drops them (robots.txt must not block them). */
+export const isGoneCompare = (pathname: string) => /^(\/ur)?\/compare-products(\/|$)/.test(pathname)
+
+const GONE_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>410 Gone | Zaviya</title></head><body><h1>This page is gone</h1><p>Product comparisons moved. <a href="/products">Search products and compare prices</a>.</p></body></html>'
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  if (isGoneCompare(pathname)) {
+    return new NextResponse(GONE_HTML, { status: 410, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=3600' } })
+  }
 
   if (pathname.startsWith('/ur')) {
     const url = request.nextUrl.clone()

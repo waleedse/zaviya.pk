@@ -37,8 +37,8 @@ describe('product page logic', () => {
   })
   it('has no pick without offers', () => expect(buyingPick({ offers: [] })).toBeNull())
   it('gives one compare URL for both orders', () => {
-    expect(compareHref('b-two', 'a-one')).toBe('/compare-products/a-one/b-two')
-    expect(compareHref('a-one', 'b-two')).toBe('/compare-products/a-one/b-two')
+    expect(compareHref('b-two', 'a-one')).toBe('/products/compare?a=a-one&b=b-two')
+    expect(compareHref('a-one', 'b-two')).toBe('/products/compare?a=a-one&b=b-two')
   })
   it('clips text on a word boundary', () => {
     expect(clip('one two three four five', 14)).toBe('one two three…')

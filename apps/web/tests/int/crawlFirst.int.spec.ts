@@ -33,3 +33,18 @@ describe('thin tags', () => {
     expect(LATEST_PAGE_SIZE).toBe(50)
   })
 })
+
+describe('old /compare-products/** answers 410 Gone', () => {
+  it.each(['/compare-products/a/b', '/ur/compare-products/a/b', '/compare-products'])('%s -> 410 with a link to /products', async (path) => {
+    const { NextRequest } = await import('next/server')
+    const { proxy } = await import('../../src/proxy')
+    const res = proxy(new NextRequest(`https://zaviya.pk${path}`))
+    expect(res.status).toBe(410)
+    expect(await res.text()).toContain('href="/products"')
+  })
+  it('does not touch the new compare tool or lookalikes', async () => {
+    const { isGoneCompare } = await import('../../src/proxy')
+    expect(isGoneCompare('/products/compare')).toBe(false)
+    expect(isGoneCompare('/compare-productsx')).toBe(false)
+  })
+})

@@ -32,6 +32,11 @@ describe('robots', () => {
     expect(rule.allow).toContain('/api/media/')
     expect(best(rule.allow)).toBeGreaterThan(best(rule.disallow))
   })
+  it('blocks the compare tool but leaves /compare-products open so Google can see the 410', () => {
+    const rule = (robots().rules as { allow: string[]; disallow: string[] }[])[0]
+    expect(rule.disallow).toEqual(expect.arrayContaining(['/products/compare', '/ur/products/compare']))
+    expect(rule.disallow.some((d) => d.includes('compare-products'))).toBe(false)
+  })
 })
 
 describe('structured data', () => {
