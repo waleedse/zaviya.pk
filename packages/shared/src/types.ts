@@ -114,6 +114,17 @@ export interface RateTick {
   observedAt: string
   href: string
   spark: number[]
+  /** Gold only: the figure is the APGJSA Sarafa rate (not our spot estimate); the estimate rides along as a second line */
+  sarafa?: {
+    /** ISO time the Sarafa rate was published */
+    asOf: string
+    /** 'ProPakistani', 'Business Recorder'... when the row names it */
+    outlet?: string
+    /** Link to the story the rate was read from, when the row has one */
+    url?: string
+    /** Our international-spot estimate (Rs/tola) at the moment, shown as "International spot estimate" */
+    spotEstimate?: number
+  }
 }
 
 export interface DataPageFull {

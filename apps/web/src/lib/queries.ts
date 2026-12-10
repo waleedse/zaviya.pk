@@ -20,6 +20,7 @@ import {
 } from '@zaviya/shared'
 import { categoryRef, mockArticle, mockCards, mockRates, articleHref } from './mock'
 import { getPayloadClient } from './payload'
+import { pickGoldTick, sarafaHeadlineLabel, sarafaSourceText } from './sarafa'
 import { findReplacementHref, type FindApi } from './duplicate-redirect'
 import { getLearning } from './learning'
 import { getDerivedUpcoming } from './results-data'
@@ -898,11 +899,15 @@ export const getMostRead = sharedCache('getMostRead', 60, async (locale: Locale,
 
 const TICKER_SERIES: RateSeries[] = ['gold_24k_tola', 'usd_interbank', 'usd_open_sell', 'petrol_super']
 
+/** Gold rows include APGJSA Sarafa rates beside the 30-minute spot estimate; "spot" reads only the estimate. */
+const spotWhere = (series: RateSeries): Where =>
+  series.startsWith('gold') ? { and: [{ series: { equals: series } }, { source: { not_like: 'APGJSA' } }] } : { series: { equals: series } }
+
 async function latestPoint(series: RateSeries): Promise<DataPoint | null> {
   const payload = await getPayloadClient()
   const r = await payload.find({
     collection: 'data-points',
-    where: { series: { equals: series } },
+    where: spotWhere(series),
     sort: '-observedAt',
     limit: 1,
     depth: 0,
@@ -941,7 +946,7 @@ export const getRatesTicker = sharedCache('getRatesTicker', 300, async (locale: 
     if (!latest) continue
     const prev = await payload.find({
       collection: 'data-points',
-      where: { series: { equals: series } },
+      where: spotWhere(series),
       sort: '-observedAt',
       limit: 2,
       depth: 0,
@@ -952,12 +957,12 @@ export const getRatesTicker = sharedCache('getRatesTicker', 300, async (locale: 
     const changePct = previous && previous.value ? (change / previous.value) * 100 : 0
     const history = await payload.find({
       collection: 'data-points',
-      where: { series: { equals: series } },
+      where: spotWhere(series),
       sort: '-observedAt',
       limit: 14,
       depth: 0,
     })
-    ticks.push({
+    const spotTick: RateTick = {
       series,
       label: rateLabel(series, locale),
       value,
@@ -967,7 +972,20 @@ export const getRatesTicker = sharedCache('getRatesTicker', 300, async (locale: 
       observedAt: latest.observedAt,
       href: rateHref(series),
       spark: history.docs.map((p) => p.value).reverse(),
-    })
+    }
+    if (series === 'gold_24k_tola') {
+      // The Sarafa (APGJSA) rate is the number Pakistan quotes: it leads when fresh, the estimate becomes a second line
+      const sarafa = await payload.find({
+        collection: 'data-points',
+        where: { and: [{ series: { equals: series } }, { source: { like: 'APGJSA' } }] },
+        sort: '-observedAt',
+        limit: 15,
+        depth: 0,
+      })
+      ticks.push(pickGoldTick(spotTick, sarafa.docs, Date.now(), locale))
+    } else {
+      ticks.push(spotTick)
+    }
   }
   return ticks.length || !demoData() ? ticks : mockRates()
 })
@@ -1000,12 +1018,14 @@ export const getDataPage = cache(async (locale: Locale, key: DataPageKey): Promi
   const page = dp.docs[0] as DataPage | undefined
   const headlineSeries: RateSeries = key === 'gold' ? 'gold_24k_tola' : key === 'usd-pkr' ? 'usd_open_sell' : 'petrol_super'
   const ticker = await getRatesTicker(locale)
-  const headline = ticker.find((t) => t.series === headlineSeries) ?? (key === 'usd-pkr' ? ticker.find((t) => t.series === 'usd_interbank') : undefined) ?? null
+  const tick = ticker.find((t) => t.series === headlineSeries) ?? (key === 'usd-pkr' ? ticker.find((t) => t.series === 'usd_interbank') : undefined) ?? null
+  // Same number as the ticker; the page spells out what it is ("Sarafa rate (APGJSA), 10 Dec 2026")
+  const headline = tick?.sarafa ? { ...tick, label: sarafaHeadlineLabel(tick.sarafa.asOf, locale) } : tick
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString()
   const historyPoints = headline
     ? await payload.find({
         collection: 'data-points',
-        where: { and: [{ series: { equals: headline.series } }, { observedAt: { greater_than: since } }] },
+        where: { and: [spotWhere(headline.series), { observedAt: { greater_than: since } }] },
         sort: 'observedAt',
         limit: 500,
       })
@@ -1017,7 +1037,7 @@ export const getDataPage = cache(async (locale: Locale, key: DataPageKey): Promi
     intro: typeof page?.intro === 'string' ? page.intro : undefined,
     faqs: (page?.faqs ?? []).map((f) => ({ q: f.q, a: f.a })),
     updatedAt: headline?.observedAt ?? page?.updatedAt ?? new Date().toISOString(),
-    source: DATA_SOURCES[key][locale],
+    source: headline?.sarafa ? sarafaSourceText(headline.sarafa.outlet, locale) : DATA_SOURCES[key][locale],
     headline,
     table: Array.isArray(page?.latestSnapshot) ? (page!.latestSnapshot as DataPageFull['table']) : [],
     history: headline ? [{ series: headline.series, points: historyPoints.docs.map((p) => ({ t: p.observedAt, v: p.value })) }] : [],
