@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { collectSarafa, dayLabel, isPlausibleSarafa, parsePublished, parseSarafaStory, sarafaPoints, type SarafaDeps } from './sarafa.js'
+import { GNEWS_FEED, collectSarafa, dayLabel, parseGnewsTitle, isPlausibleSarafa, parsePublished, parseSarafaStory, sarafaPoints, type SarafaDeps } from './sarafa.js'
 
 // Trimmed from the real ProPakistani stories of 8-10 Dec 2026
 const story = (published: string, body: string) =>
@@ -89,5 +89,56 @@ describe('collectSarafa', () => {
   })
   it('writes nothing when the value is implausible', async () => {
     expect(await collectSarafa(deps({ spot24: async () => 300_000 }))).toBeNull()
+  })
+})
+
+describe('parseGnewsTitle', () => {
+  it('takes an absolute rate and the outlet from the title suffix', () => {
+    expect(parseGnewsTitle('Gold rate in Pakistan today, Thursday 10 December: Rs400,636 per tola - Investify')).toEqual({ tola24: 400_636, outlet: 'Investify' })
+    expect(parseGnewsTitle('Gold rate today: Rs 398,436 per tola - Business Recorder')).toEqual({ tola24: 398_436, outlet: 'Business Recorder' })
+  })
+  it('rejects a change ("rises Rs2,200 per tola")', () => {
+    expect(parseGnewsTitle('Gold price in Pakistan rises Rs2,200 per tola - Investify')).toBeNull()
+    expect(parseGnewsTitle('Gold falls by Rs 2,100 per tola - Dawn')).toBeNull()
+    expect(parseGnewsTitle('Gold rises Rs 150,000 per tola - X')).toBeNull()
+  })
+  it('rejects silver, other karats and unrelated titles', () => {
+    expect(parseGnewsTitle('Silver rate today: Rs5,016 per tola - Investify')).toBeNull()
+    expect(parseGnewsTitle('Gold 22K rate: Rs367,000 per tola - Investify')).toBeNull()
+    expect(parseGnewsTitle('Dollar rate today Rs 280 - Investify')).toBeNull()
+  })
+})
+
+describe('collectSarafa falls back to Google News', () => {
+  const item = (title: string, link: string, pub: string) => `<item><title>${title}</title><link>${link}</link><pubDate>${pub}</pubDate></item>`
+  const gnews = `<?xml version="1.0"?><rss version="2.0"><channel>
+    ${item('Gold price in Pakistan rises Rs2,200 per tola - Investify', 'https://news.google.com/rss/articles/C', 'Thu, 10 Dec 2026 09:00:00 GMT')}
+    ${item('Gold rate in Pakistan today, Thursday 10 December: Rs400,636 per tola - Investify', 'https://news.google.com/rss/articles/A', 'Thu, 10 Dec 2026 08:30:00 GMT')}
+    ${item('Gold rate in Pakistan today, Wednesday 9 December: Rs398,436 per tola - Investify', 'https://news.google.com/rss/articles/B', 'Wed, 09 Dec 2026 08:30:00 GMT')}
+  </channel></rss>`
+  const blocked = (over: Partial<SarafaDeps> = {}): SarafaDeps => ({
+    getText: async (u) => (u === GNEWS_FEED ? gnews : null), // ProPakistani 403 -> null
+    spot24: async () => 391_727,
+    now: () => Date.parse('2026-12-10T10:00:00Z'),
+    ...over,
+  })
+  it('uses the newest absolute-rate headline when ProPakistani fails', async () => {
+    const r = await collectSarafa(blocked())
+    expect(r?.url).toBe('https://news.google.com/rss/articles/A')
+    expect(r?.points[0]).toMatchObject({ series: 'gold_24k_tola', value: 400_636, observedAt: '2026-12-10T08:30:00.000Z', source: 'APGJSA via Investify 10 Dec 2026 | https://news.google.com/rss/articles/A' })
+    expect(r?.points[1]).toMatchObject({ series: 'gold_22k_tola', value: 367_250 })
+  })
+  it('keeps ProPakistani first when it works', async () => {
+    const PP_FEED = `<?xml version="1.0"?><rss version="2.0"><channel>${item('Gold Reclaims Rs. 400,000 Level', 'https://propakistani.pk/2026/12/10/gold/', 'Thu, 10 Dec 2026 09:04:38 +0000')}</channel></rss>`
+    const r = await collectSarafa(blocked({ getText: async (u) => (u === GNEWS_FEED ? gnews : u.endsWith('/feed/') ? PP_FEED : u.includes('/gold/') ? THU : null) }))
+    expect(r?.points[0]!.source).toContain('APGJSA (Sarafa) via ProPakistani')
+  })
+  it('checks date and plausibility on the headline too', async () => {
+    expect(await collectSarafa(blocked({ now: () => Date.parse('2026-12-13T10:00:00Z') }))).toBeNull()
+    expect(await collectSarafa(blocked({ spot24: async () => 300_000 }))).toBeNull()
+    expect(await collectSarafa(blocked({ spot24: async () => null }))).toBeNull()
+  })
+  it('writes nothing when both sources fail', async () => {
+    expect(await collectSarafa(blocked({ getText: async () => null }))).toBeNull()
   })
 })

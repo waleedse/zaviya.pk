@@ -1,6 +1,5 @@
 import Parser from 'rss-parser'
 import type { Redis } from 'ioredis'
-import { ZAVIYA_USER_AGENT } from '../ingest/extract.js'
 import { logger } from '../logger.js'
 import { fetchGoldSpot, fetchMarketFx, goldTable, type RatePoint } from './rates.js'
 
@@ -99,22 +98,57 @@ export function dayLabel(iso: string): string {
  * `source` text of a stored row. The data-points collection has no URL field (adding one needs a Payload migration), so the
  * story link follows a " | ": 'APGJSA (Sarafa) via ProPakistani 10 Dec 2026 | https://propakistani.pk/...'.
  */
-export function sarafaSource(publishedAt: string, url: string, suffix = ''): string {
-  return `APGJSA (Sarafa) via ${SARAFA_OUTLET} ${dayLabel(publishedAt)}${suffix} | ${url}`
+export function sarafaSource(publishedAt: string, url: string, suffix = '', outlet = SARAFA_OUTLET, lead = 'APGJSA (Sarafa)'): string {
+  return `${lead} via ${outlet} ${dayLabel(publishedAt)}${suffix} | ${url}`
 }
 
-export function sarafaPoints(quote: SarafaQuote, publishedAt: string, url: string): RatePoint[] {
+/** `lead` is 'APGJSA (Sarafa)' for a story that names the association, plain 'APGJSA' for a headline-only Google News hit. */
+export function sarafaPoints(quote: SarafaQuote, publishedAt: string, url: string, outlet = SARAFA_OUTLET, lead = 'APGJSA (Sarafa)'): RatePoint[] {
   return [
-    { series: 'gold_24k_tola', value: quote.tola24, unit: 'PKR/tola', source: sarafaSource(publishedAt, url), observedAt: publishedAt },
+    { series: 'gold_24k_tola', value: quote.tola24, unit: 'PKR/tola', source: sarafaSource(publishedAt, url, '', outlet, lead), observedAt: publishedAt },
     // The association's 22K rate is 22/24 of its 24K rate; the story does not print it, so the row says it is derived.
-    { series: 'gold_22k_tola', value: Math.round((quote.tola24 * 22) / 24), unit: 'PKR/tola', source: sarafaSource(publishedAt, url, ' (22/24 of 24K)'), observedAt: publishedAt },
+    { series: 'gold_22k_tola', value: Math.round((quote.tola24 * 22) / 24), unit: 'PKR/tola', source: sarafaSource(publishedAt, url, ' (22/24 of 24K)', outlet, lead), observedAt: publishedAt },
   ]
 }
 
 const rss = new Parser()
 const get = async (url: string) => {
-  const res = await fetch(url, { headers: { 'User-Agent': ZAVIYA_USER_AGENT }, signal: AbortSignal.timeout(20_000) })
-  return res.ok ? res.text() : null
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ZaviyaBot/1.0)' }, signal: AbortSignal.timeout(20_000) })
+    if (!res.ok) {
+      logger.warn({ url, status: res.status }, 'sarafa: fetch failed')
+      return null
+    }
+    return await res.text()
+  } catch (e) {
+    logger.warn({ url, err: e instanceof Error ? e.message : String(e) }, 'sarafa: fetch failed')
+    return null
+  }
+}
+
+// ---- Fallback: Google News RSS (ProPakistani answers the server's IP with a Cloudflare 403, 10 Dec 2026) ----
+
+export const GNEWS_FEED = 'https://news.google.com/rss/search?q=gold+per+tola+APGJSA+when:2d&hl=en-PK&gl=PK&ceid=PK:en'
+const CHANGE_VERB = String.raw`(?:rises?|rose|risen|falls?|fell|fallen|drops?|dropped|gains?|gained|jumps?|jumped|surges?|surged|plunges?|plunged|slips?|slipped|slumps?|slumped|increases?|increased|decreases?|decreased|declines?|declined|up|down|adds?|added|loses?|lost|cuts?|hikes?)`
+
+/**
+ * "Gold rate in Pakistan today, Thursday 10 December: Rs400,636 per tola - Investify" -> { tola24: 400636, outlet: 'Investify' }.
+ * Only an absolute rate counts: "Gold price in Pakistan rises Rs2,200 per tola" is a change, not the rate, and is refused
+ * (also when the amount is big enough to look like a rate but follows a change verb).
+ */
+export function parseGnewsTitle(title: string): { tola24: number; outlet?: string } | null {
+  if (!/gold/i.test(title)) return null
+  const cut = title.lastIndexOf(' - ')
+  const outlet = cut > 0 ? title.slice(cut + 3).trim() || undefined : undefined
+  const body = cut > 0 ? title.slice(0, cut) : title
+  if (/\b(silver|22\s?-?k|21\s?-?k|18\s?-?k|10\s?grams?)\b/i.test(body)) return null
+  for (const m of body.matchAll(/Rs\.?\s?(\d{2,3},\d{3})\s+per\s+tola/gi)) {
+    const before = body.slice(Math.max(0, (m.index ?? 0) - 18), m.index ?? 0)
+    if (new RegExp(String.raw`\b${CHANGE_VERB}\s+(?:by\s+)?$`, 'i').test(before)) continue
+    const tola24 = Number(m[1]!.replace(/,/g, ''))
+    if (tola24 >= 100_000 && tola24 <= 2_000_000) return { tola24, outlet }
+  }
+  return null
 }
 
 export interface SarafaDeps {
@@ -124,7 +158,7 @@ export interface SarafaDeps {
 }
 
 const liveDeps: SarafaDeps = {
-  getText: (u) => get(u).catch(() => null),
+  getText: get,
   spot24: async () => {
     const [spot, fx] = await Promise.all([fetchGoldSpot(), fetchMarketFx()])
     return spot && fx ? goldTable(spot, fx.usdPkr)[0]!.values.tola : null
@@ -132,8 +166,45 @@ const liveDeps: SarafaDeps = {
   now: () => Date.now(),
 }
 
-/** Newest gold story of the last days that parses and passes the checks; null when there is none. */
+/** Newest plausible rate from Google News headlines; null when none passes. */
+async function collectFromGnews(deps: SarafaDeps, spot24: () => Promise<number | null>): Promise<{ points: RatePoint[]; url: string } | null> {
+  const xml = await deps.getText(GNEWS_FEED)
+  if (!xml) return null
+  const feed = await rss.parseString(xml).catch(() => null)
+  const now = deps.now()
+  const items = (feed?.items ?? [])
+    .filter((i) => i.link && i.title && i.isoDate)
+    .sort((a, b) => Date.parse(b.isoDate!) - Date.parse(a.isoDate!))
+  if (!items.length) logger.warn('sarafa: google news feed had no items')
+  for (const item of items) {
+    const quote = parseGnewsTitle(item.title!)
+    if (!quote) continue
+    const spot = await spot24()
+    if (!spot) return null // nothing to sanity-check against: write nothing
+    const publishedAt = new Date(item.isoDate!).toISOString()
+    if (!isPlausibleSarafa({ tola24: quote.tola24 }, publishedAt, spot, now)) {
+      logger.warn({ title: item.title, spot24: spot, publishedAt }, 'sarafa: google news headline rejected (implausible or stale)')
+      continue
+    }
+    return { points: sarafaPoints({ tola24: quote.tola24 }, publishedAt, item.link!, quote.outlet ?? 'Google News', 'APGJSA'), url: item.link! }
+  }
+  return null
+}
+
+/** ProPakistani's story first; when that gives nothing, the Google News headlines. Null when neither passes the checks. */
 export async function collectSarafa(deps: SarafaDeps = liveDeps): Promise<{ points: RatePoint[]; url: string } | null> {
+  let spotMemo: Promise<number | null> | undefined
+  const spot24 = () => (spotMemo ??= deps.spot24())
+  const first = await collectFromProPakistani(deps, spot24)
+  if (first) return first
+  logger.warn('sarafa: ProPakistani gave nothing, trying Google News')
+  const second = await collectFromGnews(deps, spot24)
+  if (!second) logger.warn('sarafa: no Sarafa rate found from any source')
+  return second
+}
+
+/** Newest ProPakistani gold story of the last days that parses and passes the checks; null when there is none. */
+async function collectFromProPakistani(deps: SarafaDeps, spot24Fn: () => Promise<number | null>): Promise<{ points: RatePoint[]; url: string } | null> {
   const feedXml = await deps.getText(SARAFA_FEED)
   if (!feedXml) return null
   const feed = await rss.parseString(feedXml).catch(() => null)
@@ -143,7 +214,7 @@ export async function collectSarafa(deps: SarafaDeps = liveDeps): Promise<{ poin
     .sort((a, b) => Date.parse(b.isoDate!) - Date.parse(a.isoDate!))
     .slice(0, 4)
   if (!items.length) return null
-  const spot24 = await deps.spot24()
+  const spot24 = await spot24Fn()
   if (!spot24) return null // nothing to sanity-check against: write nothing
   for (const item of items) {
     const html = await deps.getText(item.link!)
