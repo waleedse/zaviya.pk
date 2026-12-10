@@ -88,6 +88,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: title, template: `%s | ${locale === 'ur' ? SITE.nameUr : SITE.brandName}` },
     description: SITE.tagline,
     // Bing Webmaster Tools ownership (9 Dec 2026): Bing's index feeds ChatGPT search, now our biggest real referrer
-    verification: { other: { 'msvalidate.01': '1CC1DE566C4BB09C6AFFADBFD57B935A' } },
+    verification: { other: { 'msvalidate.01': '1CC1DE566C4BB09C6AFFADBFD57B935A', 'google-adsense-account': 'ca-pub-8570768901517168' } },
   }
 }
