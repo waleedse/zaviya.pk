@@ -79,6 +79,7 @@ export function NameTable({ rows, locale, quranMode = false }: { rows: NameEntry
           <tr className="border-b border-border text-fg-muted">
             <th scope="col" className="py-2 pe-4 text-start">{u.name}</th>
             <th scope="col" className="py-2 pe-4 text-start">{u.arabic}</th>
+            <th scope="col" className="py-2 pe-4 text-start">{u.usedFor}</th>
             {showUrdu && <th scope="col" className="py-2 pe-4 text-start">{u.urdu}</th>}
             <th scope="col" className="py-2 pe-4 text-start">{quranMode ? u.who : u.meaning}</th>
             <th scope="col" className="py-2 text-start">{u.quranCol}</th>
@@ -98,6 +99,7 @@ export function NameTable({ rows, locale, quranMode = false }: { rows: NameEntry
                 {n.variants.length > 0 && <span className="block text-xs font-normal text-fg-muted">{n.variants.join(', ')}</span>}
               </th>
               <td lang="ar" dir="rtl" className="py-2 pe-4 font-urdu-sans text-xl">{n.arabic}</td>
+              <td className="py-2 pe-4">{n.gender === 'both' ? u.both : n.gender === 'girl' ? u.girl : u.boy}</td>
               {showUrdu && (
                 <td lang="ur" dir="rtl" className="py-2 pe-4 font-urdu-sans text-xl">{n.urdu || u.none}</td>
               )}

@@ -100,7 +100,9 @@ DROP_MEANING = {
     'Ziryab': 'gold; jay', 'Nazrul': 'a vow: different name', 'Baqir': 'first sense "opener, gate"', 'Barak': 'Wiktionary: he who is blessed (unclear, single-source)',
     'Bismillah': 'a phrase, not a name', 'Imad': 'first sense "baptism"', 'Nadia': 'entry only repeats the name', 'Hashim': 'entry only repeats the name',
     'Kawthar': 'source says the meaning is uncertain', 'Saed': 'first sense "forearm"', 'Jabir': 'first sense "bonesetter"', 'Faheem': 'verb gloss "to understand"',
-    'Sariyah': 'first sense is a night party of men', 'Arbad': 'first sense "dingy, blackish"', 'Imtenan': 'abstract noun, single-source',
+    'Sariyah': 'first sense is a night party of men',
+    'Abdul': 'only sense is "slave, bondservant": Abdul is used only as the start of a compound (Abdullah, Abdul Rahman), never alone',
+    'Umayya': 'only sense is "servant, slave": not a name meaning', 'Arbad': 'first sense "dingy, blackish"', 'Imtenan': 'abstract noun, single-source',
 }
 BAD_PART = re.compile(r'(?i)\b(sex|adultery|bedmate|penis|gen\. et spp|Polypterus|Chamaerops|Punica|Garrulus|Rosa canina)\b')
 
@@ -282,18 +284,28 @@ def main():
         if k not in best or (c['meaning'] and not best[k]['meaning']):
             best[k] = c
 
-    # a boy entry and a girl entry of the same Arabic word become gender 'both'
+    # Gender stays as Wiktionary has it. When it lists the same Arabic word as a boy name and as a girl name (under any English
+    # spelling), the name is 'both' (shown as "Boy or girl"); we never pick a side ourselves.
     merged = {}
-    for (nm, g), c in best.items():
-        k = (nm, skel(c['arabic']))
-        if k in merged and merged[k]['gender'] != g:
-            merged[k]['gender'] = 'both'
-        else:
+    for (_nm, _g), c in sorted(best.items()):
+        k = skel(c['arabic'])
+        if k not in merged:
             merged[k] = c
+            continue
+        m = merged[k]
+        if m['gender'] != c['gender']:
+            m['gender'] = 'both'
+        if c['name'] != m['name'] and c['name'] not in m['variants']:
+            m['variants'].append(c['name'])
+        for v in c['variants']:
+            if v != m['name'] and v not in m['variants']:
+                m['variants'].append(v)
+        if c['meaning'] and not m['meaning']:
+            m['meaning'], m['meaningSource'] = c['meaning'], c['meaningSource']
 
     persons = {skel(p[0]): p for p in QURAN_PERSONS}
     rows, taken = [], set()
-    for _k, c in sorted(merged.items()):
+    for _k, c in sorted(merged.items(), key=lambda kv: kv[1]['name'].lower()):
         qe = quran.get(skel(c['arabic']))
         hit = None
         person = persons.get(skel(c['arabic']))

@@ -43,29 +43,6 @@
    "origin": "Arabic"
   },
   {
-   "slug": "abdul",
-   "name": "Abdul",
-   "variants": [],
-   "gender": "boy",
-   "arabic": "عَبْد",
-   "meaning": "a person who is under the ownership of another, a slave, a bondservant",
-   "meaningSource": "word-entry",
-   "quran": {
-    "lemma": "عَبْد",
-    "kind": "word",
-    "count": 131,
-    "refs": [
-     "2:23",
-     "2:90",
-     "2:178",
-     "2:186",
-     "2:207",
-     "2:221"
-    ]
-   },
-   "origin": "Arabic"
-  },
-  {
    "slug": "abdullatif",
    "name": "Abdullatif",
    "variants": [],
@@ -2280,8 +2257,10 @@
   {
    "slug": "nasim",
    "name": "Nasim",
-   "variants": [],
-   "gender": "girl",
+   "variants": [
+    "Nassim"
+   ],
+   "gender": "both",
    "arabic": "نَسِيم",
    "urdu": "نسیم",
    "meaning": "breeze, gentle wind; odour, scent",
@@ -2296,20 +2275,6 @@
    "arabic": "نَصْرِي",
    "meaning": "victory",
    "meaningSource": "english-etymology",
-   "origin": "Arabic"
-  },
-  {
-   "slug": "nassim",
-   "name": "Nassim",
-   "variants": [
-    "Nasim"
-   ],
-   "gender": "boy",
-   "arabic": "نَسِيم",
-   "urdu": "نسیم",
-   "romanization": "nasīm",
-   "meaning": "breeze, gentle wind; odour, scent",
-   "meaningSource": "word-entry",
    "origin": "Arabic"
   },
   {
@@ -2337,7 +2302,9 @@
   {
    "slug": "noor",
    "name": "Noor",
-   "variants": [],
+   "variants": [
+    "Noreen"
+   ],
    "gender": "both",
    "arabic": "نُور",
    "urdu": "نور",
@@ -3122,16 +3089,6 @@
    "romanization": "taysīr",
    "meaning": "facilitation, easing",
    "meaningSource": "word-entry",
-   "origin": "Arabic"
-  },
-  {
-   "slug": "umayya",
-   "name": "Umayya",
-   "variants": [],
-   "gender": "both",
-   "arabic": "أُمَيَّة",
-   "meaning": "servant, slave",
-   "meaningSource": "english-etymology",
    "origin": "Arabic"
   },
   {

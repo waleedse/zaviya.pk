@@ -159,9 +159,9 @@ export function listFaqs(l: Locale, kind: 'boys' | 'girls' | 'letter' | 'quran' 
 export const UI = {
   en: {
     home: 'Home', names: 'Baby names', boys: 'Boy names', girls: 'Girl names', quran: 'Names from the Quran',
-    name: 'Name', arabic: 'Arabic', urdu: 'Urdu spelling', meaning: 'Meaning (English)', quranCol: 'Quran (surah:ayah)', who: 'Who / meaning',
+    name: 'Name', usedFor: 'Used for', arabic: 'Arabic', urdu: 'Urdu spelling', meaning: 'Meaning (English)', quranCol: 'Quran (surah:ayah)', who: 'Who / meaning',
     sources: 'Sources and licences', updated: 'Data updated', byLetter: 'By first letter', related: 'More names', allNames: 'All', none: '-',
-    meaningFrom: 'Meaning source', details: 'Details', gender: 'Gender', boy: 'Boy', girl: 'Girl', both: 'Boy or girl', otherSpellings: 'Other spellings',
+    meaningFrom: 'Meaning source', details: 'Details', gender: 'Used for', boy: 'Boy', girl: 'Girl', both: 'Boy or girl', otherSpellings: 'Other spellings',
     transliteration: 'Transliteration', mentions: 'Mentions in the Quran', quranRefs: 'First verses', origin: 'Origin', times: 'times',
     src: { 'name-entry': 'Wiktionary name entry', 'word-entry': 'Wiktionary: dictionary meaning of the Arabic word', 'english-etymology': 'Wiktionary English etymology' },
     sourceNote: 'Meanings are quoted from Wiktionary (CC BY-SA 4.0) via kaikki.org. Quran references and counts come from the Quranic Arabic Corpus (GPL v3). We do not write or translate meanings.',
@@ -169,9 +169,9 @@ export const UI = {
   },
   ur: {
     home: 'ہوم', names: 'بچوں کے نام', boys: 'لڑکوں کے نام', girls: 'لڑکیوں کے نام', quran: 'قرآنی نام',
-    name: 'نام', arabic: 'عربی', urdu: 'اردو املا', meaning: 'معنی (انگریزی)', quranCol: 'قرآن (سورہ:آیت)', who: 'کون / معنی',
+    name: 'نام', usedFor: 'استعمال', arabic: 'عربی', urdu: 'اردو املا', meaning: 'معنی (انگریزی)', quranCol: 'قرآن (سورہ:آیت)', who: 'کون / معنی',
     sources: 'ماخذ اور لائسنس', updated: 'ڈیٹا اپ ڈیٹ', byLetter: 'پہلے حرف سے', related: 'مزید نام', allNames: 'تمام', none: '-',
-    meaningFrom: 'معنی کا ماخذ', details: 'تفصیل', gender: 'جنس', boy: 'لڑکا', girl: 'لڑکی', both: 'لڑکا یا لڑکی', otherSpellings: 'دیگر انگریزی املا',
+    meaningFrom: 'معنی کا ماخذ', details: 'تفصیل', gender: 'استعمال', boy: 'لڑکا', girl: 'لڑکی', both: 'لڑکا یا لڑکی', otherSpellings: 'دیگر انگریزی املا',
     transliteration: 'رومن تلفظ', mentions: 'قرآن میں تعداد', quranRefs: 'پہلی آیات', origin: 'اصل', times: 'بار',
     src: { 'name-entry': 'ویکی لغت، نام کا اندراج', 'word-entry': 'ویکی لغت: عربی لفظ کا لغوی معنی', 'english-etymology': 'ویکی لغت، انگریزی اشتقاق' },
     sourceNote: 'معنی ویکی لغت (CC BY-SA 4.0) سے kaikki.org کے ذریعے نقل کیے گئے ہیں۔ قرآنی حوالے اور تعداد قرآنی عربی کارپس (GPL v3) سے ہیں۔ ہم معنی نہ لکھتے ہیں نہ ترجمہ کرتے ہیں۔',

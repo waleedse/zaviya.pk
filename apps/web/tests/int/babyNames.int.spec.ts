@@ -125,6 +125,22 @@ describe('baby names dataset', () => {
     }
   })
 
+  it('leaves out names whose only sense is not a name meaning (bare Abdul, Umayya)', () => {
+    const all = DATASET.names.map((n) => n.name)
+    expect(all).not.toContain('Abdul')
+    expect(all).not.toContain('Umayya')
+    for (const n of DATASET.names) expect(n.meaning ?? '', n.name).not.toMatch(/\bslave\b/i)
+  })
+
+  it('keeps gender ambiguous when the source lists a name for both: one entry, "both"', () => {
+    for (const n of DATASET.names) expect(['boy', 'girl', 'both']).toContain(n.gender)
+    const nasim = DATASET.names.filter((n) => n.arabic.replace(/[ً-ْ]/g, '') === 'نسيم')
+    expect(nasim).toHaveLength(1)
+    expect(nasim[0]!.gender).toBe('both')
+    expect(load().boys).toContain(nasim[0])
+    expect(load().girls).toContain(nasim[0])
+  })
+
   it('has no machine-translated Urdu meaning field at all', () => {
     for (const n of DATASET.names) expect(Object.keys(n)).not.toContain('meaningUr')
   })

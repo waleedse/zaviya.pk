@@ -16,7 +16,7 @@ Built 11 Dec 2026 for T0 (Google traffic). Targets long-tail Pakistani queries: 
 Code: `apps/web/src/lib/baby-names-data.ts` (loader and rules), `baby-names-text.ts` (titles, intros, FAQs EN+UR),
 `components/names/` (server components, plain HTML tables, `<details>` FAQs, no client JS), sitemap in `app/(frontend)/sitemap.ts`
 (lastmod = the day the data file was built; it changes only when the data changes). Tests: `apps/web/tests/int/babyNames.int.spec.ts`.
-Old unsourced list: `lib/baby-names.ts` still feeds the home "name finder" and site search; it has no per-name source and is not used by these pages.
+The old unsourced list (`lib/baby-names.ts`) and its client finder were deleted on 11 Dec; site search now reads this dataset, so no unsourced name meaning is shown anywhere on the site.
 
 ## Data
 
@@ -40,7 +40,7 @@ Not used: Tanzil (we do not reproduce any Quran text or translation), any Urdu t
 3. `word-entry`: the Arabic dictionary entry of the same vowelled word (first senses, adjective entries first). This is the
    dictionary meaning of the word the name comes from, and a word can have other senses. The UI says so and the FAQ tells parents to confirm.
 
-Editorial review: up to 27 rows whose first dictionary sense is plainly a different word (e.g. Fajr "sinning", Kanza "sweater") lose their
+Editorial review: up to 29 rows whose sense is plainly not a name meaning (e.g. Fajr "sinning", Kanza "sweater", bare Abdul and Umayya "slave"; Abdul exists only in compounds) lose their
 meaning (`DROP_MEANING` in build.py, each with the reason). We never replace a dropped meaning with one of ours.
 
 ### Urdu meanings: not offered
@@ -67,7 +67,13 @@ three Wiktionary categories through the MediaWiki API and fetching each word's k
 
 ## Honest limits (11 Dec 2026)
 
-- 223 names ship (196 with a meaning, 75 with a Quran reference, 31 Quran persons). Girl names are few (53) because the open sources
+- 220 names ship (193 with a meaning, 74 with a Quran reference, 31 Quran persons). Girl names are few (52) because the open sources
   hold far fewer girl names; no girl letter reaches 15, so no girl letter pages exist yet.
 - Meanings are English only. The `word-entry` meanings are dictionary senses, not parent-checked name meanings.
 - More names need another licensed source (a licensed Urdu names book, or a human-reviewed list). Do not fill the gap with LLM output.
+
+## Gender ("Used for")
+
+Gender is whatever Wiktionary says. When it lists the same Arabic word as both a boy name and a girl name (under any English spelling,
+e.g. Nasim/Nassim), the name is one entry marked "Boy or girl" and appears on both lists. We never pick a side from our own idea of
+Pakistani usage. The tables have a "Used for" column.
