@@ -14,6 +14,7 @@ import { boardPath, classPath, resultsPath } from '@/lib/result-boards'
 import { closuresPath, vacationRegionPath, vacationsHubPath, VACATION_REGIONS } from '@/lib/vacations'
 import { RATE_FAMILIES, rateDayPath, rateHistoryPath } from '@/lib/rate-history'
 import { getRateDays } from '@/lib/rate-history-data'
+import { allPaths as namesAllPaths, namesLastmod } from '@/lib/baby-names-data'
 import { nextReviewFacts, nextReviewUpdatedAt, pendingReviewDate } from '@/lib/petrol-next-review'
 import { getBoards } from '@/lib/results-data'
 import { dailyStorySlug, DIGEST_MIN, WEB_STORY_DAYS, webStoriesPath } from '@/lib/web-stories'
@@ -47,7 +48,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const c of PK_CITIES.slice(1)) {
     entries.push({ url: `${siteUrl}/namaz-timings/${c.slug}`, changeFrequency: 'daily', priority: 0.8 })
   }
-  entries.push({ url: `${siteUrl}/baby-names`, changeFrequency: 'weekly', priority: 0.8 })
+  // Baby names (English only in the sitemap): hub, boys, girls, Quran, letter pages with 15+ names, and names with enough content.
+  // lastmod = the day the names data file was built, so it moves only when the data really changes.
+  const namesMod = new Date(namesLastmod())
+  for (const p of namesAllPaths()) {
+    entries.push({ url: `${siteUrl}${p}`, lastModified: namesMod, changeFrequency: 'monthly', priority: p === '/baby-names' ? 0.8 : 0.6 })
+  }
   entries.push({ url: `${siteUrl}/prize-bond-schedule`, changeFrequency: 'weekly', priority: 0.8 })
   for (const d of [100, 200, 750, 1500]) entries.push({ url: `${siteUrl}/prize-bond-list/rs-${d}`, changeFrequency: 'daily', priority: 0.9 })
   entries.push({ url: `${siteUrl}/passport-fee-pakistan`, changeFrequency: 'weekly', priority: 0.9 })

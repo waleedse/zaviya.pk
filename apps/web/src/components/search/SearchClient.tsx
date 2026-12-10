@@ -8,8 +8,8 @@ import Link from 'next/link'
 import { ArticleCard as Card } from '@/components/article/ArticleCard'
 import { EmptyState } from '@/components/layout/EmptyState'
 import { TOOLS } from '@/components/home/tools'
-import { NameCard } from '@/components/names/NameFinder'
-import { BABY_NAMES, trendingNames } from '@/lib/baby-names'
+import { NameCard } from '@/components/names/NameCard'
+import { names as sourcedNames } from '@/lib/baby-names-data'
 import { PK_CITIES } from '@/lib/prayer-times'
 import { localePath, t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -83,9 +83,10 @@ export function SearchClient({ locale, initialQuery, results }: { locale: Locale
     if (!needle) return []
     const wantsNames = /\b(names?|naam|baby)\b|نام/.test(needle)
     const gender = /\bgirls?\b|لڑکی/.test(needle) ? 'girl' : /\bboys?\b|لڑک/.test(needle) ? 'boy' : null
-    const direct = BABY_NAMES.filter((n) => words.some((w) => w.length > 1 && (n.name.toLowerCase().startsWith(w) || n.ur.includes(w) || (w.length > 3 && n.meaning.toLowerCase().includes(w)))))
-    const list = direct.length ? direct : wantsNames ? BABY_NAMES : []
-    return list.filter((n) => !gender || n.gender === gender).slice(0, 9)
+    const all = sourcedNames().listable
+    const direct = all.filter((n) => words.some((w) => w.length > 1 && (n.name.toLowerCase().startsWith(w) || n.arabic.includes(w) || (n.urdu ?? '').includes(w) || (w.length > 3 && (n.meaning ?? '').toLowerCase().includes(w)))))
+    const list = direct.length ? direct : wantsNames ? all : []
+    return list.filter((n) => !gender || n.gender === gender || n.gender === 'both').slice(0, 9)
   }, [needle, words])
 
   const highlight = (text: string) => {
@@ -211,7 +212,7 @@ export function SearchClient({ locale, initialQuery, results }: { locale: Locale
               ) : (
                 <>
                   <span className="text-sm font-semibold text-fg-muted">{isUr ? 'آزمائیں' : 'Try'}</span>
-                  {['Gold rate', 'Namaz Lahore', 'Girl names', trendingNames(1)[0]?.name ?? 'Ayaan', 'Petrol price'].map((s) => (
+                  {['Gold rate', 'Namaz Lahore', 'Girl names', 'Noor', 'Petrol price'].map((s) => (
                     <button key={s} type="button" onClick={() => setQ(s)} className="chip min-h-8 text-[13px]">
                       {s}
                     </button>

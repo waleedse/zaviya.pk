@@ -1,0 +1,3390 @@
+{
+ "version": 1,
+ "generatedOn": "2026-12-11",
+ "names": [
+  {
+   "slug": "abbas",
+   "name": "Abbas",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عَبَّاس",
+   "romanization": "ʕabbās",
+   "meaning": "grim, glowering, frowning, stern, scowling, surly; glum, gloomy, sulky, sullen",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "abd-al-nasir",
+   "name": "Abd al-Nasir",
+   "variants": [
+    "Abdel Nasser",
+    "Abdinasir",
+    "Abdunnasir"
+   ],
+   "gender": "boy",
+   "arabic": "عَبْد النَّاصِر",
+   "romanization": "ʕabd an-nāṣir",
+   "meaning": "Servant of the Helper",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "abdelaziz",
+   "name": "Abdelaziz",
+   "variants": [
+    "Abdulaziz",
+    "Abdulazeez"
+   ],
+   "gender": "boy",
+   "arabic": "عَبْد الْعَزِيز",
+   "romanization": "ʕabd al-ʕazīz",
+   "meaning": "the servant of Aziz",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "abdullatif",
+   "name": "Abdullatif",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عَبْد اللَّطِيف",
+   "meaning": "servant of the Kind",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "abed",
+   "name": "Abed",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عَابِد",
+   "urdu": "عابد",
+   "meaning": "servant, worshipper",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "abeer",
+   "name": "Abeer",
+   "variants": [
+    "Abir"
+   ],
+   "gender": "girl",
+   "arabic": "عَبِير",
+   "romanization": "ʕabīr",
+   "meaning": "a certain mixture of perfumes compounded with saffron; scent, perfume",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "adam",
+   "name": "Adam",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "آدَم",
+   "urdu": "آدم",
+   "romanization": "ʔādam",
+   "meaning": "human; person",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "آدَم",
+    "kind": "name",
+    "count": 25,
+    "refs": [
+     "2:31",
+     "2:33",
+     "2:34",
+     "2:35",
+     "2:37",
+     "3:33"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "adel",
+   "name": "Adel",
+   "variants": [
+    "Adil"
+   ],
+   "gender": "boy",
+   "arabic": "عَادِل",
+   "romanization": "ʕādil",
+   "meaning": "just, fair, equitable; upright",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "adham",
+   "name": "Adham",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "أَدْهَم",
+   "romanization": "ʔadham",
+   "meaning": "shady, darkened much, almost black",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "adnan",
+   "name": "Adnan",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عَدْنَان",
+   "romanization": "ʕadnān",
+   "meaning": "settler",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ahmad",
+   "name": "Ahmad",
+   "variants": [
+    "Ahmed",
+    "Achmed",
+    "Ahmaud"
+   ],
+   "gender": "boy",
+   "arabic": "أَحْمَد",
+   "urdu": "احمد",
+   "romanization": "ʔaḥmad",
+   "meaning": "most praiseworthy",
+   "meaningSource": "english-etymology",
+   "quran": {
+    "lemma": "أَحْمَد",
+    "kind": "name",
+    "count": 1,
+    "refs": [
+     "61:6"
+    ],
+    "role": "prophet-name"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "akif",
+   "name": "Akif",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عَاكِف",
+   "romanization": "ʕākif",
+   "meaning": "devoted to, focused; recluse, withdrawn",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "alaa",
+   "name": "Alaa",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عَلَاء",
+   "romanization": "ʕalāʔ",
+   "meaning": "highness, elevation",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ali",
+   "name": "Ali",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عَلِيّ",
+   "urdu": "علی",
+   "romanization": "ʕaliyy",
+   "meaning": "high, tall; exalted, lofty, excellent",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "عَلِيّ",
+    "kind": "word",
+    "count": 14,
+    "refs": [
+     "2:255",
+     "4:34",
+     "5:105",
+     "19:50",
+     "19:57",
+     "22:62"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "alia",
+   "name": "Alia",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "عَلْيَاء",
+   "romanization": "ʕalyāʔ",
+   "meaning": "elevation, highness; loftiness",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "alyasa",
+   "name": "Alyasa",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "الْيَسَع",
+   "urdu": "الیسع",
+   "quran": {
+    "lemma": "الْيَسَع",
+    "kind": "name",
+    "count": 2,
+    "refs": [
+     "6:86",
+     "38:48"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "amal",
+   "name": "Amal",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "أَمَل",
+   "romanization": "ʔamal",
+   "meaning": "hope, expectation",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "أَمَل",
+    "kind": "word",
+    "count": 2,
+    "refs": [
+     "15:3",
+     "18:46"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ameen",
+   "name": "Ameen",
+   "variants": [
+    "Amin"
+   ],
+   "gender": "boy",
+   "arabic": "أَمِين",
+   "romanization": "ʔamīn",
+   "meaning": "reliable, trustworthy, loyal, responsible; upright, honest",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "أَمِين",
+    "kind": "word",
+    "count": 14,
+    "refs": [
+     "7:68",
+     "12:54",
+     "26:107",
+     "26:125",
+     "26:143",
+     "26:162"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "amina",
+   "name": "Amina",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "أَمِينَة",
+   "urdu": "امینہ",
+   "romanization": "ʔamīna",
+   "meaning": "faithful, trustworthy",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "amir",
+   "name": "Amir",
+   "variants": [
+    "Aamir"
+   ],
+   "gender": "boy",
+   "arabic": "عَامِر",
+   "romanization": "ʕāmir",
+   "meaning": "inhabited, peopled, populated; populous",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "amira",
+   "name": "Amira",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "أَمِيرَة",
+   "meaning": "princess",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "anis",
+   "name": "Anis",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "أَنِيس",
+   "romanization": "ʔanīs",
+   "meaning": "close, intimate; close friend; friendly, kind, affable, civil, polite, courteous",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "anwar",
+   "name": "Anwar",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "أَنْوَر",
+   "romanization": "ʔanwar",
+   "meaning": "most luminous",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "anwar-girl",
+   "name": "Anwar",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "أَنْوَار",
+   "romanization": "ʔanwār",
+   "meaning": "lights",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "asil",
+   "name": "Asil",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "أَصِيل",
+   "romanization": "ʔaṣīl",
+   "meaning": "original, genuine, deep-rooted; noble",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "أَصِيل",
+    "kind": "word",
+    "count": 7,
+    "refs": [
+     "7:205",
+     "13:15",
+     "24:36",
+     "25:5",
+     "33:42",
+     "48:9"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "asim",
+   "name": "Asim",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عَاصِم",
+   "romanization": "ʕāṣim",
+   "meaning": "protector",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "atef",
+   "name": "Atef",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عَاطِف",
+   "romanization": "ʕāṭif",
+   "meaning": "compassionate",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ayman",
+   "name": "Ayman",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "أَيْمَن",
+   "romanization": "ʔayman",
+   "meaning": "right-handed",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "أَيْمَن",
+    "kind": "word",
+    "count": 3,
+    "refs": [
+     "19:52",
+     "20:80",
+     "28:30"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ayyub",
+   "name": "Ayyub",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "أَيُّوب",
+   "urdu": "ایوب",
+   "romanization": "ʔayyūb",
+   "quran": {
+    "lemma": "أَيُّوب",
+    "kind": "name",
+    "count": 4,
+    "refs": [
+     "4:163",
+     "6:84",
+     "21:83",
+     "38:41"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "aziz",
+   "name": "Aziz",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عَزِيز",
+   "urdu": "عزیز",
+   "romanization": "ʕazīz",
+   "meaning": "powerful, mighty",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "عَزِيز",
+    "kind": "word",
+    "count": 101,
+    "refs": [
+     "2:129",
+     "2:209",
+     "2:220",
+     "2:228",
+     "2:240",
+     "2:260"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "badr",
+   "name": "Badr",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "بَدْر",
+   "romanization": "badr",
+   "meaning": "full moon",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "بَدْر",
+    "kind": "word",
+    "count": 1,
+    "refs": [
+     "3:123"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "baha",
+   "name": "Baha",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "بَهَاء",
+   "meaning": "splendor, glory",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "bandar",
+   "name": "Bandar",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "بَنْدَر",
+   "romanization": "bandar",
+   "meaning": "port; harbour",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "bashir",
+   "name": "Bashir",
+   "variants": [
+    "Basheer"
+   ],
+   "gender": "boy",
+   "arabic": "بَشِير",
+   "urdu": "بشیر",
+   "romanization": "bašīr",
+   "meaning": "bringer of good news, herald, harbinger",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "بَشِير",
+    "kind": "word",
+    "count": 9,
+    "refs": [
+     "2:119",
+     "5:19",
+     "7:188",
+     "11:2",
+     "12:96",
+     "34:28"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "basil",
+   "name": "Basil",
+   "variants": [
+    "Bassil",
+    "Bassel",
+    "Basel"
+   ],
+   "gender": "boy",
+   "arabic": "بَاسِل",
+   "romanization": "bāsil",
+   "meaning": "brave, fearless, gallant",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "basim",
+   "name": "Basim",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "بَاسِم",
+   "romanization": "bāsim",
+   "meaning": "smiler (someone who smiles)",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "basma",
+   "name": "Basma",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "بَسْمَة",
+   "romanization": "basma",
+   "meaning": "smile",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "bassam",
+   "name": "Bassam",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "بَسَّام",
+   "romanization": "bassām",
+   "meaning": "who smiles often",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "batul",
+   "name": "Batul",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "بَتُول",
+   "romanization": "batūl",
+   "meaning": "chaste, virgin; pure",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "burhan",
+   "name": "Burhan",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "بُرْهَان",
+   "romanization": "burhān",
+   "meaning": "proof, evidence; a demonstration",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "bushra",
+   "name": "Bushra",
+   "variants": [
+    "Bouchra",
+    "Bochra"
+   ],
+   "gender": "girl",
+   "arabic": "بُشْرَى",
+   "romanization": "bušrā",
+   "meaning": "news; information",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "بُشْرَى",
+    "kind": "word",
+    "count": 15,
+    "refs": [
+     "2:97",
+     "3:126",
+     "8:10",
+     "10:64",
+     "11:69",
+     "11:74"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "dawud",
+   "name": "Dawud",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "دَاوُد",
+   "urdu": "داؤد",
+   "romanization": "dāwud",
+   "quran": {
+    "lemma": "داوُد",
+    "kind": "name",
+    "count": 16,
+    "refs": [
+     "2:251",
+     "4:163",
+     "5:78",
+     "6:84",
+     "17:55",
+     "21:78"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "diya",
+   "name": "Diya",
+   "variants": [
+    "Zia"
+   ],
+   "gender": "boy",
+   "arabic": "ضِيَاء",
+   "romanization": "ḍiyāʔ",
+   "meaning": "gleam, illumination, luminance, brightness, brilliance",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "fahd",
+   "name": "Fahd",
+   "variants": [
+    "Fahad"
+   ],
+   "gender": "boy",
+   "arabic": "فَهْد",
+   "romanization": "fahd",
+   "meaning": "cheetah; leopard",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "farah",
+   "name": "Farah",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "فَرَح",
+   "romanization": "faraḥ",
+   "meaning": "happiness, gladness, mirth, joy, exultation",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "fareed",
+   "name": "Fareed",
+   "variants": [
+    "Farid"
+   ],
+   "gender": "boy",
+   "arabic": "فَرِيد",
+   "romanization": "farīd",
+   "meaning": "alone, single; sole, only",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "faryal",
+   "name": "Faryal",
+   "variants": [
+    "Farial"
+   ],
+   "gender": "girl",
+   "arabic": "فَرْيَال",
+   "urdu": "فریال",
+   "romanization": "faryāl",
+   "meaning": "the one with a beautiful neck, good neck",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "fawzi",
+   "name": "Fawzi",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "فَوْزِيّ",
+   "romanization": "fawziyy",
+   "meaning": "victorious, triumphant",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "fawziyya",
+   "name": "Fawziyya",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "فَوْزِيَّة",
+   "romanization": "fawziyya",
+   "meaning": "victorious, triumphant",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "fayruz",
+   "name": "Fayruz",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "فَيْرُوز",
+   "romanization": "fayrūz",
+   "meaning": "turquoise",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "faysal",
+   "name": "Faysal",
+   "variants": [
+    "Faisal",
+    "Feisal"
+   ],
+   "gender": "boy",
+   "arabic": "فَيْصَل",
+   "urdu": "فیصل",
+   "romanization": "fayṣal",
+   "meaning": "arbiter",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "fuad",
+   "name": "Fuad",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "فُؤَاد",
+   "romanization": "fuʔād",
+   "meaning": "heart",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hadil",
+   "name": "Hadil",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "هَدِيل",
+   "romanization": "hadīl",
+   "meaning": "cooing (of pigeons)",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hafez",
+   "name": "Hafez",
+   "variants": [
+    "Hafiz"
+   ],
+   "gender": "boy",
+   "arabic": "حَافِظ",
+   "romanization": "ḥāfiẓ",
+   "meaning": "guard, guardian, keeper, custodian, caretaker; hafiz (one who knows the Qur'an by heart)",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hakim",
+   "name": "Hakim",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "حَكِيم",
+   "meaning": "wise",
+   "meaningSource": "english-etymology",
+   "quran": {
+    "lemma": "حَكِيم",
+    "kind": "word",
+    "count": 97,
+    "refs": [
+     "2:32",
+     "2:129",
+     "2:209",
+     "2:220",
+     "2:228",
+     "2:240"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hala",
+   "name": "Hala",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "هَالَة",
+   "romanization": "hāla",
+   "meaning": "halo, aureole; halo",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hamid",
+   "name": "Hamid",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "حَامِد",
+   "romanization": "ḥāmid",
+   "meaning": "praising",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hamza",
+   "name": "Hamza",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "حَمْزَة",
+   "romanization": "ḥamza",
+   "meaning": "lion",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "harun",
+   "name": "Harun",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "هَارُون",
+   "urdu": "ہارون",
+   "romanization": "hārūn",
+   "quran": {
+    "lemma": "هارُون",
+    "kind": "name",
+    "count": 20,
+    "refs": [
+     "2:248",
+     "4:163",
+     "6:84",
+     "7:122",
+     "7:142",
+     "10:75"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hasan",
+   "name": "Hasan",
+   "variants": [
+    "Hassan"
+   ],
+   "gender": "boy",
+   "arabic": "حَسَن",
+   "romanization": "ḥasan",
+   "meaning": "good, fine, well; agreeable, pleasant, nice, well-favored",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hasib",
+   "name": "Hasib",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "حَسِيب",
+   "meaning": "All Sufficient (God); highborn, noble",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "حَسِيب",
+    "kind": "word",
+    "count": 4,
+    "refs": [
+     "4:6",
+     "4:86",
+     "17:14",
+     "33:39"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hassan",
+   "name": "Hassan",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "حَسَّان",
+   "romanization": "ḥassān",
+   "meaning": "doer of good",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "haydar",
+   "name": "Haydar",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "حَيْدَر",
+   "romanization": "ḥaydar",
+   "meaning": "lion",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "haytham",
+   "name": "Haytham",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "هَيْثَم",
+   "romanization": "hayṯam",
+   "meaning": "the young of an eagle",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hazim",
+   "name": "Hazim",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "حَازِم",
+   "romanization": "ḥāzim",
+   "meaning": "firm, strict, assertive, stern, decisive",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hiba",
+   "name": "Hiba",
+   "variants": [
+    "Heba"
+   ],
+   "gender": "girl",
+   "arabic": "هِبَة",
+   "romanization": "hiba",
+   "meaning": "gift, donation",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hisham",
+   "name": "Hisham",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "هِشَام",
+   "romanization": "hišām",
+   "meaning": "generosity",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "hud",
+   "name": "Hud",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "هُود",
+   "urdu": "ہود",
+   "quran": {
+    "lemma": "هُود",
+    "kind": "name",
+    "count": 10,
+    "refs": [
+     "2:111",
+     "2:135",
+     "2:140",
+     "7:65",
+     "11:50",
+     "11:53"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "huda",
+   "name": "Huda",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "هُدَى",
+   "romanization": "hudā",
+   "meaning": "guidance",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "husam",
+   "name": "Husam",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "حُسَام",
+   "romanization": "ḥusām",
+   "meaning": "sharp sabre, sword; edge of a sabre, sword",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "husni",
+   "name": "Husni",
+   "variants": [
+    "Hosni"
+   ],
+   "gender": "boy",
+   "arabic": "حُسْنِيّ",
+   "romanization": "ḥusniyy",
+   "meaning": "handsome, good",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ibrahim",
+   "name": "Ibrahim",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "إِبْرَاهِيم",
+   "urdu": "ابراہیم",
+   "romanization": "ʔibrāhīm",
+   "quran": {
+    "lemma": "إِبْراهِيم",
+    "kind": "name",
+    "count": 69,
+    "refs": [
+     "2:124",
+     "2:125",
+     "2:126",
+     "2:127",
+     "2:130",
+     "2:132"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ibtihal",
+   "name": "Ibtihal",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "اِبْتِهَال",
+   "romanization": "ibtihāl",
+   "meaning": "supplication, fervent prayer, deprecation",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ibtisam",
+   "name": "Ibtisam",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "اِبْتِسَام",
+   "romanization": "ibtisām",
+   "meaning": "smiling",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "idris",
+   "name": "Idris",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "إِدْرِيس",
+   "urdu": "ادریس",
+   "romanization": "ʔidrīs",
+   "quran": {
+    "lemma": "إِدْرِيس",
+    "kind": "name",
+    "count": 2,
+    "refs": [
+     "19:56",
+     "21:85"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ilham",
+   "name": "Ilham",
+   "variants": [
+    "Elham"
+   ],
+   "gender": "both",
+   "arabic": "إِلْهَام",
+   "romanization": "ʔilhām",
+   "meaning": "inspiration",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ilyas",
+   "name": "Ilyas",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "إِلْيَاس",
+   "urdu": "الیاس",
+   "romanization": "ʔilyās",
+   "quran": {
+    "lemma": "إِلْياس",
+    "kind": "name",
+    "count": 3,
+    "refs": [
+     "6:85",
+     "37:123",
+     "37:130"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "iman",
+   "name": "Iman",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "إِيمَان",
+   "urdu": "ایمان",
+   "romanization": "ʔīmān",
+   "meaning": "belief, faith",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "imran",
+   "name": "Imran",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عِمْرَان",
+   "urdu": "عمران",
+   "romanization": "ʕimrān",
+   "quran": {
+    "lemma": "عِمْران",
+    "kind": "name",
+    "count": 3,
+    "refs": [
+     "3:33",
+     "3:35",
+     "66:12"
+    ],
+    "role": "imran"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "inam",
+   "name": "Inam",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "إِنْعَام",
+   "romanization": "ʔinʕām",
+   "meaning": "favor, grace, gratuity",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "inas",
+   "name": "Inas",
+   "variants": [],
+   "gender": "both",
+   "arabic": "إِينَاس",
+   "romanization": "ʔīnās",
+   "meaning": "cordiality, closeness",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "intisar",
+   "name": "Intisar",
+   "variants": [],
+   "gender": "both",
+   "arabic": "اِنْتِصَار",
+   "romanization": "intiṣār",
+   "meaning": "victory, triumph",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "iqbal",
+   "name": "Iqbal",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "إِقْبَال",
+   "meaning": "approach",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "irfan",
+   "name": "Irfan",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عِرْفَان",
+   "meaning": "knowledge",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "isa",
+   "name": "Isa",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "عِيسَى",
+   "urdu": "عیسی",
+   "romanization": "ʕīsā",
+   "quran": {
+    "lemma": "عِيسَى",
+    "kind": "name",
+    "count": 25,
+    "refs": [
+     "2:87",
+     "2:136",
+     "2:253",
+     "3:45",
+     "3:52",
+     "3:55"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ishaq",
+   "name": "Ishaq",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "إِسْحَاق",
+   "urdu": "اسحاق",
+   "romanization": "ʔisḥāq",
+   "quran": {
+    "lemma": "إِسْحاق",
+    "kind": "name",
+    "count": 17,
+    "refs": [
+     "2:133",
+     "2:136",
+     "2:140",
+     "3:84",
+     "4:163",
+     "6:84"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "islam",
+   "name": "Islam",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "إِسْلَام",
+   "romanization": "ʔislām",
+   "meaning": "religious submission to God, piety",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ismail",
+   "name": "Ismail",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "إِسْمَاعِيل",
+   "urdu": "اسماعیل",
+   "romanization": "ʔismāʕīl",
+   "quran": {
+    "lemma": "إِسْماعِيل",
+    "kind": "name",
+    "count": 12,
+    "refs": [
+     "2:125",
+     "2:127",
+     "2:133",
+     "2:136",
+     "2:140",
+     "3:84"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ithar",
+   "name": "Ithar",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "إِيثَار",
+   "romanization": "ʔīṯār",
+   "meaning": "selflessness",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "jafar",
+   "name": "Jafar",
+   "variants": [
+    "Jaafar",
+    "Ja'far"
+   ],
+   "gender": "boy",
+   "arabic": "جَعْفَر",
+   "romanization": "jaʕfar",
+   "meaning": "full river",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "jalal",
+   "name": "Jalal",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "جَلَال",
+   "romanization": "jalāl",
+   "meaning": "loftiness, sublimity, splendor",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "jalil",
+   "name": "Jalil",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "جَلِيل",
+   "romanization": "jalīl",
+   "meaning": "great, important; exalted",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "jamal",
+   "name": "Jamal",
+   "variants": [
+    "Gamal",
+    "Yamal"
+   ],
+   "gender": "boy",
+   "arabic": "جَمَال",
+   "romanization": "jamāl",
+   "meaning": "beauty",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "jamil",
+   "name": "Jamil",
+   "variants": [
+    "Jameel"
+   ],
+   "gender": "boy",
+   "arabic": "جَمِيل",
+   "romanization": "jamīl",
+   "meaning": "beautiful; pretty",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "جَمِيل",
+    "kind": "word",
+    "count": 7,
+    "refs": [
+     "12:18",
+     "12:83",
+     "15:85",
+     "33:28",
+     "33:49",
+     "70:5"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "jamila",
+   "name": "Jamila",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "جَمِيلَة",
+   "romanization": "jamīla",
+   "meaning": "beautiful",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "jawad",
+   "name": "Jawad",
+   "variants": [
+    "Javadd"
+   ],
+   "gender": "boy",
+   "arabic": "جَوَاد",
+   "romanization": "jawād",
+   "meaning": "goodness, generous, bountiful",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "jibril",
+   "name": "Jibril",
+   "variants": [
+    "Djibril"
+   ],
+   "gender": "boy",
+   "arabic": "جِبْرِيل",
+   "quran": {
+    "lemma": "جِبْرِيل",
+    "kind": "name",
+    "count": 3,
+    "refs": [
+     "2:97",
+     "2:98",
+     "66:4"
+    ],
+    "role": "angel"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "jullanar",
+   "name": "Jullanar",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "جُلَّنَار",
+   "romanization": "jullanār",
+   "meaning": "its flowers or wood",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "kaleem",
+   "name": "Kaleem",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "كَلِيم",
+   "meaning": "wounded, injured, vulnerated",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "kamal",
+   "name": "Kamal",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "كَمَال",
+   "romanization": "kamāl",
+   "meaning": "perfection, completeness, wholeness",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "kamil",
+   "name": "Kamil",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "كَامِل",
+   "romanization": "kāmil",
+   "meaning": "complete, full; whole, entire, total",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "karim",
+   "name": "Karim",
+   "variants": [
+    "Kareem"
+   ],
+   "gender": "boy",
+   "arabic": "كَرِيم",
+   "romanization": "karīm",
+   "meaning": "noble, noble-minded, beneficent, kind, gracious; generous, liberal",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "كَرِيم",
+    "kind": "word",
+    "count": 30,
+    "refs": [
+     "4:31",
+     "8:4",
+     "8:74",
+     "12:31",
+     "17:23",
+     "22:50"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "kazim",
+   "name": "Kazim",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "كَاظِم",
+   "romanization": "kāẓim",
+   "meaning": "someone who suppresses his anger",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "khalid",
+   "name": "Khalid",
+   "variants": [
+    "Khaled"
+   ],
+   "gender": "boy",
+   "arabic": "خَالِد",
+   "romanization": "ḵālid",
+   "meaning": "immortal; glorious; eternal",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "khalil",
+   "name": "Khalil",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "خَلِيل",
+   "romanization": "ḵalīl",
+   "meaning": "a close friend, an intimate",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "خَلِيل",
+    "kind": "word",
+    "count": 4,
+    "refs": [
+     "4:125",
+     "17:73",
+     "25:28",
+     "43:67"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "labib",
+   "name": "Labib",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "لَبِيب",
+   "romanization": "labīb",
+   "meaning": "sensible, reasonable, smart",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "lateef",
+   "name": "Lateef",
+   "variants": [
+    "Latif"
+   ],
+   "gender": "boy",
+   "arabic": "لَطِيف",
+   "meaning": "gentle, kind",
+   "meaningSource": "english-etymology",
+   "quran": {
+    "lemma": "لَطِيف",
+    "kind": "word",
+    "count": 7,
+    "refs": [
+     "6:103",
+     "12:100",
+     "22:63",
+     "31:16",
+     "33:34",
+     "42:19"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "layth",
+   "name": "Layth",
+   "variants": [
+    "Laith"
+   ],
+   "gender": "boy",
+   "arabic": "لَيْث",
+   "romanization": "layṯ",
+   "meaning": "lion",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "lujayn",
+   "name": "Lujayn",
+   "variants": [
+    "Lojayn",
+    "Lojain"
+   ],
+   "gender": "girl",
+   "arabic": "لُجَيْن",
+   "romanization": "lujayn",
+   "meaning": "refined silver",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "lulu",
+   "name": "Lulu",
+   "variants": [],
+   "gender": "both",
+   "arabic": "لُؤْلُؤ",
+   "romanization": "luʔluʔ",
+   "meaning": "pearls",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "لُؤْلُؤ",
+    "kind": "word",
+    "count": 6,
+    "refs": [
+     "22:23",
+     "35:33",
+     "52:24",
+     "55:22",
+     "56:23",
+     "76:19"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "luqman",
+   "name": "Luqman",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "لُقْمَان",
+   "urdu": "لقمان",
+   "romanization": "luqmān",
+   "quran": {
+    "lemma": "لُقْمان",
+    "kind": "name",
+    "count": 2,
+    "refs": [
+     "31:12",
+     "31:13"
+    ],
+    "role": "luqman"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "lut",
+   "name": "Lut",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "لُوط",
+   "urdu": "لوط",
+   "quran": {
+    "lemma": "لُوط",
+    "kind": "name",
+    "count": 27,
+    "refs": [
+     "6:86",
+     "7:80",
+     "11:70",
+     "11:74",
+     "11:77",
+     "11:81"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "mahdi",
+   "name": "Mahdi",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مَهْدِيّ",
+   "romanization": "mahdiyy",
+   "meaning": "rightly guided; rational, sensible",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "mahir",
+   "name": "Mahir",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مَاهِر",
+   "romanization": "māhir",
+   "meaning": "skilled, skillful, proficient, adept",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "mahmood",
+   "name": "Mahmood",
+   "variants": [
+    "Mahmoud",
+    "Mahmud"
+   ],
+   "gender": "boy",
+   "arabic": "مَحْمُود",
+   "romanization": "maḥmūd",
+   "meaning": "praised; commendable, laudable, praiseworthy",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "مَحْمُود",
+    "kind": "word",
+    "count": 1,
+    "refs": [
+     "17:79"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "malik",
+   "name": "Malik",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مَالِك",
+   "romanization": "mālik",
+   "meaning": "owning, possessing, holding",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "malika",
+   "name": "Malika",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "مَلِكَة",
+   "meaning": "queen",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "mamduh",
+   "name": "Mamduh",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مَمْدُوح",
+   "romanization": "mamdūḥ",
+   "meaning": "acclaimed, praised, praiseworthy",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "manal",
+   "name": "Manal",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "مَنَال",
+   "romanization": "manāl",
+   "meaning": "achievement, attainment, obtaining",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "mansur",
+   "name": "Mansur",
+   "variants": [
+    "Mansour"
+   ],
+   "gender": "boy",
+   "arabic": "مَنْصُور",
+   "romanization": "manṣūr",
+   "meaning": "triumphant, victorious",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "مَنصُور",
+    "kind": "word",
+    "count": 2,
+    "refs": [
+     "17:33",
+     "37:172"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "maram",
+   "name": "Maram",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "مَرَام",
+   "romanization": "marām",
+   "meaning": "longing, desire, aspiration",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "maryam",
+   "name": "Maryam",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "مَرْيَم",
+   "urdu": "مریم",
+   "romanization": "maryam",
+   "quran": {
+    "lemma": "مَرْيَم",
+    "kind": "name",
+    "count": 34,
+    "refs": [
+     "2:87",
+     "2:253",
+     "3:36",
+     "3:37",
+     "3:42",
+     "3:43"
+    ],
+    "role": "maryam"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "marzouq",
+   "name": "Marzouq",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مَرْزُوق",
+   "romanization": "marzūq",
+   "meaning": "blessed (by God); fortunate, prosperous, successful",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "mashal",
+   "name": "Mashal",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مَشْعَل",
+   "romanization": "mašʕal",
+   "meaning": "torch",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "matuq",
+   "name": "Matuq",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مَعْتُوق",
+   "romanization": "maʕtūq",
+   "meaning": "freed, emancipated (freed from slavery)",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "mawlud",
+   "name": "Mawlud",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مَوْلُود",
+   "romanization": "mawlūd",
+   "meaning": "born",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "مَوْلُود",
+    "kind": "word",
+    "count": 3,
+    "refs": [
+     "2:233",
+     "31:33"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "mikail",
+   "name": "Mikail",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مِيكال",
+   "quran": {
+    "lemma": "مِيكال",
+    "kind": "name",
+    "count": 1,
+    "refs": [
+     "2:98"
+    ],
+    "role": "angel"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "milad",
+   "name": "Milad",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مِيلَاد",
+   "romanization": "mīlād",
+   "meaning": "birth; time of birth, nativity",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "muhammad",
+   "name": "Muhammad",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُحَمَّد",
+   "urdu": "محمد",
+   "romanization": "muḥammad",
+   "meaning": "commendable, laudable, praised, praiseworthy",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "مُحَمَّد",
+    "kind": "name",
+    "count": 4,
+    "refs": [
+     "3:144",
+     "33:40",
+     "47:2",
+     "48:29"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "muhib",
+   "name": "Muhib",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُحِبّ",
+   "romanization": "muḥibb",
+   "meaning": "lover",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "muhsin",
+   "name": "Muhsin",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُحْسِن",
+   "urdu": "محسن",
+   "romanization": "muḥsin",
+   "meaning": "beneficent, charitable",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "مُحْسِن",
+    "kind": "word",
+    "count": 38,
+    "refs": [
+     "2:58",
+     "2:112",
+     "2:195",
+     "2:236",
+     "3:134",
+     "3:148"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "muhyi-d-din",
+   "name": "Muhyi'd-Din",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُحْيِي الدِّين",
+   "urdu": "محیی الدین",
+   "romanization": "muḥyī d-dīn",
+   "meaning": "Renewer of the Faith",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "mumin",
+   "name": "Mumin",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُؤْمِن",
+   "urdu": "مومن",
+   "romanization": "muʔmin",
+   "meaning": "faithful, believing",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "مُؤْمِن",
+    "kind": "word",
+    "count": 202,
+    "refs": [
+     "2:8",
+     "2:91",
+     "2:93",
+     "2:97",
+     "2:221",
+     "2:223"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "munib",
+   "name": "Munib",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُنِيب",
+   "romanization": "munīb",
+   "meaning": "repentant",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "مُنِيب",
+    "kind": "word",
+    "count": 7,
+    "refs": [
+     "11:75",
+     "30:31",
+     "30:33",
+     "34:9",
+     "39:8",
+     "50:8"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "munir",
+   "name": "Munir",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُنِير",
+   "romanization": "munīr",
+   "meaning": "bright; luminous",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "مُنِير",
+    "kind": "word",
+    "count": 6,
+    "refs": [
+     "3:184",
+     "22:8",
+     "25:61",
+     "31:20",
+     "33:46",
+     "35:25"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "muntaser",
+   "name": "Muntaser",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُنْْتَصِر",
+   "meaning": "victorious, triumphant",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "مُنتَصِر",
+    "kind": "word",
+    "count": 4,
+    "refs": [
+     "18:43",
+     "28:81",
+     "51:45",
+     "54:44"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "murad",
+   "name": "Murad",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُرَاد",
+   "romanization": "murād",
+   "meaning": "wanted; wished for, desired, desirable",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "musa",
+   "name": "Musa",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُوسَى",
+   "urdu": "موسی",
+   "romanization": "mūsā",
+   "quran": {
+    "lemma": "مُوسَى",
+    "kind": "name",
+    "count": 136,
+    "refs": [
+     "2:51",
+     "2:53",
+     "2:54",
+     "2:55",
+     "2:60",
+     "2:61"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "musaid",
+   "name": "Musaid",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُسَاعِد",
+   "romanization": "musāʕid",
+   "meaning": "assistant, auxiliary, helper",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "muslim",
+   "name": "Muslim",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُسْلِم",
+   "romanization": "muslim",
+   "meaning": "submitting, accepting, believing.",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "مُسْلِم",
+    "kind": "word",
+    "count": 39,
+    "refs": [
+     "2:128",
+     "2:132",
+     "2:133",
+     "2:136",
+     "3:52",
+     "3:64"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "mustafa",
+   "name": "Mustafa",
+   "variants": [
+    "Mostafa"
+   ],
+   "gender": "boy",
+   "arabic": "مُصْطَفَى",
+   "romanization": "muṣṭafā",
+   "meaning": "the chosen one",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "mutahar",
+   "name": "Mutahar",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "مُطَهَّر",
+   "meaning": "purified",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "nabil",
+   "name": "Nabil",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "نَبِيل",
+   "romanization": "nabīl",
+   "meaning": "noble, of noble lineage, honored, celebrated; excellent, eminent",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "nada",
+   "name": "Nada",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "نَدًى",
+   "meaning": "dew",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "nadir",
+   "name": "Nadir",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "نَذِير",
+   "romanization": "naḏīr",
+   "meaning": "bringer of bad news, herald, legate, apostle, warner; messenger of God",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "نَذِير",
+    "kind": "word",
+    "count": 58,
+    "refs": [
+     "2:119",
+     "5:19",
+     "7:184",
+     "7:188",
+     "10:101",
+     "11:2"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "najib",
+   "name": "Najib",
+   "variants": [
+    "Najeeb"
+   ],
+   "gender": "boy",
+   "arabic": "نَجِيب",
+   "romanization": "najīb",
+   "meaning": "noble, illustrious, distinguished, whiz",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "najwa",
+   "name": "Najwa",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "نَجْوَى",
+   "romanization": "najwā",
+   "meaning": "confidential talk, secret talk",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "نَجْوَى",
+    "kind": "word",
+    "count": 11,
+    "refs": [
+     "4:114",
+     "9:78",
+     "17:47",
+     "20:62",
+     "21:3",
+     "43:80"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "nasim",
+   "name": "Nasim",
+   "variants": [
+    "Nassim"
+   ],
+   "gender": "both",
+   "arabic": "نَسِيم",
+   "urdu": "نسیم",
+   "meaning": "breeze, gentle wind; odour, scent",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "nasri",
+   "name": "Nasri",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "نَصْرِي",
+   "meaning": "victory",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "nida",
+   "name": "Nida",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "نِدَاء",
+   "romanization": "nidāʔ",
+   "meaning": "call, appeal (e.g., for help)",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "nidal",
+   "name": "Nidal",
+   "variants": [],
+   "gender": "both",
+   "arabic": "نِضَال",
+   "romanization": "niḍāl",
+   "meaning": "struggle, strife",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "noor",
+   "name": "Noor",
+   "variants": [
+    "Noreen"
+   ],
+   "gender": "both",
+   "arabic": "نُور",
+   "urdu": "نور",
+   "romanization": "nūr",
+   "meaning": "light, ray of light, light beam; brightness, gleam, glow",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "نُور",
+    "kind": "word",
+    "count": 43,
+    "refs": [
+     "2:17",
+     "2:257",
+     "4:174",
+     "5:15",
+     "5:16",
+     "5:44"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "nuh",
+   "name": "Nuh",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "نُوح",
+   "urdu": "نوح",
+   "romanization": "nūḥ",
+   "quran": {
+    "lemma": "نُوح",
+    "kind": "name",
+    "count": 43,
+    "refs": [
+     "3:33",
+     "4:163",
+     "6:84",
+     "7:59",
+     "7:69",
+     "9:70"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "nuri",
+   "name": "Nuri",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "نُورِيّ",
+   "meaning": "luminous",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "osama",
+   "name": "Osama",
+   "variants": [
+    "Usama"
+   ],
+   "gender": "boy",
+   "arabic": "أُسَامَة",
+   "romanization": "ʔusāma",
+   "meaning": "lion; ferocious beast",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "qasim",
+   "name": "Qasim",
+   "variants": [
+    "Qassim"
+   ],
+   "gender": "boy",
+   "arabic": "قَاسِم",
+   "romanization": "qāsim",
+   "meaning": "divider; distributor",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "rafiq",
+   "name": "Rafiq",
+   "variants": [
+    "Rafeeq",
+    "Rafik",
+    "Rafeek"
+   ],
+   "gender": "boy",
+   "arabic": "رَفِيق",
+   "romanization": "rafīq",
+   "meaning": "gentle, nice, kind",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "رَفِيق",
+    "kind": "word",
+    "count": 1,
+    "refs": [
+     "4:69"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ragad",
+   "name": "Ragad",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "رَغَد",
+   "romanization": "raḡad",
+   "meaning": "prosperity, affluence, comfort",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "رَغَد",
+    "kind": "word",
+    "count": 3,
+    "refs": [
+     "2:35",
+     "2:58",
+     "16:112"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "raghda",
+   "name": "Raghda",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "رَغْدَة",
+   "meaning": "pleasant, happy life",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "raghib",
+   "name": "Raghib",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "رَاغِب",
+   "romanization": "rāḡib",
+   "meaning": "wishing, desiring, wanting",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "rahim",
+   "name": "Rahim",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "رَحِيم",
+   "meaning": "kind, compassionate",
+   "meaningSource": "english-etymology",
+   "quran": {
+    "lemma": "رَحِيم",
+    "kind": "word",
+    "count": 116,
+    "refs": [
+     "1:1",
+     "1:3",
+     "2:37",
+     "2:54",
+     "2:128",
+     "2:143"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "rajih",
+   "name": "Rajih",
+   "variants": [
+    "Rajeh"
+   ],
+   "gender": "boy",
+   "arabic": "رَاجِح",
+   "romanization": "rājiḥ",
+   "meaning": "likely, probable, favored, preponderant; sturdy, solid, superior",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "ramzi",
+   "name": "Ramzi",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "رَمْزِيّ",
+   "romanization": "ramziyy",
+   "meaning": "symbolic",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "rashad",
+   "name": "Rashad",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "رَشَاد",
+   "romanization": "rašād",
+   "meaning": "entering on the right road",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "rashid",
+   "name": "Rashid",
+   "variants": [
+    "Rachid"
+   ],
+   "gender": "boy",
+   "arabic": "رَاشِد",
+   "romanization": "rāšid",
+   "meaning": "following the right path; orthodox, pious",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "rauf",
+   "name": "Rauf",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "رَؤُوف",
+   "romanization": "raʔūf",
+   "meaning": "compassionate, merciful, gracious",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "rayyan",
+   "name": "Rayyan",
+   "variants": [
+    "Rayan",
+    "Rayane"
+   ],
+   "gender": "boy",
+   "arabic": "رَيَّان",
+   "romanization": "rayyān",
+   "meaning": "plump, fleshy; well-irrigated, well-watered",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "razin",
+   "name": "Razin",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "رَزِين",
+   "romanization": "razīn",
+   "meaning": "composed, serene, stoic, wise",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "rifaa",
+   "name": "Rifaa",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "رِفَاعَة",
+   "romanization": "rifāʕa",
+   "meaning": "highness (in rank or status)",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "sabir",
+   "name": "Sabir",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "صَابِر",
+   "romanization": "ṣābir",
+   "meaning": "patient; suffering, enduring, forbearing",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "sabriyy",
+   "name": "Sabriyy",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "صَبْرِيّ",
+   "romanization": "ṣabriyy",
+   "meaning": "patient",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "sabriyya",
+   "name": "Sabriyya",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "صَبْرِيَّة",
+   "romanization": "ṣabriyya",
+   "meaning": "patient",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "sadiq",
+   "name": "Sadiq",
+   "variants": [
+    "Sadeq",
+    "Sadegh"
+   ],
+   "gender": "boy",
+   "arabic": "صَادِق",
+   "romanization": "ṣādiq",
+   "meaning": "telling the truth, truthful, veracious; true",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "said",
+   "name": "Said",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "سَعِيد",
+   "romanization": "saʕīd",
+   "meaning": "happy, cheerful, joyous; lucky",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "سَعِيد",
+    "kind": "word",
+    "count": 1,
+    "refs": [
+     "11:105"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "saleem",
+   "name": "Saleem",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "سَلِيم",
+   "romanization": "salīm",
+   "meaning": "safe, secure; healthy",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "سَلِيم",
+    "kind": "word",
+    "count": 2,
+    "refs": [
+     "26:89",
+     "37:84"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "salem",
+   "name": "Salem",
+   "variants": [
+    "Salim"
+   ],
+   "gender": "boy",
+   "arabic": "سَالِم",
+   "romanization": "sālim",
+   "meaning": "safe, secure, safe and sound; sound, whole, perfect, complete",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "salih",
+   "name": "Salih",
+   "variants": [
+    "Saleh"
+   ],
+   "gender": "boy",
+   "arabic": "صَالِح",
+   "urdu": "صالح",
+   "romanization": "ṣāliḥ",
+   "meaning": "in good condition, sound, whole; honest, upright, good, just, virtuous, right",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "صالِح",
+    "kind": "name",
+    "count": 74,
+    "refs": [
+     "2:62",
+     "2:130",
+     "3:39",
+     "3:46",
+     "3:114",
+     "4:69"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "salwa",
+   "name": "Salwa",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "سَلْوَى",
+   "romanization": "salwā",
+   "meaning": "joy, happiness, satisfaction",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "سَلْوَى",
+    "kind": "word",
+    "count": 3,
+    "refs": [
+     "2:57",
+     "7:160",
+     "20:80"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "sam",
+   "name": "Sam",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "سَام",
+   "romanization": "sām",
+   "meaning": "high, lofty; exalted, sublime",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "samee",
+   "name": "Samee",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "سَمِيع",
+   "meaning": "hearer",
+   "meaningSource": "english-etymology",
+   "quran": {
+    "lemma": "سَمِيع",
+    "kind": "word",
+    "count": 47,
+    "refs": [
+     "2:127",
+     "2:137",
+     "2:181",
+     "2:224",
+     "2:227",
+     "2:244"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "samih",
+   "name": "Samih",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "سَامِح",
+   "romanization": "sāmiḥ",
+   "meaning": "allowing, authorizing, permitting",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "samir",
+   "name": "Samir",
+   "variants": [
+    "Sameer"
+   ],
+   "gender": "boy",
+   "arabic": "سَمِير",
+   "romanization": "samīr",
+   "meaning": "entertaining; someone who chats through the night",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "saniyah",
+   "name": "Saniyah",
+   "variants": [
+    "Sanya"
+   ],
+   "gender": "girl",
+   "arabic": "سنيّة",
+   "meaning": "radiant",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "sawsan",
+   "name": "Sawsan",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "سَوْسَن",
+   "romanization": "sawsan",
+   "meaning": "lily",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "sayyid",
+   "name": "Sayyid",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "سَيِّد",
+   "meaning": "Master, Lord, the nobleman",
+   "meaningSource": "english-etymology",
+   "quran": {
+    "lemma": "سَيِّد",
+    "kind": "word",
+    "count": 3,
+    "refs": [
+     "3:39",
+     "12:25",
+     "33:67"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "shakir",
+   "name": "Shakir",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "شاكِر",
+   "romanization": "šākir",
+   "meaning": "thankful, grateful",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "شاكِر",
+    "kind": "word",
+    "count": 14,
+    "refs": [
+     "2:158",
+     "3:144",
+     "3:145",
+     "4:147",
+     "6:53",
+     "6:63"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "shakur",
+   "name": "Shakur",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "شَكُور",
+   "meaning": "thankful, grateful",
+   "meaningSource": "english-etymology",
+   "quran": {
+    "lemma": "شَكُور",
+    "kind": "word",
+    "count": 12,
+    "refs": [
+     "14:5",
+     "17:3",
+     "25:62",
+     "31:31",
+     "34:13",
+     "34:19"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "shamil",
+   "name": "Shamil",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "شَامِل",
+   "meaning": "complete, comprehensive",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "shaquille",
+   "name": "Shaquille",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "شَكِيل",
+   "meaning": "handsome",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "shawqi",
+   "name": "Shawqi",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "شَوْقِيّ",
+   "romanization": "šawqiyy",
+   "meaning": "desirous, longing",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "shawqiyya",
+   "name": "Shawqiyya",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "شَوْقِيَّة",
+   "romanization": "šawqiyya",
+   "meaning": "desirous, longing",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "shazia",
+   "name": "Shazia",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "شَاذِيَّة",
+   "meaning": "rare, precious, unique",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "shuaib",
+   "name": "Shuaib",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "شُعَيْب",
+   "urdu": "شعیب",
+   "quran": {
+    "lemma": "شُعَيْب",
+    "kind": "name",
+    "count": 11,
+    "refs": [
+     "7:85",
+     "7:88",
+     "7:90",
+     "7:92",
+     "11:84",
+     "11:87"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "shukri",
+   "name": "Shukri",
+   "variants": [
+    "Shokri"
+   ],
+   "gender": "boy",
+   "arabic": "شُكْرِيّ",
+   "romanization": "šukriyy",
+   "meaning": "thankful",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "shukriyya",
+   "name": "Shukriyya",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "شُكْرِيَّة",
+   "romanization": "šukriyya",
+   "meaning": "thankful",
+   "meaningSource": "name-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "sirhan",
+   "name": "Sirhan",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "سِرْحَان",
+   "meaning": "wolf; lion",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "suhayl",
+   "name": "Suhayl",
+   "variants": [
+    "Suhail"
+   ],
+   "gender": "boy",
+   "arabic": "سُهَيْل",
+   "romanization": "suhayl",
+   "meaning": "glorious",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "sulaiman",
+   "name": "Sulaiman",
+   "variants": [
+    "Sulayman",
+    "Suleiman"
+   ],
+   "gender": "boy",
+   "arabic": "سُلَيْمَان",
+   "urdu": "سلیمان",
+   "romanization": "sulaymān",
+   "quran": {
+    "lemma": "سُلَيْمان",
+    "kind": "name",
+    "count": 17,
+    "refs": [
+     "2:102",
+     "4:163",
+     "6:84",
+     "21:78",
+     "21:79",
+     "21:81"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "tahir",
+   "name": "Tahir",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "طَاهِر",
+   "romanization": "ṭāhir",
+   "meaning": "pure (substance, creature etc); pure; clean",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "taqi",
+   "name": "Taqi",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "تَقِيّ",
+   "romanization": "taqiyy",
+   "meaning": "God-fearing, pious, righteous, godly",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "تَقِيّ",
+    "kind": "word",
+    "count": 4,
+    "refs": [
+     "3:102",
+     "19:13",
+     "19:18",
+     "19:63"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "tariq",
+   "name": "Tariq",
+   "variants": [
+    "Tarik"
+   ],
+   "gender": "boy",
+   "arabic": "طَارِق",
+   "romanization": "ṭāriq",
+   "meaning": "messenger, nocturnal visitor, or morning star",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "tawfiq",
+   "name": "Tawfiq",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "تَوْفِيق",
+   "romanization": "tawfīq",
+   "meaning": "guidance and grace of God",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "تَوْفِيق",
+    "kind": "word",
+    "count": 2,
+    "refs": [
+     "4:62",
+     "11:88"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "taysir",
+   "name": "Taysir",
+   "variants": [],
+   "gender": "both",
+   "arabic": "تَيْسِير",
+   "romanization": "taysīr",
+   "meaning": "facilitation, easing",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "wafaa",
+   "name": "Wafaa",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "وَفَاء",
+   "urdu": "وفا",
+   "romanization": "wafāʔ",
+   "meaning": "loyalty, faithfulness, trustworthiness, honesty, reliability, integrity",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "waheed",
+   "name": "Waheed",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "وَحِيد",
+   "romanization": "waḥīd",
+   "meaning": "alone; single",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "وَحِيد",
+    "kind": "word",
+    "count": 1,
+    "refs": [
+     "74:11"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "waled",
+   "name": "Waled",
+   "variants": [
+    "Waleed",
+    "Walid"
+   ],
+   "gender": "boy",
+   "arabic": "وَلِيد",
+   "meaning": "young, new",
+   "meaningSource": "word-entry",
+   "quran": {
+    "lemma": "وَلِيد",
+    "kind": "word",
+    "count": 7,
+    "refs": [
+     "4:75",
+     "4:98",
+     "4:127",
+     "26:18",
+     "56:17",
+     "73:17"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "wasif",
+   "name": "Wasif",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "وَاصِف",
+   "romanization": "wāṣif",
+   "meaning": "one who describes, describing, depicting",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "wasim",
+   "name": "Wasim",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "وَسِيم",
+   "meaning": "handsome, graceful",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "yahya",
+   "name": "Yahya",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "يَحْيَى",
+   "urdu": "یحیی",
+   "romanization": "yaḥyā",
+   "quran": {
+    "lemma": "يَحْيَى",
+    "kind": "name",
+    "count": 5,
+    "refs": [
+     "3:39",
+     "6:85",
+     "19:7",
+     "19:12",
+     "21:90"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "yaqub",
+   "name": "Yaqub",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "يَعْقُوب",
+   "urdu": "یعقوب",
+   "romanization": "yaʕqūb",
+   "quran": {
+    "lemma": "يَعْقُوب",
+    "kind": "name",
+    "count": 16,
+    "refs": [
+     "2:132",
+     "2:133",
+     "2:136",
+     "2:140",
+     "3:84",
+     "4:163"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "yasamin",
+   "name": "Yasamin",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "يَاسَمِين",
+   "urdu": "یاسمین",
+   "romanization": "yāsamīn",
+   "meaning": "jasmine",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "yasser",
+   "name": "Yasser",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "يَاسِر",
+   "meaning": "merciful",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "yunus",
+   "name": "Yunus",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "يُونُس",
+   "romanization": "yūnus",
+   "quran": {
+    "lemma": "يُونُس",
+    "kind": "name",
+    "count": 4,
+    "refs": [
+     "4:163",
+     "6:86",
+     "10:98",
+     "37:139"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "yusuf",
+   "name": "Yusuf",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "يُوسُف",
+   "urdu": "یوسف",
+   "quran": {
+    "lemma": "يُوسُف",
+    "kind": "name",
+    "count": 27,
+    "refs": [
+     "6:84",
+     "12:4",
+     "12:7",
+     "12:8",
+     "12:9",
+     "12:10"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "zahir",
+   "name": "Zahir",
+   "variants": [],
+   "gender": "boy",
+   "arabic": "زَاهِر",
+   "romanization": "zāhir",
+   "meaning": "blooming, bloomy; charming, pleasant",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "zahra",
+   "name": "Zahra",
+   "variants": [
+    "Zara",
+    "Zohra"
+   ],
+   "gender": "girl",
+   "arabic": "زَهْرَة",
+   "romanization": "zahra",
+   "meaning": "flower",
+   "meaningSource": "english-etymology",
+   "quran": {
+    "lemma": "زَهْرَة",
+    "kind": "word",
+    "count": 1,
+    "refs": [
+     "20:131"
+    ]
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "zaid",
+   "name": "Zaid",
+   "variants": [
+    "Zayd"
+   ],
+   "gender": "boy",
+   "arabic": "زَيْد",
+   "romanization": "zayd",
+   "quran": {
+    "lemma": "زَيْد",
+    "kind": "name",
+    "count": 1,
+    "refs": [
+     "33:37"
+    ],
+    "role": "zaid"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "zakariya",
+   "name": "Zakariya",
+   "variants": [
+    "Zakariyya"
+   ],
+   "gender": "boy",
+   "arabic": "زَكَرِيَّا",
+   "urdu": "زکریا",
+   "romanization": "zakariyyā",
+   "quran": {
+    "lemma": "زَكَرِيّا",
+    "kind": "name",
+    "count": 7,
+    "refs": [
+     "3:37",
+     "3:38",
+     "6:85",
+     "19:2",
+     "19:7",
+     "21:89"
+    ],
+    "role": "prophet"
+   },
+   "origin": "Arabic"
+  },
+  {
+   "slug": "zayn",
+   "name": "Zayn",
+   "variants": [
+    "Zain"
+   ],
+   "gender": "boy",
+   "arabic": "زَيْن",
+   "urdu": "زین",
+   "romanization": "zayn",
+   "meaning": "beauty",
+   "meaningSource": "word-entry",
+   "origin": "Arabic"
+  },
+  {
+   "slug": "zaynab",
+   "name": "Zaynab",
+   "variants": [],
+   "gender": "girl",
+   "arabic": "زَيْنَب",
+   "romanization": "zaynab",
+   "meaning": "fragrant flower",
+   "meaningSource": "english-etymology",
+   "origin": "Arabic"
+  }
+ ]
+}
