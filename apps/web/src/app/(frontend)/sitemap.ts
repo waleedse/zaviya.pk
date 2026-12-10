@@ -14,6 +14,7 @@ import { boardPath, classPath, resultsPath } from '@/lib/result-boards'
 import { closuresPath, vacationRegionPath, vacationsHubPath, VACATION_REGIONS } from '@/lib/vacations'
 import { RATE_FAMILIES, rateDayPath, rateHistoryPath } from '@/lib/rate-history'
 import { getRateDays } from '@/lib/rate-history-data'
+import { nextReviewFacts, nextReviewUpdatedAt, pendingReviewDate } from '@/lib/petrol-next-review'
 import { getBoards } from '@/lib/results-data'
 import { dailyStorySlug, DIGEST_MIN, WEB_STORY_DAYS, webStoriesPath } from '@/lib/web-stories'
 
@@ -167,6 +168,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!days.length) continue
     entries.push({ url: `${siteUrl}${rateHistoryPath(f)}`, changeFrequency: 'daily', priority: 0.6 })
     for (const d of days) entries.push({ url: `${siteUrl}${rateDayPath(f, d.date)}`, changeFrequency: 'monthly', priority: 0.5 })
+    // The next price-review date renders a pending page without data (petrol only): list it, lastmod = its last visible change
+    if (f.key === 'petrol') {
+      const review = pendingReviewDate(new Date(), days.map((d) => d.date))
+      const facts = nextReviewFacts(review, days)
+      if (facts && !days.some((d) => d.date === review)) {
+        entries.push({ url: `${siteUrl}${rateDayPath(f, review)}`, lastModified: nextReviewUpdatedAt(facts), changeFrequency: 'daily', priority: 0.8 })
+      }
+    }
   }
 
   // lastmod of hubs = newest article change (a lastmod of "now" on every fetch is ignored by Google)
