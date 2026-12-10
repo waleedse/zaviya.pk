@@ -20,9 +20,9 @@ async function loadRateDays(familyKey: string, limit: number): Promise<RateDayRo
     sql`, `,
   )
   const res = (await payload.db.drizzle.execute(sql`
-    SELECT d, (array_agg(value ORDER BY observed_at DESC) FILTER (WHERE series::text = ${family.headline}))[1] AS headline
+    SELECT d, (array_agg(value ORDER BY (source ILIKE 'APGJSA%') DESC, observed_at DESC) FILTER (WHERE series::text = ${family.headline}))[1] AS headline
     FROM (
-      SELECT (observed_at AT TIME ZONE 'Asia/Karachi')::date::text AS d, series, value, observed_at
+      SELECT (observed_at AT TIME ZONE 'Asia/Karachi')::date::text AS d, series, value, observed_at, source
       FROM data_points
       WHERE series::text IN (${list})
     ) t

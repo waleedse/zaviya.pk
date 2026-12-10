@@ -41,6 +41,7 @@ import { runNewsletter } from './newsletter/send.js'
 import { findDuplicateStory } from './social/guards.js'
 import { decideSlot, pktDayStart } from './social/caps.js'
 import { fetchRatePoints, postRatePoints } from './data/rates.js'
+import { fetchSarafaPoints } from './data/sarafa.js'
 import { runPhonePrices } from './phones/refresh.js'
 import { runAppliancePrices } from './appliances/collect.js'
 import { RETAIL_TICK_MS, runRetailTick } from './appliances/retail.js'
@@ -487,6 +488,12 @@ export async function createWorkerRuntime(
         // Product search engine: probe candidate stores, crawl active ones page by page (apps/worker/src/search/engine.ts)
         if (job.name === 'search-engine') return runSearchTick({ request: (m, p, b, o) => payload.request(m, p, b, o), kv: redis, bridge: bridge as never })
         if (job.name === 'store-offers') return runRetailTick({ request: (m, p, b, o) => payload.request(m, p, b, o), kv: redis })
+        // APGJSA Sarafa gold rate (the one Pakistani searchers expect): rows only when a story passes the checks
+        if (job.name === 'sarafa') {
+          const points = await fetchSarafaPoints(redis)
+          await postRatePoints(payload, { points, snapshots: [] })
+          return { points: points.length }
+        }
         const rates = await fetchRatePoints(env, redis)
         await postRatePoints(payload, rates)
         return { points: rates.points.length, tables: rates.snapshots.map((x) => x.key) }
@@ -603,6 +610,7 @@ export async function scheduleIngestSources(runtime: WorkerRuntime): Promise<voi
   // ZAV-144: put deferred clusters whose retry job was lost back on the triage queue
   await runtime.queues.triage.upsertJobScheduler('release-deferred', { every: 5 * 60 * 1000 }, { name: 'release-deferred', data: {} })
   await runtime.queues.data.upsertJobScheduler('data-rates', { every: 30 * 60 * 1000 }, { name: 'rates', data: {} })
+  await runtime.queues.data.upsertJobScheduler('data-sarafa', { every: 3 * 60 * 60 * 1000 }, { name: 'sarafa', data: {} })
   await runtime.queues.data.upsertJobScheduler('results-watch', { every: 30 * 60 * 1000 }, { name: 'results-watch', data: {} })
   await runtime.queues.discover.upsertJobScheduler(
     'discover-social',
@@ -623,6 +631,7 @@ export async function scheduleIngestSources(runtime: WorkerRuntime): Promise<voi
     await runtime.queues.discover.upsertJobScheduler(VIRAL_JOB, { every: 40 * 60 * 1000 }, { name: VIRAL_JOB, data: {} })
   }
   await runtime.queues.data.add('rates', {})
+  await runtime.queues.data.add('sarafa', {}, { delay: 90_000 })
   // Mobile prices and specs (zaviya.pk/mobile-prices): daily refresh from the official Pakistan sites. PHONE_PRICES=0 turns it off.
   if (process.env.PHONE_PRICES === '0') {
     await runtime.queues.data.removeJobScheduler('phone-prices').catch(() => {})

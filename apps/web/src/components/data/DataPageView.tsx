@@ -92,7 +92,7 @@ function MarketExplainer({ isUr, kind, changes }: { isUr: boolean; kind: 'gold' 
         <SectionHeader title={gold ? 'سونے کا ریٹ: آسان الفاظ میں' : 'ڈالر کا ریٹ: آسان الفاظ میں'} />
         <div className="space-y-3 text-[15px] leading-relaxed">
           <p>{gold ? '24 قیراط سونا' : 'اوپن مارکیٹ میں ڈالر (فروخت)'} آج <strong>{rs(last.value)}</strong> {gold ? 'فی تولہ' : ''} ہے۔ {oldest.label} سے اب تک یہ {rs(net)} ({Math.abs(pct)}٪) {net >= 0 ? 'بڑھا' : 'کم ہوا'}؛ {changes.length} میں سے {ups} دن اضافہ ہوا۔ پچھلے 7 دن میں فرق {weekNet >= 0 ? '+' : '−'}{rs(weekNet)} رہا۔</p>
-          <p>{gold ? 'یہ ریٹ عالمی مارکیٹ میں سونے کی قیمت کو مارکیٹ ڈالر ریٹ پر روپے میں بدل کر نکالا جاتا ہے۔ صرافہ بازار کا ریٹ اس سے کچھ مختلف (عموماً زیادہ) ہو سکتا ہے، اور زیور پر بنوائی الگ لگتی ہے۔' : 'انٹربینک ریٹ بینکوں کے درمیان لین دین سے بنتا ہے اور اسٹیٹ بینک روزانہ اوسط شائع کرتا ہے؛ نقد ڈالر کا ریٹ ایکسچینج کمپنیاں طے کرتی ہیں اور یہ عموماً چند روپے زیادہ ہوتا ہے۔'}</p>
+          <p>{gold ? 'یہ ریٹ آل پاکستان جیمز اینڈ جیولرز صرافہ ایسوسی ایشن (APGJSA) کا روزانہ ریٹ ہے، اور اگر تازہ ریٹ نہ ہو تو عالمی مارکیٹ میں سونے کی قیمت کو مارکیٹ ڈالر ریٹ پر روپے میں بدل کر زاویہ کا تخمینہ۔ آپ کا مقامی جیولر کچھ مختلف ریٹ بتا سکتا ہے، اور زیور پر بنوائی الگ لگتی ہے۔' : 'انٹربینک ریٹ بینکوں کے درمیان لین دین سے بنتا ہے اور اسٹیٹ بینک روزانہ اوسط شائع کرتا ہے؛ نقد ڈالر کا ریٹ ایکسچینج کمپنیاں طے کرتی ہیں اور یہ عموماً چند روپے زیادہ ہوتا ہے۔'}</p>
         </div>
       </section>
     )
@@ -102,7 +102,7 @@ function MarketExplainer({ isUr, kind, changes }: { isUr: boolean; kind: 'gold' 
       <SectionHeader title={gold ? 'Gold rate in Pakistan, explained' : 'Dollar rate in Pakistan, explained'} />
       <div className="space-y-3 text-[15px] leading-relaxed">
         <p>{gold ? '24K gold' : 'The US dollar (open market, selling)'} is <strong>{rs(last.value)}</strong>{gold ? ' per tola' : ''} in Pakistan today; it last changed on {last.label}. Since {oldest.label} it has moved {net >= 0 ? 'up' : 'down'} by {rs(net)} ({Math.abs(pct)}%), rising on {ups} of the {changes.length} days it changed. Over the last 7 days the net move is {weekNet >= 0 ? '+' : '−'}{rs(weekNet)}.</p>
-        <p>{gold ? 'Zaviya calculates this rate from the international spot price of gold, converted to rupees at the market dollar rate (1 tola = 11.66 grams). The rate quoted in your local Sarafa bazaar can be somewhat higher, and jewellery adds making charges on top, so use this page to see the direction and size of the move.' : 'Two dollar rates matter in Pakistan. The interbank rate comes from trading between banks, and the State Bank of Pakistan publishes its daily average. The open-market rate is what exchange companies charge for cash dollars, usually a few rupees higher. Importers and remittances follow the interbank rate; travellers and cash buyers pay the open-market rate.'}</p>
+        <p>{gold ? 'The headline is the daily rate of the All Pakistan Gems and Jewellers Sarafa Association (APGJSA) when we have a recent one; otherwise it is Zaviya&apos;s estimate from the international spot price of gold converted to rupees at the market dollar rate (1 tola = 11.66 grams). Your local jeweller may quote slightly differently, and jewellery adds making charges on top.' : 'Two dollar rates matter in Pakistan. The interbank rate comes from trading between banks, and the State Bank of Pakistan publishes its daily average. The open-market rate is what exchange companies charge for cash dollars, usually a few rupees higher. Importers and remittances follow the interbank rate; travellers and cash buyers pay the open-market rate.'}</p>
       </div>
     </section>
   )
@@ -149,6 +149,24 @@ export default function DataPageView({ locale, page, slug, pastDays = [], change
                     {formatNumber(h.value)}
                     <span className="ms-2 font-sans text-base font-medium text-ink-muted">{h.unit}</span>
                   </p>
+                  {h.sarafa && (
+                    <div className="mt-3 space-y-1 text-sm">
+                      {h.sarafa.url && (
+                        <p>
+                          {isUr ? 'ماخذ: ' : 'Source: '}
+                          <a href={h.sarafa.url} target="_blank" rel="noopener nofollow" className="font-semibold text-white underline">
+                            {h.sarafa.outlet ?? (isUr ? 'خبر' : 'story')}
+                          </a>
+                        </p>
+                      )}
+                      {h.sarafa.spotEstimate ? (
+                        <p dir="ltr" className="tabular-nums">
+                          {isUr ? 'بین الاقوامی اسپاٹ تخمینہ' : 'International spot estimate'}: <span className="font-bold text-white">Rs {formatNumber(h.sarafa.spotEstimate)}</span>{' '}
+                          {isUr ? '(ہر 30 منٹ بعد اپ ڈیٹ)' : '(updates every 30 min)'}
+                        </p>
+                      ) : null}
+                    </div>
+                  )}
                   {ch && (
                     <p
                       dir="ltr"
@@ -170,6 +188,7 @@ export default function DataPageView({ locale, page, slug, pastDays = [], change
               {history.length > 1 && (
                 <div className="border-t border-ink-line bg-surface p-4 text-fg md:p-6">
                   <RateChart locale={locale} points={history} />
+                  {h.sarafa && <p className="mt-2 text-xs text-fg-subtle">{isUr ? 'چارٹ: بین الاقوامی اسپاٹ تخمینہ (ہر 30 منٹ)۔' : 'Chart: international spot estimate (every 30 min).'}</p>}
                 </div>
               )}
             </div>

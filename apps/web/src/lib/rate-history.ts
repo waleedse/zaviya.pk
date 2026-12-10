@@ -1,4 +1,5 @@
 import { DATA_PAGES, type DataPageKey, type RateSeries } from '@zaviya/shared'
+import { isSarafaSource } from './sarafa'
 import { archiveDayRange, isArchiveDate } from './archive'
 
 /**
@@ -49,7 +50,7 @@ export const RATE_FAMILIES: RateFamily[] = [
       { series: 'gold_24k_tola', label: '24K gold', suffix: 'per tola' },
       { series: 'gold_22k_tola', label: '22K gold', suffix: 'per tola' },
     ],
-    basisNote: 'Zaviya estimate: international spot gold converted to rupees at the market exchange rate. Local Sarafa (jewellers) rates differ by a premium.',
+    basisNote: 'The Sarafa rate of the All Pakistan Gems and Jewellers Sarafa Association (APGJSA) when we recorded one that day, otherwise a Zaviya estimate: international spot gold converted to rupees at the market exchange rate.',
   },
   {
     key: 'usd-pkr',
@@ -109,7 +110,10 @@ export interface SeriesDay {
 export function summariseDay(family: RateFamily, points: DayPoint[]): SeriesDay[] {
   const out: SeriesDay[] = []
   for (const s of family.series) {
-    const mine = points.filter((p) => p.series === s.series).sort((a, b) => a.observedAt.localeCompare(b.observedAt))
+    const ofSeries = points.filter((p) => p.series === s.series).sort((a, b) => a.observedAt.localeCompare(b.observedAt))
+    // A day with an APGJSA Sarafa rate shows that rate (what Pakistan quotes), not the 30-minute spot estimates beside it
+    const sarafa = ofSeries.filter((p) => isSarafaSource(p.source))
+    const mine = sarafa.length ? sarafa : ofSeries
     if (!mine.length) continue
     const values = mine.map((p) => p.value)
     const last = mine[mine.length - 1]!
@@ -118,7 +122,7 @@ export function summariseDay(family: RateFamily, points: DayPoint[]): SeriesDay[
       label: s.label,
       suffix: s.suffix,
       unit: last.unit,
-      source: last.source,
+      source: last.source.split(' | ')[0]!,
       close: last.value,
       open: mine[0]!.value,
       low: Math.min(...values),
