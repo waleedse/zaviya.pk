@@ -43,6 +43,7 @@ import { todayForAllCities } from '@/lib/prayer-times'
 import { formatNumber } from '@/lib/format'
 import { Eye, TrendingUp } from 'lucide-react'
 import { AdSlot } from '@/components/ads/AdSlot'
+import { FeaturedVideoCard } from '@/components/marketing/FeaturedVideoCard'
 import { FollowBox } from '@/components/marketing/FollowBox'
 import { formatDateTime } from '@/lib/format'
 import { archiveDateLabel, archivePath, isServedArchiveDate } from '@/lib/archive'
@@ -286,6 +287,7 @@ export default async function ArticlePage({ params }: Props) {
 
           <aside className="hidden lg:block">
             <div className="sticky top-40 space-y-5">
+              <FeaturedVideoCard locale={locale} placement="article-sidebar" />
               <NextPrayerCard
                 locale={locale}
                 href={localePath(locale, '/namaz-timings')}

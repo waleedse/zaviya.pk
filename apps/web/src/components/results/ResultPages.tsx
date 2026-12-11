@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { FeaturedVideoCard } from '@/components/marketing/FeaturedVideoCard'
 import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { GraduationCap, ShieldAlert } from 'lucide-react'
 import { PageHero } from '@/components/layout/PageHero'
@@ -202,6 +203,7 @@ export function ResultsHub({ boards, exams, year, latest }: { boards: BoardView[
           </section>
         )}
         <Warning />
+        <FeaturedVideoCard locale="en" placement="results" className="max-w-md" />
         <FAQAccordion faqs={faqs} locale="en" />
       </div>
     </div>
@@ -310,6 +312,7 @@ export function BoardPage({ board, exams, year, news, siblings }: { board: Board
         )}
         {board.notes && <p className="whitespace-pre-line rounded-2xl bg-surface-2 p-4">{board.notes}</p>}
         <Warning />
+        <FeaturedVideoCard locale="en" placement="results" className="max-w-md" />
         <NewsBlock items={news} title={`Latest ${board.name} news`} />
         <FAQAccordion faqs={faqs} locale="en" />
         <section>
@@ -417,6 +420,7 @@ export function ClassPage({ board, classLevel, exams, year, news }: { board: Boa
           </section>
         )}
         <Warning />
+        <FeaturedVideoCard locale="en" placement="results" className="max-w-md" />
         <NewsBlock items={news} title={`Latest ${board.name} news`} />
         <FAQAccordion faqs={faqs} locale="en" />
         <p className="text-sm">
