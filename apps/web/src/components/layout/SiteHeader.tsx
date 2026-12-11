@@ -6,7 +6,6 @@ import { CategoryNav } from '@/components/layout/CategoryNav'
 import { SearchDialog, type SearchSuggestion } from '@/components/layout/SearchDialog'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { MobileMenu } from '@/components/layout/MobileMenu'
-import { OnHome } from '@/components/layout/RouteGate'
 import { localePath } from '@/lib/i18n'
 
 export function SiteHeader({
@@ -59,12 +58,12 @@ export function SiteHeader({
           </Link>
         </div>
       </div>
-      {/* Phone chip strip: home only. Other pages open the menu, so no second copy of every section sits above the answer. */}
-      <OnHome>
-        <div className="lg:hidden">
-          <CategoryNav categories={categories} locale={locale} variant="strip" />
-        </div>
-      </OnHome>
+      {/* Phone chip strip on every page (11 Dec 2026): hiding it off home (PR 367) cut internal page views from ~39% to ~19% of
+          direct views, because phone readers moved between sections through these chips. It is one short line of links,
+          so the page still has well under 60 words before the h1 (check: tools/seo/pre-h1-words.mjs). */}
+      <div className="lg:hidden">
+        <CategoryNav categories={categories} locale={locale} variant="strip" />
+      </div>
     </header>
   )
 }
