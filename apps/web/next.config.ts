@@ -46,6 +46,11 @@ const nextConfig: NextConfig = {
       { source: '/ur/aqi-today-pakistan', destination: '/ur/aqi-pakistan', permanent: true },
       { source: '/zaviya-news', destination: '/about', permanent: true },
       { source: '/ur/zaviya-news', destination: '/ur/about', permanent: true },
+      // One URL per query (11 Dec 2026): the two e-passport fee articles split 'e passport fee pakistan' with the fee tool page
+      // (GSC: 66 vs 58 impressions). A canonical/noindex is only a hint; a 301 hands their signals to the tool page.
+      { source: '/tech-telecom/e-passport-fee-in-pakistan', destination: '/passport-fee-pakistan', permanent: true },
+      { source: '/pakistan/pakistan-e-passport-fee-new-rates-validity-pages', destination: '/passport-fee-pakistan', permanent: true },
+      { source: '/tech-telecom/pakistan-e-passport-fee-new-rates-validity-pages', destination: '/passport-fee-pakistan', permanent: true },
     ]
   },
   webpack: (webpackConfig) => {
