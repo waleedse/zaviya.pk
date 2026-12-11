@@ -3,7 +3,7 @@ import { RateDayPage, RateHistoryPage } from '@/components/data/RateDayPage'
 import { englishOnly } from '@/lib/english-only'
 import { parseLocale } from '@/lib/locale'
 import { dayDescription, dayTitle, isRateDate, rateDayPath, rateFamilyBySlug, rateHistoryPath } from '@/lib/rate-history'
-import { getRateDay, getRateDays } from '@/lib/rate-history-data'
+import { getRateDay, getRateDays, getSeriesDays } from '@/lib/rate-history-data'
 import { buildPageMetadata } from '@/lib/seo'
 import { formatRs } from '@/lib/rate-history'
 import { NextReviewPage } from '@/components/data/NextReviewPage'
@@ -14,9 +14,8 @@ async function pendingFacts(family: NonNullable<ReturnType<typeof rateFamilyBySl
   const days = await getRateDays(family)
   const decision = decideRateDay({ familyKey: family.key, date, hasData: false, now: new Date(), datesWithData: days.map((d) => d.date) })
   if (decision !== 'next-review') return null
-  const latest = days.find((d) => d.headline !== null)
-  const diesel = latest ? (await getRateDay(family, latest.date)).find((r) => r.series === 'hsd')?.close : undefined
-  return nextReviewFacts(date, days, diesel)
+  const diesel = await getSeriesDays(family, 'hsd')
+  return nextReviewFacts(date, days, diesel.length ? { days: diesel } : undefined)
 }
 
 /** Shared by the three /<rate page>/<date> routes. Unknown dates and days without data are 404, except the petrol family's next review date. */

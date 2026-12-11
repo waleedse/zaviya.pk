@@ -11,7 +11,7 @@ export interface RateDayRow {
 }
 
 /** Days (Pakistan calendar) that hold at least one point of the family, newest first. */
-async function loadRateDays(familyKey: string, limit: number): Promise<RateDayRow[]> {
+async function loadRateDays(familyKey: string, limit: number, headlineSeries?: string): Promise<RateDayRow[]> {
   const family = RATE_FAMILIES.find((f) => f.key === familyKey)
   if (!family) return []
   const payload = await getPayloadClient()
@@ -20,7 +20,7 @@ async function loadRateDays(familyKey: string, limit: number): Promise<RateDayRo
     sql`, `,
   )
   const res = (await payload.db.drizzle.execute(sql`
-    SELECT d, (array_agg(value ORDER BY (source ILIKE 'APGJSA%') DESC, observed_at DESC) FILTER (WHERE series::text = ${family.headline}))[1] AS headline
+    SELECT d, (array_agg(value ORDER BY (source ILIKE 'APGJSA%') DESC, observed_at DESC) FILTER (WHERE series::text = ${headlineSeries ?? family.headline}))[1] AS headline
     FROM (
       SELECT (observed_at AT TIME ZONE 'Asia/Karachi')::date::text AS d, series, value, observed_at, source
       FROM data_points
@@ -34,6 +34,16 @@ async function loadRateDays(familyKey: string, limit: number): Promise<RateDayRo
 }
 
 const cachedDays = unstable_cache(loadRateDays, ['rate-days'], { revalidate: 600, tags: ['shared-data'] })
+
+/** Days of one non-headline series of a family (e.g. diesel 'hsd' in the petrol family), newest first; headline is that series' close. */
+export async function getSeriesDays(family: RateFamily, series: string, limit = 400): Promise<RateDayRow[]> {
+  if (!family.series.some((s) => s.series === series)) return []
+  try {
+    return (await cachedDays(family.key, limit, series)).filter((d) => d.headline !== null)
+  } catch {
+    return []
+  }
+}
 
 /** Never throws: a failed read is an empty history, so a page never 500s because of it. */
 export async function getRateDays(family: RateFamily, limit = 400): Promise<RateDayRow[]> {

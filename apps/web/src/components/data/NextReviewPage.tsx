@@ -4,7 +4,7 @@ import { PageHero } from '@/components/layout/PageHero'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbJsonLd, dataPageJsonLd } from '@/lib/seo'
 import { formatRs, rateDateLabel, rateDayPath, rateHistoryPath, type RateFamily } from '@/lib/rate-history'
-import { nextReviewFirstLine, nextReviewTitle, nextReviewUpdatedAt, type NextReviewFacts } from '@/lib/petrol-next-review'
+import { DAILY_PRICING_SOURCES, nextReviewFirstLine, nextReviewTitle, nextReviewUpdatedAt, type NextReviewFacts } from '@/lib/petrol-next-review'
 
 /**
  * Pending page for the next price-review date of the petrol family, served while we hold no data for that date.
@@ -14,11 +14,10 @@ export function NextReviewPage({ family, facts }: { family: RateFamily; facts: N
   const title = nextReviewTitle(facts.review)
   const firstLine = nextReviewFirstLine(facts, formatRs)
   const review = rateDateLabel(facts.review)
-  const announce = rateDateLabel(facts.announce)
   const mainPath = `/${family.slug}`
   const path = rateDayPath(family, facts.review)
   const updatedAt = nextReviewUpdatedAt(facts)
-  const intro = `${firstLine} This page updates the moment the notification is out.`
+  const intro = `${firstLine} The price in force on ${review} appears here as soon as it applies.`
   return (
     <div className="pb-8">
       <JsonLd
@@ -37,10 +36,25 @@ export function NextReviewPage({ family, facts }: { family: RateFamily; facts: N
         crumbs={[{ label: 'Home', href: '/' }, { label: `${family.noun} today`, href: mainPath }, { label: `From ${review}` }]}
         icon={Fuel}
         color="#dc2626"
-        eyebrow={`Effective ${review}`}
+        eyebrow={`Price on ${review}`}
       />
       <div className="container-wide max-w-[860px] space-y-8 pt-8">
         <p className="text-lg font-semibold">{firstLine}</p>
+        <p className="text-sm text-fg-muted">
+          <Link href={mainPath} className="font-bold underline">
+            Today&apos;s petrol and diesel prices in Pakistan
+          </Link>
+          . Sources for the daily mechanism:{' '}
+          {DAILY_PRICING_SOURCES.map((src, i) => (
+            <span key={src.url}>
+              {i > 0 && ', '}
+              <a href={src.url} className="underline" rel="noopener noreferrer" target="_blank">
+                {src.label}
+              </a>
+            </span>
+          ))}
+          .
+        </p>
 
         {facts.changes.length > 0 && (
           <section>
@@ -85,22 +99,23 @@ export function NextReviewPage({ family, facts }: { family: RateFamily; facts: N
               <strong>Petroleum levy.</strong> The government adds a petroleum levy and other taxes per litre, and can raise or lower it to absorb or pass on the change in cost.
             </li>
             <li>
-              <strong>Finance Division notification.</strong> The price is final only when the Finance Division issues its notification. It is normally out on the evening of {announce}, and the new price applies from {review}.
+              <strong>Daily pricing.</strong> The government approved the new mechanism on 20 July 2026: OGRA calculates and publishes the prices of petrol and diesel every day, so there is no fortnightly review and no announcement evening before {review}.
             </li>
           </ul>
-          <p className="mt-3">We do not guess the new figure. Until the notification is out, the price above stays in force.</p>
+          <p className="mt-3">We do not forecast the figure for {review}. The prices above are the latest ones we recorded; the page for {review} shows the price in force that day as soon as it applies.</p>
         </section>
 
         <section dir="rtl" lang="ur" className="rounded-2xl bg-surface-2 p-4 leading-8">
-          <h2 className="font-display text-xl font-bold">{review} سے پیٹرول کی قیمت</h2>
+          <h2 className="font-display text-xl font-bold">{review} کو پیٹرول کی قیمت</h2>
           <p className="mt-2">
-            پیٹرول اس وقت {formatRs(facts.petrol)} فی لیٹر{facts.diesel !== undefined ? `، ڈیزل ${formatRs(facts.diesel)} فی لیٹر` : ''} ہے۔ حکومت نئی قیمت کا اعلان {announce} کی شام کو کرتی ہے، جو {review} سے نافذ ہوگی۔
+            پیٹرول اس وقت {formatRs(facts.petrol)} فی لیٹر ہے
+            {facts.diesel !== undefined ? `، ڈیزل ${formatRs(facts.diesel)} فی لیٹر` : ''}۔ جولائی 2026 سے اوگرا حکومت کے نئے نظام کے تحت پیٹرول اور ڈیزل کی قیمت روزانہ طے کرتی ہے، اس لیے {review} کو الگ سے کوئی نظرِ ثانی نہیں ہوتی۔ اس دن لاگو قیمت یہ صفحہ لاگو ہوتے ہی دکھا دے گا۔
           </p>
-          <p className="mt-2">قیمت اوگرا کے حساب (درآمدی لاگت اور ڈالر کا ریٹ)، پیٹرولیم لیوی اور وزارت خزانہ کے نوٹیفکیشن سے طے ہوتی ہے۔ ہم نئی قیمت کا اندازہ نہیں لگاتے؛ نوٹیفکیشن آتے ہی یہ صفحہ اپ ڈیٹ ہو جاتا ہے۔</p>
+          <p className="mt-2">قیمت اوگرا کے حساب (درآمدی لاگت اور ڈالر کا ریٹ) اور پیٹرولیم لیوی سے بنتی ہے۔ ہم آنے والی قیمت کا اندازہ نہیں لگاتے۔ آج کی قیمتیں ہمارے مرکزی صفحے پر دیکھیں۔</p>
         </section>
 
         <p className="rounded-2xl bg-surface-2 p-4">
-          <strong>This page updates the moment the notification is out.</strong> See{' '}
+          <strong>The price in force on {review} appears here as soon as it applies.</strong> See{' '}
           <Link href={mainPath} className="font-bold underline">
             today&apos;s petrol price in Pakistan
           </Link>{' '}

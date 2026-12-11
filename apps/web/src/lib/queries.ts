@@ -752,18 +752,7 @@ export interface UpcomingEvent {
   href?: string
 }
 
-/** Next petrol/diesel price notification: the government revises prices on the 15th and the last day of each month. */
-function nextFuelReview(now = new Date()): UpcomingEvent {
-  const pk = new Date(now.getTime() + 5 * 3_600_000)
-  const y = pk.getUTCFullYear()
-  const m = pk.getUTCMonth()
-  const d = pk.getUTCDate()
-  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
-  const date = d < 15 ? new Date(Date.UTC(y, m, 15)) : d < last ? new Date(Date.UTC(y, m, last)) : new Date(Date.UTC(y, m + 1, 15))
-  return { title: 'Next petrol price announcement', date: date.toISOString().slice(0, 10), kind: 'prices', href: '/petrol-price-today-pakistan' }
-}
-
-/** Upcoming dates for the homepage: the research agent's list plus the fortnightly fuel review, soonest first. */
+/** Upcoming dates for the homepage: the research agent's list soonest first (no fuel-review row: OGRA prices petrol and diesel daily since July 2026). */
 export const getUpcoming = cache(async (limit = 5): Promise<UpcomingEvent[]> => {
   const today = new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 10)
   let list: UpcomingEvent[] = []
@@ -776,8 +765,7 @@ export const getUpcoming = cache(async (limit = 5): Promise<UpcomingEvent[]> => 
   // Result dates and winter breaks that have a source (Payload `result-exams` / `vacation-notices`)
   const derived = await getDerivedUpcoming(today).catch(() => [])
   list = [...list, ...derived.filter((d) => !list.some((e) => e.href === d.href && e.date === d.date))]
-  const fuel = nextFuelReview()
-  const all = list.some((e) => e.kind === 'prices' && e.date === fuel.date) ? list : [...list, fuel]
+  const all = list
   // ZAV-206: SBP policy / MPC rows link to the policy rate page unless the list already carries a link
   const linked = all.map((e) =>
     e.href

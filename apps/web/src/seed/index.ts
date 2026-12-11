@@ -326,7 +326,7 @@ async function seed() {
               { q: 'aaj dollar ka rate kya hai?', a: 'Check interbank and open market rows on this page.' },
             ]
           : [
-              { q: 'When does OGRA notify new petrol prices?', a: 'Usually on the 1st and 16th of each month, unless interim changes are announced.' },
+              { q: 'How often do petrol prices change in Pakistan?', a: 'Since July 2026 OGRA sets petrol and diesel prices daily under the government\'s new mechanism, so the price can change on any day. The headline above is the latest price.' },
               { q: 'aaj petrol price kya hai?', a: 'Super petrol per-litre rate is shown in the headline.' },
             ]
     const faqsUr =
@@ -334,7 +334,7 @@ async function seed() {
         ? [{ q: 'سونے کا ریٹ کب اپ ڈیٹ ہوتا ہے؟', a: 'دن میں کئی بار۔' }]
         : dp.key === 'usd-pkr'
           ? [{ q: 'انٹربینک اور اوپن مارکیٹ میں کیا فرق ہے؟', a: 'انٹربینک بینکوں کے لیے، اوپن مارکیٹ ایکسچینج کمپنیوں کا ریٹ ہے۔' }]
-          : [{ q: 'OGRA نئی قیمتیں کب جاری کرتا ہے؟', a: 'عام طور پر ہر ماہ کی 1 اور 16 تاریخ کو۔' }]
+          : [{ q: 'پاکستان میں پیٹرول کی قیمت کتنی بار بدلتی ہے؟', a: 'جولائی 2026 سے اوگرا حکومت کے نئے نظام کے تحت پیٹرول اور ڈیزل کی قیمت روزانہ طے کرتی ہے، اس لیے قیمت کسی بھی دن بدل سکتی ہے۔' }]
 
     const data = {
       key: dp.key,

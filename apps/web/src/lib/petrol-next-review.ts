@@ -4,21 +4,22 @@ import { rateDateLabel } from './rate-history'
 import { newestOf } from './lastmod'
 
 /**
- * The "next review" page of the petrol family (10 Dec 2026). Pakistan revises petrol and diesel on the 1st and the
- * 16th of the month; the government announces it on the evening before (the 15th and the last day of the month).
- * People search "petrol price from 16 December 2026" before the notification, so the dated URL of the NEXT review
- * date renders a real page while we hold no data for it. Any other date without data stays 404, and as soon as data
+ * The pending-date page of the petrol family (10 Dec 2026, reworded 11 Dec 2026). Since July 2026 OGRA sets petrol and
+ * diesel prices DAILY under the government's new mechanism (Dawn, 17 Jul 2026; Mettis Global, 18 and 20 Jul 2026), so
+ * there is no fortnightly review and no announcement evening. People still search "petrol price from 16 December 2026",
+ * so the dated URL of the next 1st/16th date renders a real page while we hold no data for it: it says plainly that no
+ * separate review exists and shows the price in force. Any other date without data stays 404, and as soon as data
  * exists the normal dated page answers on the same URL. Pure functions only (no server imports) so they are testable.
  */
 
 /** Bump when the visible text of the pending page changes: part of its sitemap lastmod / dateModified. */
-export const NEXT_REVIEW_TEMPLATE_UPDATED = '2026-12-10T12:00:00.000Z'
+export const NEXT_REVIEW_TEMPLATE_UPDATED = '2026-12-11T12:00:00.000Z'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const iso = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`
 const parts = (date: string) => date.split('-').map(Number) as [number, number, number]
 
-/** First price-review date (the 1st or the 16th, Pakistan calendar) that is today or later. On the 16th itself that is the 16th. */
+/** First URL date (the 1st or the 16th, Pakistan calendar: the dates people search for) that is today or later. On the 16th itself that is the 16th. */
 export function reviewDateFrom(today: string): string {
   const [y, m, d] = parts(today)
   if (d === 1 || d === 16) return today
@@ -44,11 +45,6 @@ export function pendingReviewDate(now: Date, datesWithData: Iterable<string>): s
   return r
 }
 
-/** The day before the effective date: the 15th, or the last day of the previous month for the 1st. */
-export function announcementDate(review: string): string {
-  return new Date(Date.parse(`${review}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
-}
-
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 export const dayMonth = (date: string, short = false): string => {
   const [, m, d] = parts(date)
@@ -57,47 +53,73 @@ export const dayMonth = (date: string, short = false): string => {
 
 /** Title and H1: computed from the date, at most 60 characters (the longest wording that fits). */
 export function nextReviewTitle(review: string): string {
-  const due = dayMonth(announcementDate(review), true)
-  const full = rateDateLabel(review)
   const options = [
-    `Petrol Price from ${full} in Pakistan: New Rate Due ${due}`,
-    `Petrol Price from ${full}: New Rate Due ${due}`,
-    `Petrol Price from ${full} in Pakistan`,
-    `Petrol Price from ${dayMonth(review)} in Pakistan`,
+    `Petrol Price on ${rateDateLabel(review)} in Pakistan`,
+    `Petrol Price on ${rateDateLabel(review)}`,
+    `Petrol Price on ${dayMonth(review)} in Pakistan`,
   ]
   return options.find((t) => t.length <= 60) ?? options[options.length - 1]!
 }
 
 export interface NextReviewFacts {
   review: string
-  announce: string
   petrol: number
   diesel?: number
   /** Date the current petrol price took effect (last change in our history), or the first day on record */
   since: string
   sinceIsChange: boolean
+  /** Date the current diesel price took effect (diesel's own last change); undefined when we have no diesel history */
+  dieselSince?: string
+  dieselSinceIsChange?: boolean
   /** Last 6 petrol changes, newest first */
   changes: PriceChange[]
 }
 
-export function nextReviewFirstLine(f: NextReviewFacts, fmt: (n: number) => string): string {
-  const diesel = f.diesel !== undefined ? ` and diesel ${fmt(f.diesel)} per litre` : ''
-  const since = f.sinceIsChange ? `since ${rateDateLabel(f.since)}` : `as recorded on ${rateDateLabel(f.since)}`
-  return `Petrol is ${fmt(f.petrol)} per litre${diesel} ${since}. The government announces the next price on the evening of ${rateDateLabel(f.announce)}, effective ${rateDateLabel(f.review)}.`
+/** Sources of the daily-pricing mechanism, shown as visible links on the page. */
+export const DAILY_PRICING_SOURCES = [
+  { label: 'Dawn, 17 Jul 2026', url: 'https://www.dawn.com/news/2016227' },
+  { label: 'Mettis Global, 18 Jul 2026', url: 'https://mettisglobal.news/OGRA-to-set-petroleum-prices-daily-under-new-pricing-mechanism-61947' },
+  { label: 'Mettis Global, 20 Jul 2026', url: 'https://mettisglobal.news/Govt-approves-new-petroleum-pricing-mechanism-61980' },
+] as const
+
+/** "Rs 315 per litre since 7 December 2026" with each fuel's own date. */
+function priced(name: string, value: number, since: string | undefined, isChange: boolean | undefined, fmt: (n: number) => string): string {
+  const base = `${name} ${fmt(value)} per litre`
+  if (!since) return base
+  return `${base} ${isChange ? 'since' : 'as recorded on'} ${rateDateLabel(since)}`
 }
 
-export function nextReviewFacts(review: string, days: { date: string; headline: number | null }[], dieselClose?: number): NextReviewFacts | null {
+/** The no-review sentence: one source of truth for the page text, the meta description and the structured data. */
+export function noSeparateReviewSentence(review: string): string {
+  return `Since July 2026 OGRA sets petrol and diesel prices daily, so there is no separate ${rateDateLabel(review)} review: this page shows the price in force on that date as soon as it applies.`
+}
+
+export function nextReviewFirstLine(f: NextReviewFacts, fmt: (n: number) => string): string {
+  const petrol = priced('Petrol is', f.petrol, f.since, f.sinceIsChange, fmt)
+  const diesel = f.diesel !== undefined ? ` and ${priced('diesel', f.diesel, f.dieselSince, f.dieselSinceIsChange, fmt)}` : ''
+  return `${petrol}${diesel}. ${noSeparateReviewSentence(f.review)}`
+}
+
+export interface DieselHistory {
+  /** Newest first, like getRateDays; headline is the diesel close of the day */
+  days: { date: string; headline: number | null }[]
+}
+
+export function nextReviewFacts(review: string, days: { date: string; headline: number | null }[], diesel?: DieselHistory): NextReviewFacts | null {
   const withValue = days.filter((d) => d.headline !== null).sort((a, b) => b.date.localeCompare(a.date))
   const latest = withValue[0]
   if (!latest) return null
   const changes = priceChanges(days, 6)
+  const dWith = (diesel?.days ?? []).filter((d) => d.headline !== null).sort((a, b) => b.date.localeCompare(a.date))
+  const dChange = diesel ? priceChanges(diesel.days, 1)[0] : undefined
   return {
     review,
-    announce: announcementDate(review),
     petrol: latest.headline!,
-    diesel: dieselClose,
+    diesel: dWith[0]?.headline ?? undefined,
     since: changes[0]?.date ?? withValue[withValue.length - 1]!.date,
     sinceIsChange: changes.length > 0,
+    dieselSince: dChange?.date ?? dWith[dWith.length - 1]?.date,
+    dieselSinceIsChange: dWith.length > 0 ? dChange !== undefined : undefined,
     changes,
   }
 }
