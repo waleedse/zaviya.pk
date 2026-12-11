@@ -51,6 +51,9 @@ const nextConfig: NextConfig = {
       { source: '/tech-telecom/e-passport-fee-in-pakistan', destination: '/passport-fee-pakistan', permanent: true },
       { source: '/pakistan/pakistan-e-passport-fee-new-rates-validity-pages', destination: '/passport-fee-pakistan', permanent: true },
       { source: '/tech-telecom/pakistan-e-passport-fee-new-rates-validity-pages', destination: '/passport-fee-pakistan', permanent: true },
+      // 12 Oct articles whose URL is the tool query itself, with October numbers (petrol Rs398, gold $4,206); noindexed, now 301.
+      { source: '/pakistan/petrol-price-in-pakistan-today', destination: '/petrol-price-today-pakistan', permanent: true },
+      { source: '/business/gold-rate-in-pakistan-today-spot-gold-4206', destination: '/gold-rate-today-pakistan', permanent: true },
     ]
   },
   webpack: (webpackConfig) => {
