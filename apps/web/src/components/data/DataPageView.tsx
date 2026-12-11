@@ -1,4 +1,5 @@
 import type { DataPageFull, Locale } from '@zaviya/shared'
+import { FeaturedVideoCard } from '@/components/marketing/FeaturedVideoCard'
 import { RateTable } from '@/components/data/RateTable'
 import { RateChart } from '@/components/data/RateChart'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
@@ -329,6 +330,7 @@ export default function DataPageView({ locale, page, slug, pastDays = [], change
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-40 lg:self-start">
+          <FeaturedVideoCard locale={locale} placement="tool-sidebar" />
           <div className="card-surface p-5">
             <p className="eyebrow mb-3 text-fg-subtle">{isUr ? 'مزید ٹولز' : 'More daily tools'}</p>
             <div className="grid grid-cols-2 gap-2">
