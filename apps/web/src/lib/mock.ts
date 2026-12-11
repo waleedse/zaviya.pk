@@ -43,7 +43,7 @@ const HEADLINES: Record<CategorySlug, { en: string[]; ur: string[] }> = {
   business: {
     en: [
       'SBP cuts policy rate by 100bps to 10%, citing easing inflation',
-      'Petrol price cut by Rs4.5 per litre for next fortnight',
+      'Petrol price cut by Rs4.5 per litre today',
       'PSX crosses 150,000 points for the first time',
       'Remittances hit record $3.4bn in September',
     ],
