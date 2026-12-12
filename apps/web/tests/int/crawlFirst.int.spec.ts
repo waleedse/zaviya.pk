@@ -38,7 +38,7 @@ describe('old /compare-products/** answers 410 Gone', () => {
   it.each(['/compare-products/a/b', '/ur/compare-products/a/b', '/compare-products'])('%s -> 410 with a link to /products', async (path) => {
     const { NextRequest } = await import('next/server')
     const { proxy } = await import('../../src/proxy')
-    const res = proxy(new NextRequest(`https://zaviya.pk${path}`))
+    const res = await proxy(new NextRequest(`https://zaviya.pk${path}`))
     expect(res.status).toBe(410)
     expect(await res.text()).toContain('href="/products"')
   })

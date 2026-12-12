@@ -371,6 +371,8 @@ export interface Article {
     ogImage?: (number | null) | Media;
     canonical?: string | null;
     noindex?: boolean | null;
+    gone?: boolean | null;
+    prunedAt?: string | null;
   };
   ai?: {
     model?: string | null;
@@ -1527,6 +1529,8 @@ export interface ArticlesSelect<T extends boolean = true> {
         ogImage?: T;
         canonical?: T;
         noindex?: T;
+        gone?: T;
+        prunedAt?: T;
       };
   ai?:
     | T
