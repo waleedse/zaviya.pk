@@ -151,7 +151,7 @@ export function dateLabel(date: string): string {
 }
 
 /** "Not announced yet" (a real row only), "Date not confirmed on Zaviya yet..." (no row), "Expected on 12 November 2026", "Announced on 2 September 2026". */
-export const NO_ROW_STATUS = 'Date not confirmed on Zaviya yet: check the official board website'
+export const NO_ROW_STATUS = 'Date not confirmed yet: see the official site'
 
 export function statusText(e: Pick<ExamView, 'status' | 'expectedDate' | 'announcedDate' | 'synthetic'>): string {
   if (e.synthetic) return NO_ROW_STATUS

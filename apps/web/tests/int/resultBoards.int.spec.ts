@@ -44,7 +44,7 @@ describe('never invents a date', () => {
     const e = headlineExam([], 'bise-multan', 9, 2026)
     expect(e.synthetic).toBe(true)
     expect(e.year).toBe(2026)
-    expect(statusText(e)).toBe('Date not confirmed on Zaviya yet: check the official board website')
+    expect(statusText(e)).toBe('Date not confirmed yet: see the official site')
     expect(statusText(e)).not.toMatch(/not announced/i)
     expect(summaryText('BISE Multan', e)).toBe('no confirmed date here yet. Check the official BISE Multan website, linked below.')
     expect(e.expectedDate).toBeUndefined()
