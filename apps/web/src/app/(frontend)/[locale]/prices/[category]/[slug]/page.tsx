@@ -3,8 +3,6 @@ import { notFound } from 'next/navigation'
 import { ApplianceListView, AppliancePageView } from '@/components/appliances/ApplianceViews'
 import { getAppliances } from '@/lib/appliances/queries'
 import {
-  MIN_INDEXABLE_APPLIANCE_LIST,
-  applianceIndexable,
   categoryBySlug,
   categoryFaqs,
   categorySummaries,
@@ -43,7 +41,7 @@ export async function generateMetadata({ params }: Params) {
       description: `${items.length} ${name} ${cat.name.toLowerCase()} with official PKR prices from ${sourceText(items[0]!)}, specs, price history and comparisons.`,
       enPath: `/prices/${category}/${slug}`,
       absoluteTitle: true,
-      noindex: items.filter(applianceIndexable).length < MIN_INDEXABLE_APPLIANCE_LIST,
+      noindex: true, // SEO reset 3: product, compare, mobile and price-item pages stay live for readers but are not indexed
     })
   }
   const a = all.find((x) => x.slug === slug && x.category.slug === category)
@@ -62,7 +60,7 @@ export async function generateMetadata({ params }: Params) {
     enPath: `/prices/${category}/${slug}`,
     ogImage: a.imageUrl,
     absoluteTitle: false,
-    noindex: !applianceIndexable(a),
+    noindex: true,
   })
 }
 

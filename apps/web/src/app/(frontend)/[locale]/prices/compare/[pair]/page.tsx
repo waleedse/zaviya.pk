@@ -1,7 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation'
 import { ApplianceCompareView } from '@/components/appliances/ApplianceViews'
 import { getAppliances } from '@/lib/appliances/queries'
-import { applianceIndexable, findComparePair, fullName, monthYear } from '@/lib/appliances/logic'
+import { findComparePair, fullName, monthYear } from '@/lib/appliances/logic'
 import { parseLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
 
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Params) {
     title: `${label}: Price in Pakistan Compared (${monthYear()})`,
     description: `${label}: official prices in Pakistan and details side by side, which is cheaper, and links to the official source.`.slice(0, 300),
     enPath: `/prices/compare/${r.key}`,
-    noindex: !applianceIndexable(r.a) || !applianceIndexable(r.b),
+    noindex: true, // SEO reset 3: product, compare, mobile and price-item pages stay live for readers but are not indexed
   })
 }
 

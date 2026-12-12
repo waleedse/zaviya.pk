@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { PhonePageView, pairLabel } from '@/components/phones/PhoneViews'
 import { getPhoneBySlug, getPhones } from '@/lib/phones/queries'
 import { findPhone } from '@/lib/phones/pages'
-import { fromPriceText, phoneIndexable, phoneSummary, popularPairs, relatedPhones } from '@/lib/phones/logic'
+import { fromPriceText, phoneSummary, popularPairs, relatedPhones } from '@/lib/phones/logic'
 import { parseLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
 
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Params) {
     enPath: `/mobile/${slug}`,
     ogImage: phone.imageUrl,
     absoluteTitle: false,
-    noindex: !phoneIndexable(phone),
+    noindex: true, // SEO reset 3: product, compare, mobile and price-item pages stay live for readers but are not indexed
   })
 }
 

@@ -13,6 +13,7 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   return buildPageMetadata({
+    noindex: true, // SEO reset 3: product, compare, mobile and price-item pages stay live for readers but are not indexed
     locale: parseLocale((await params).locale),
     title: 'Best Offers and Discounts in Pakistan Today | Zaviya',
     description: 'Real discounts from Pakistani stores today: products priced below the store’s own crossed-out price, in stock, biggest cut first. Compare every store.',

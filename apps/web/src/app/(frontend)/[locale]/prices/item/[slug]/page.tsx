@@ -15,7 +15,6 @@ export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params
   const o = await getOffer(slug)
   if (!o) return { title: 'Not found', robots: { index: false } }
-  const stale = !o.seenAt || Date.now() - new Date(o.seenAt).getTime() > 3 * 86_400_000
   return buildPageMetadata({
     locale: parseLocale(locale),
     title: `${shortTitle(o.title, 60)} Price in Pakistan (${monthYear()})${o.pricePkr ? `: ${formatPkr(o.pricePkr)}` : ''}`,
@@ -23,7 +22,7 @@ export async function generateMetadata({ params }: Props) {
     enPath: `/prices/item/${slug}`,
     ogImage: o.imageUrl ?? undefined,
     absoluteTitle: true,
-    noindex: stale || !o.pricePkr || !o.imageUrl || o.group === 'other',
+    noindex: true, // SEO reset 3: product, compare, mobile and price-item pages stay live for readers but are not indexed
   })
 }
 

@@ -36,6 +36,7 @@ export async function generateMetadata({ params }: Params) {
   const { a, v } = d
   const name = searchName(a)
   return buildPageMetadata({
+    noindex: true, // SEO reset 3: product, compare, mobile and price-item pages stay live for readers but are not indexed
     locale: parseLocale(raw),
     title: cityTitle(a, v.row.city, monthYear()),
     description: `${name} in ${v.row.city} today: ${rs(v.row.avg)} on average (${a.unit ?? a.name}), lowest ${rs(v.row.min)}, highest ${rs(v.row.max)}. National average ${rs(v.national)}. Official PBS weekly survey.`.slice(0, 300),

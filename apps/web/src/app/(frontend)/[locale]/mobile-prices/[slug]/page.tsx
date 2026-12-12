@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { PhoneListView, bandLinks } from '@/components/phones/PhoneViews'
 import { getBrandBySlug, getBrands, getPhones } from '@/lib/phones/queries'
 import { bandFaqs, brandFaqs } from '@/lib/phones/pages'
-import { MIN_INDEXABLE_LIST, bandLabel, latestPhones, parseBandSlug, phoneIndexable, phonesUnder, sortPhones, upcomingPhones } from '@/lib/phones/logic'
+import { bandLabel, latestPhones, parseBandSlug, phonesUnder, sortPhones, upcomingPhones } from '@/lib/phones/logic'
 import { parseLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
 
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Params) {
       description: `Phones expected to launch in Pakistan soon: ${phones.slice(0, 4).map((p) => `${p.brand.name} ${p.name}`).join(', ') || 'Samsung, Infinix, Tecno, Xiaomi, Vivo, Oppo and Realme'}. Launch dates and prices as soon as they are official.`,
       enPath: '/mobile-prices/upcoming',
       absoluteTitle: true,
-      noindex: phones.length < MIN_INDEXABLE_LIST,
+      noindex: true, // SEO reset 3: product, compare, mobile and price-item pages stay live for readers but are not indexed
     })
   }
   if (slug === 'new-phones') {
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Params) {
       description: `The latest phones on sale in Pakistan with official PKR prices: ${phones.slice(0, 4).map((p) => `${p.brand.name} ${p.name}`).join(', ')}, and more.`,
       enPath: '/mobile-prices/new-phones',
       absoluteTitle: true,
-      noindex: phones.filter(phoneIndexable).length < MIN_INDEXABLE_LIST,
+      noindex: true,
     })
   }
   const band = parseBandSlug(slug)
@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Params) {
       description: `${phones.length || 'The'} phones with an official price under Rs ${bandLabel(band)} in Pakistan: price in PKR, specs and price history, checked daily from the brands' Pakistan sites.`,
       enPath: `/mobile-prices/${slug}`,
       absoluteTitle: true,
-      noindex: phones.length < MIN_INDEXABLE_LIST,
+      noindex: true,
     })
   }
   const brand = await getBrandBySlug(slug)
@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: Params) {
     description: `${brand.name} phone prices in Pakistan in PKR with specs: ${phones.length} models, official prices checked daily, price history and comparisons.`,
     enPath: `/mobile-prices/${slug}`,
     absoluteTitle: true,
-    noindex: phones.length === 0,
+    noindex: true,
   })
 }
 
