@@ -18,7 +18,8 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: [`${base}/sitemap.xml`, `${base}/product-sitemap.xml`],
+    // /removed-sitemap.xml lists stories the SEO prune turned 410/noindex so Google recrawls them: remove after 2027-01-05
+    sitemap: [`${base}/sitemap.xml`, `${base}/product-sitemap.xml`, `${base}/removed-sitemap.xml`],
     host: base,
   }
 }

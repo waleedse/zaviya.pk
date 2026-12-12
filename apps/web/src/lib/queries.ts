@@ -64,6 +64,8 @@ function sharedCache<A extends unknown[], R>(name: string, revalidate: number, f
 const publishedClauses: Where[] = [
   { _status: { equals: 'published' } },
   { workflow: { not_equals: 'retracted' } },
+  // SEO reset (12 Dec 2026): a story marked gone answers 410 and appears in no list, hub, tag, archive, web story or search
+  { 'seo.gone': { not_equals: true } },
 ]
 
 function publishedAnd(...extra: Where[]): Where {

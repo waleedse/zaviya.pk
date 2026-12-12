@@ -146,6 +146,17 @@ export const Articles: CollectionConfig = {
         { name: 'ogImage', type: 'upload', relationTo: 'media' },
         { name: 'canonical', type: 'text', localized: true },
         { name: 'noindex', type: 'checkbox', defaultValue: false },
+        {
+          name: 'gone',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: { description: 'Removed for good: the URL answers 410 Gone and the story is out of every list, sitemap and search (SEO reset, 12 Dec 2026).' },
+        },
+        {
+          name: 'prunedAt',
+          type: 'date',
+          admin: { description: 'Set by scripts/seo-prune.ts when the prune changed this story. Feeds /removed-sitemap.xml for 21 days.' },
+        },
       ],
     },
     {

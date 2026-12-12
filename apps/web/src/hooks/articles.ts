@@ -102,12 +102,18 @@ export const logLiveSet: CollectionAfterChangeHook = async ({ doc, previousDoc, 
   return doc
 }
 
+/** Bulk jobs (scripts/seo-prune.ts) pass `context: { skipSideEffects: true }`: no audit row, revalidation or IndexNow ping per story. */
+const unlessBulk =
+  (hook: CollectionAfterChangeHook): CollectionAfterChangeHook =>
+  (args) =>
+    args.context?.skipSideEffects ? args.doc : hook(args)
+
 export const articleAfterChangeHooks: CollectionAfterChangeHook[] = [
   articleAuditLog,
   logLiveSet,
   revalidateArticleHook,
   pingIndexNowOnFirstPublish,
-]
+].map(unlessBulk)
 
 /**
  * A published article never loses its hero image by accident. On 13 Oct the editor agent's edits

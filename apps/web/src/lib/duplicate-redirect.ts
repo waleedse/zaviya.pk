@@ -42,6 +42,7 @@ export async function findReplacementHref(api: FindApi, locale: Locale, slug: st
         { storyCluster: { equals: clusterId } },
         { _status: { equals: 'published' } },
         { workflow: { not_equals: 'retracted' } },
+        { 'seo.gone': { not_equals: true } },
         { id: { not_equals: doc.id } },
       ],
     },

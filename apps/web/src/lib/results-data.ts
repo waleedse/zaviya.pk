@@ -124,6 +124,7 @@ async function loadBoardNews(slug: string): Promise<NewsLink[]> {
       and: [
         { _status: { equals: 'published' } },
         { workflow: { not_equals: 'retracted' } },
+        { 'seo.gone': { not_equals: true } },
         { or: boardNewsKeywords(board).map((k) => ({ title: { like: k } })) },
       ],
     },

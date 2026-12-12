@@ -8,7 +8,7 @@ async function buildRss(locale: 'en' | 'ur') {
     collection: 'articles',
     locale,
     where: {
-      and: [{ _status: { equals: 'published' } }, { workflow: { not_equals: 'retracted' } }],
+      and: [{ _status: { equals: 'published' } }, { workflow: { not_equals: 'retracted' } }, { 'seo.gone': { not_equals: true } }],
     },
     sort: '-publishedAt',
     limit: 50,

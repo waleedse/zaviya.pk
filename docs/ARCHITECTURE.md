@@ -220,6 +220,7 @@ The types live in `packages/shared/src/types.ts`. The UI only ever imports from 
 - JSON-LD: `NewsArticle` (headline, image ≥1200px wide, datePublished, dateModified, author, publisher logo), `BreadcrumbList`, `FAQPage`, `LiveBlogPosting` for live stories, `Organization` and `WebSite` with a `SearchAction`.
 - Meta: `max-image-preview:large`, canonical, OG and Twitter cards, `article:published_time`.
 - Sitemaps: `/sitemap.xml` (index), `/news-sitemap.xml` answers 410 Gone since the 12 Dec 2026 SEO reset, and per-locale sitemaps.
+- SEO reset 2 (12 Dec 2026): `articles.seo.gone` = the story answers HTTP 410 (en and /ur/). `src/proxy.ts` answers it from `lib/gone.ts` (slug set from `/api/gone-slugs`, cached 10 min per process; a failed lookup serves pages normally). Gone stories are filtered out in `lib/queries.ts` (`publishedClauses`), sitemap, RSS and results news. `seo.prunedAt` + `/removed-sitemap.xml` (gone/noindex stories pruned in the last 21 days, max 5,000, remove after 2027-01-05). Prune: `cd /app/apps/web && pnpm payload run scripts/seo-prune.ts --keep <file> --out <csv> [--apply]` (dry run by default; rules in `lib/seo-prune.ts`; writes skip hooks via `context.skipSideEffects`).
 - IndexNow ping on publish. RSS at `/rss.xml` and `/ur/rss.xml`.
 
 ### 5.5 Pipeline API contract (worker → Payload)

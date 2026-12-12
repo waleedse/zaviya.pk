@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
+import { goneCache, goneResponse } from './lib/gone'
 
 const LOCALE_PREFIX = '/ur'
 
@@ -18,11 +19,18 @@ export const isGoneCompare = (pathname: string) => /^(\/ur)?\/compare-products(\
 
 const GONE_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>410 Gone | Zaviya</title></head><body><h1>This page is gone</h1><p>Product comparisons moved. <a href="/products">Search products and compare prices</a>.</p></body></html>'
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   if (isGoneCompare(pathname)) {
     return new NextResponse(GONE_HTML, { status: 410, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=3600' } })
+  }
+
+  // SEO reset 2: a story marked seo.gone answers 410 (en and /ur/); see src/lib/gone.ts
+  const goneLocale = await goneCache.isGone(pathname)
+  if (goneLocale) {
+    const r = goneResponse(goneLocale)
+    return new NextResponse(r.body, { status: r.status, headers: r.headers })
   }
 
   if (pathname.startsWith('/ur')) {
