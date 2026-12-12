@@ -38,6 +38,9 @@ export function whenAnswer(b: Pick<BoardDef, 'name'>, c: ResultClass, e: ExamVie
   if (e.status === 'expected' && e.expectedDate) {
     return `The expected date for the ${CLASS_LABEL[c]} result is ${dateLabel(e.expectedDate)}${e.sourceNote ? ` (source: ${e.sourceNote})` : ''}. Boards can move a date, so this page is updated the moment ${b.name} confirms it.`
   }
+  if (e.synthetic) {
+    return `We have not confirmed a ${CLASS_LABEL[c]} result date for ${b.name} on Zaviya yet, so this page shows none. The board may already have announced it: check the official ${b.name} website linked on this page, and enter your roll number there.`
+  }
   return `${b.name} has not announced the ${CLASS_LABEL[c]} result date yet, and we will not guess one. This page changes as soon as the board or a named report gives a date.`
 }
 

@@ -18,6 +18,7 @@ import {
   REGION_ORDER,
   resultsPath,
   statusText,
+  summaryText,
   type ExamView,
   type ResultClass,
   classPageTitle,
@@ -99,7 +100,7 @@ function jsonLd(path: string, name: string, crumbs: { name: string; url: string 
 
 export function ResultsHub({ boards, exams, year, latest }: { boards: BoardView[]; exams: ExamView[]; year: number; latest: LatestLink[] }) {
   const faqs = [
-    { q: `Board result ${year} date: when do results come?`, a: 'Each board announces its own dates. This page shows a date only when the board or a named news report gave one, with the source and the day we last checked. Otherwise it says "Not announced yet".' },
+    { q: `Board result ${year} date: when do results come?`, a: 'Each board announces its own dates. This page shows a date only when the board or a named news report gave one, with the source and the day we last checked. Where the board has not announced a date, it says "Not announced yet"; where we have not entered a date, it says the date is not confirmed here and links the official board website.' },
     { q: 'Which boards are covered?', a: 'All BISE boards of Punjab, Sindh, Khyber Pakhtunkhwa, Balochistan and Azad Kashmir, the Federal Board (FBISE) and the Karachi boards BSEK (matric) and BIEK (inter).' },
     { q: 'Result kaise check karein?', a: "Open your board's page here, tap the official result link, choose your class and enter your roll number. Boards that publish an SMS code show it on their page." },
   ]
@@ -359,7 +360,7 @@ export function ClassPage({ board, classLevel, exams, year, news }: { board: Boa
       />
       <PageHero
         title={classPageTitle(board.name, head)}
-        description={`${board.name} ${classLevel}th class result ${year}: ${statusText(head)}. Here is the official link and how to check it by roll number.`}
+        description={`${board.name} ${classLevel}th class result ${year}: ${summaryText(board.name, head)} Here is the official link and how to check it by roll number.`}
         crumbs={[{ label: 'Home', href: '/' }, { label: 'Results', href: resultsPath() }, { label: board.name, href: boardPath(board.slug) }, { label: `Class ${classLevel}` }]}
         icon={GraduationCap}
         color={COLOR}
