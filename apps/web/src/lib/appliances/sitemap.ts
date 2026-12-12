@@ -56,3 +56,12 @@ export async function applianceSitemapEntries(siteUrl: string): Promise<Entry[]>
     return []
   }
 }
+
+/** Own-data /prices categories that are indexable (3+ priced items), biggest first: the sitemap lists only the top few (SEO reset 3). */
+export async function applianceSitemapCategories(): Promise<{ slug: string; lastmod?: string }[]> {
+  const all = await getAppliances()
+  return categorySummaries(all)
+    .filter((s) => s.priced >= MIN_INDEXABLE_APPLIANCE_LIST)
+    .sort((a, b) => b.priced - a.priced)
+    .map((s) => ({ slug: s.category.slug, lastmod: listLastmod(all.filter((a) => a.category.slug === s.category.slug)) }))
+}

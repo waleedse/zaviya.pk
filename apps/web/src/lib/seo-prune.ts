@@ -128,3 +128,32 @@ export function planPrune(rows: ArticleRow[], views: Map<string, number>, keep: 
     }
   })
 }
+
+// ---- removed sitemap, all pruned URLs (13 Dec 2026) ----
+/** 4,165 stories were pruned but the sitemap listed 2,501 URLs: it read only the first 2,500 stories (limit = half the URL cap). */
+export type PrunedDoc = { category?: string; en?: string; ur?: string; prunedAt?: string }
+
+/** Every en and /ur URL of the pruned stories, newest prune first, nothing dropped. */
+export function removedEntriesFromDocs(base: string, docs: PrunedDoc[]): RemovedEntry[] {
+  const out: RemovedEntry[] = []
+  for (const d of docs) {
+    if (!d.category || !d.prunedAt) continue
+    const lastmod = new Date(d.prunedAt).toISOString()
+    if (d.en) out.push({ loc: `${base}/${d.category}/${d.en}`, lastmod })
+    if (d.ur) out.push({ loc: `${base}/ur/${d.category}/${d.ur}`, lastmod })
+  }
+  return out
+}
+
+/** Parts of at most 5,000 URLs each (the sitemap protocol limit is 50,000; 5,000 keeps each file small and quick to read). */
+export function chunkRemoved(entries: RemovedEntry[], size = REMOVED_SITEMAP_MAX_URLS): RemovedEntry[][] {
+  const parts: RemovedEntry[][] = []
+  for (let i = 0; i < entries.length; i += size) parts.push(entries.slice(i, i + size))
+  return parts
+}
+
+/** /removed-sitemap.xml when there is more than one part: an index pointing at /removed-sitemap/1.xml, 2.xml, ... */
+export function removedIndexXml(base: string, parts: number, lastmod: string): string {
+  const items = Array.from({ length: parts }, (_, i) => `<sitemap><loc>${base}/removed-sitemap/${i + 1}.xml</loc><lastmod>${lastmod}</lastmod></sitemap>`).join('')
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${items}</sitemapindex>\n`
+}

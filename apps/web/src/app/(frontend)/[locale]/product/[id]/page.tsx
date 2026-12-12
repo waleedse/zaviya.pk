@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props) {
     enPath: `/product/${id}`,
     absoluteTitle: true,
     // 7 Dec 2026: 3+ stores (was 2+), same rule as product-sitemap.xml; keeps Google's crawl on pages with real comparison value
-    noindex: p.store_count < 3 && !p.match_slug,
+    noindex: true, // SEO reset 3: product, compare, mobile and price-item pages stay live for readers but are not indexed
   })
 }
 

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: `Official PKR prices and specs of ${phones.length || 'the latest'} mobile phones sold in Pakistan: Samsung, Infinix, Tecno, Xiaomi, Vivo, Oppo, Realme and Apple. Filter by brand or budget, with price history.`,
     enPath: '/mobile-prices',
     absoluteTitle: true,
-    noindex: phones.length === 0,
+    noindex: true, // SEO reset 3: product, compare, mobile and price-item pages stay live for readers but are not indexed
   })
 }
 

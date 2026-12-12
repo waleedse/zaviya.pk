@@ -3,6 +3,7 @@ import type { ArticleCard, ArticleFull, FAQ } from '@zaviya/shared'
 import type { Metadata } from 'next'
 import { urduEnabled } from './i18n'
 import { discoverImage } from './hero-image'
+import { urduIndexable } from './index-scope'
 
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://zaviya.pk').replace(/\/$/, '')
 
@@ -75,10 +76,19 @@ export function buildPageMetadata(opts: {
 }): Metadata {
   const { locale, title, description, enPath, ogImage, type = 'website', publishedTime, modifiedTime } = opts
   // English-only mode: English pages don't advertise Urdu versions, and Urdu pages stay out of Google.
-  const urPath = urduEnabled() || locale === 'ur' ? opts.urPath : undefined
-  const noindex = opts.noindex || (locale === 'ur' && !urduEnabled())
+  // SEO reset 3 (13 Dec 2026): only the Urdu pages with real Urdu demand are indexed. Every other /ur/ page is
+  // `noindex, follow` and has no hreflang, and the English page does not point at it either (one rule, here).
+  const ownUrPath = opts.urPath ?? (enPath ? localePublicPath('ur', enPath) : undefined)
+  const urIndexable = urduIndexable(ownUrPath)
+  const urPath = (urduEnabled() || locale === 'ur') && urIndexable ? opts.urPath : undefined
+  const urduPruned = locale === 'ur' && (!urduEnabled() || !urIndexable)
+  const noindex = opts.noindex || urduPruned
   const custom = opts.canonical && /^https:\/\/zaviya\.pk\//.test(opts.canonical) ? opts.canonical : undefined
-  const alternates = custom ? { canonical: custom } : hreflangAlternates(locale, enPath, urPath)
+  const alternates = custom
+    ? { canonical: custom }
+    : urduPruned
+      ? { canonical: opts.urPath ? absoluteUrl(opts.urPath) : undefined }
+      : hreflangAlternates(locale, enPath, urPath)
   const url = alternates?.canonical as string | undefined
   const image = ogImage?.startsWith('/') ? absoluteUrl(ogImage) : ogImage ?? absoluteUrl(`/api/og?${new URLSearchParams({ title: title.slice(0, 120) }).toString()}`)
 

@@ -1,0 +1,67 @@
+/**
+ * SEO reset 3 (13 Dec 2026): which URLs we want Google to rank. One place for the sitemap and for the page metadata.
+ * Plan: ~/.zaviya-agents/shared/SEO-RESET-PLAN-2026-12-12.md (steps 3 and 4).
+ */
+
+/**
+ * Urdu pages with real Urdu search demand. Every other /ur/ page is `noindex, follow` and carries no hreflang
+ * (and no English page points at it). First path segment after /ur; '' is the Urdu home page.
+ * Note: results, winter vacations and BISP are English-only pages today (/ur/... redirects to the English URL),
+ * so they only matter here if an Urdu version is ever built.
+ */
+export const URDU_INDEXABLE_SEGMENTS: ReadonlySet<string> = new Set([
+  '',
+  'results',
+  'namaz-timings',
+  'gold-rate-today-pakistan',
+  'petrol-price-today-pakistan',
+  'winter-vacations-2026-27',
+  'bisp-8171-pakistan',
+  'fuel-relief-9771-pakistan',
+])
+
+/** Urdu pages that render in Urdu (no redirect to English) and are listed in sitemap.xml, with the English twin. */
+export const URDU_SITEMAP_PATHS: readonly string[] = ['/ur', '/ur/gold-rate-today-pakistan', '/ur/petrol-price-today-pakistan', '/ur/namaz-timings']
+
+/** '/ur/namaz-timings/lahore?x=1' -> 'namaz-timings'; '/ur' -> ''; not an Urdu path -> undefined */
+export function urduSegment(path: string): string | undefined {
+  const p = path.split(/[?#]/)[0]!.replace(/\/+$/, '')
+  if (p === '/ur') return ''
+  if (!p.startsWith('/ur/')) return undefined
+  return p.slice(4).split('/')[0]!.toLowerCase()
+}
+
+/** true when this /ur/ URL may be indexed (and may be named in hreflang). Paths that are not /ur/ are not judged here. */
+export function urduIndexable(path: string | undefined): boolean {
+  if (!path) return false
+  const seg = urduSegment(path)
+  return seg !== undefined && URDU_INDEXABLE_SEGMENTS.has(seg)
+}
+
+/** Namaz timings: the hub (Karachi) plus the nine next-biggest cities. Every other city page stays live but is not listed. */
+export const NAMAZ_SITEMAP_CITY_COUNT = 10
+
+/** Top categories under /prices listed in the sitemap, besides the hub itself. */
+export const PRICES_SITEMAP_MAX_CATEGORIES = 12
+
+/** Daily tools and data pages that are listed in sitemap.xml (English), in addition to DATA_PAGES, the hubs and the articles. */
+export const CORE_TOOL_PATHS: readonly string[] = [
+  '/riyal-dirham-rate-pakistan',
+  '/passport-fee-pakistan',
+  '/cnic-fee-pakistan',
+  '/driving-licence-fee-punjab',
+  '/token-tax-punjab',
+  '/chicken-price-pakistan',
+  '/bisp-8171-pakistan',
+  '/fuel-relief-9771-pakistan',
+  '/sbp-policy-rate',
+  '/income-tax-return-deadline-pakistan',
+  '/loan-emi-calculator-pakistan',
+  '/prize-bond-schedule',
+  '/prize-bond-list/rs-100',
+  '/prize-bond-list/rs-200',
+  '/prize-bond-list/rs-750',
+  '/prize-bond-list/rs-1500',
+  '/weather',
+  '/aqi-pakistan',
+]

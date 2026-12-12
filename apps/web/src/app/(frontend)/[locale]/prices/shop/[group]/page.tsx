@@ -22,7 +22,7 @@ async function read(props: Props) {
 }
 
 export async function generateMetadata(props: Props) {
-  const { locale, group, sort, page, brand } = await read(props)
+  const { locale, group, brand } = await read(props)
   const info = offerGroupInfo(group)
   if (!info) return { title: 'Not found', robots: { index: false } }
   const sum = (await offerGroupSummaries()).find((s) => s.slug === group)
@@ -33,7 +33,7 @@ export async function generateMetadata(props: Props) {
     enPath: `/prices/shop/${group}`,
     absoluteTitle: true,
     // filtered, sorted and later pages are copies of the main list
-    noindex: !!brand || sort !== 'popular' || page > 1 || !sum || sum.count < 6 || group === 'other',
+    noindex: true, // SEO reset 3: product, compare, mobile and price-item pages stay live for readers but are not indexed
   })
 }
 
