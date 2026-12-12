@@ -108,6 +108,8 @@ export interface ExamView {
   session: ExamSession
   year: number
   status: ExamStatus
+  /** True for the placeholder headlineExam builds when there is NO result_exams row: we know nothing, so it must never claim "not announced". */
+  synthetic?: boolean
   /** YYYY-MM-DD */
   expectedDate?: string
   announcedDate?: string
@@ -135,12 +137,12 @@ export function examsFor(exams: ExamView[], boardSlug: string, c?: ResultClass):
 }
 
 /**
- * The exam a class page leads with: the newest cycle, or a synthetic "not announced yet" entry for the given year.
+ * The exam a class page leads with: the newest cycle, or a synthetic placeholder (no row: date unknown to us, NOT "not announced") for the given year.
  * A date is shown only for an exam row that has a source (the collection refuses one without).
  */
 export function headlineExam(exams: ExamView[], boardSlug: string, c: ResultClass, year: number): ExamView {
   return (
-    examsFor(exams, boardSlug, c)[0] ?? { boardSlug, classLevel: c, session: 'annual', year, status: 'not_announced' }
+    examsFor(exams, boardSlug, c)[0] ?? { boardSlug, classLevel: c, session: 'annual', year, status: 'not_announced', synthetic: true }
   )
 }
 
@@ -148,11 +150,19 @@ export function dateLabel(date: string): string {
   return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${date}T12:00:00Z`))
 }
 
-/** "Not announced yet", "Expected on 12 November 2026", "Announced on 2 September 2026". */
-export function statusText(e: Pick<ExamView, 'status' | 'expectedDate' | 'announcedDate'>): string {
+/** "Not announced yet" (a real row only), "Date not confirmed on Zaviya yet..." (no row), "Expected on 12 November 2026", "Announced on 2 September 2026". */
+export const NO_ROW_STATUS = 'Date not confirmed yet: see the official site'
+
+export function statusText(e: Pick<ExamView, 'status' | 'expectedDate' | 'announcedDate' | 'synthetic'>): string {
+  if (e.synthetic) return NO_ROW_STATUS
   if (e.status === 'announced') return e.announcedDate ? `Announced on ${dateLabel(e.announcedDate)}` : 'Announced'
   if (e.status === 'expected' && e.expectedDate) return `Expected on ${dateLabel(e.expectedDate)}`
   return 'Not announced yet'
+}
+
+/** Sentence tail for "<board> <class> result <year>: ..." (meta description, share text). */
+export function summaryText(boardName: string, e: Pick<ExamView, 'status' | 'expectedDate' | 'announcedDate' | 'synthetic'>): string {
+  return e.synthetic ? `no confirmed date here yet. Check the official ${boardName} website, linked below.` : `${statusText(e)}.`
 }
 
 export const sessionLabel = (s: ExamSession): string => (s === 'annual' ? 'Annual' : 'Supplementary')

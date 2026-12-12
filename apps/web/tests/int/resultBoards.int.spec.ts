@@ -8,6 +8,7 @@ import {
   RESULT_BOARDS,
   sortExams,
   statusText,
+  summaryText,
   type ExamView,
 } from '../../src/lib/result-boards'
 import { boardFaqs, lastUpdated, resultYear, whenAnswer } from '../../src/lib/results-content'
@@ -39,12 +40,21 @@ describe('board directory', () => {
 })
 
 describe('never invents a date', () => {
-  it('a board with no exam rows is "Not announced yet" for the given year', () => {
+  it('a board with no exam rows is "date not confirmed", never "Not announced yet"', () => {
     const e = headlineExam([], 'bise-multan', 9, 2026)
-    expect(e.status).toBe('not_announced')
+    expect(e.synthetic).toBe(true)
     expect(e.year).toBe(2026)
-    expect(statusText(e)).toBe('Not announced yet')
+    expect(statusText(e)).toBe('Date not confirmed yet: see the official site')
+    expect(statusText(e)).not.toMatch(/not announced/i)
+    expect(summaryText('BISE Multan', e)).toBe('no confirmed date here yet. Check the official BISE Multan website, linked below.')
     expect(e.expectedDate).toBeUndefined()
+  })
+  it('a real not_announced row still says "Not announced yet"', () => {
+    const row: ExamView = { boardSlug: 'bise-multan', classLevel: 9, session: 'annual', year: 2026, status: 'not_announced' }
+    const e = headlineExam([row], 'bise-multan', 9, 2026)
+    expect(e.synthetic).toBeUndefined()
+    expect(statusText(e)).toBe('Not announced yet')
+    expect(summaryText('BISE Multan', e)).toBe('Not announced yet.')
   })
   it('shows a date only for an exam row that has one', () => {
     expect(statusText({ status: 'expected', expectedDate: '2026-11-25' })).toBe('Expected on 25 November 2026')
@@ -53,7 +63,11 @@ describe('never invents a date', () => {
   })
   it('answers "kab aayega" without a date when none exists', () => {
     const b = view('bise-multan')
-    expect(whenAnswer(b, 9, headlineExam([], b.slug, 9, 2026))).toMatch(/has not announced/)
+    expect(whenAnswer(b, 9, headlineExam([], b.slug, 9, 2026))).toMatch(/have not confirmed/)
+    expect(whenAnswer(b, 9, headlineExam([], b.slug, 9, 2026))).not.toMatch(/not announced/i)
+    const real: ExamView = { boardSlug: b.slug, classLevel: 9, session: 'annual', year: 2026, status: 'not_announced' }
+    expect(whenAnswer(b, 9, real)).toMatch(/has not announced/)
+    expect(boardFaqs(b, [], 2026).some((f) => /not announced/i.test(f.a))).toBe(false)
     expect(boardFaqs(b, [], 2026).some((f) => /\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December)/.test(f.a))).toBe(false)
   })
   it('puts the newest cycle first (supplementary before annual within a year)', () => {
