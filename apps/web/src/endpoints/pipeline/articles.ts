@@ -1,5 +1,5 @@
 import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
-import { countWords, storyNoindex } from '@/lib/index-policy'
+import { countWords, pipelineNoindex } from '@/lib/index-policy'
 import type { PayloadRequest } from 'payload'
 import { z } from 'zod'
 import { CATEGORY_SLUGS, PRIORITIES } from '@zaviya/shared'
@@ -28,6 +28,8 @@ export const pipelineArticleSchema = z.object({
   priority: z.enum(PRIORITIES),
   isBreaking: z.boolean().optional(),
   isLive: z.boolean().optional(),
+  /** SEO reset 12 Dec 2026: a story is noindex unless the caller opts in (value-added items only) and it still passes storyNoindex */
+  indexable: z.boolean().optional(),
   status: z.enum(['draft', 'in_review', 'published']),
   heroMediaId: z.string().optional(),
   sources: z.array(
@@ -162,13 +164,20 @@ async function createOrUpdateArticle(req: PayloadRequest, body: z.infer<typeof p
 
   // Thin rewrites stay readable but out of Google (5 Nov). Decided on every save that carries the text,
   // so a rewrite with more sources can lift it; a save without text leaves it as it was.
+  // SEO reset (12 Dec): a NEW story is noindex unless the caller opts in with `indexable: true` and it passes the thin checks.
+  // A re-save of an existing article that does not mention `indexable` leaves its flag alone (saved articles are pruned later;
+  // a hand flip in the admin is not overwritten).
   const noindex = en
-    ? storyNoindex({
-        category: body.category,
-        priority: body.priority,
-        sourceCount: new Set(body.sources.map((s) => s.name.toLowerCase())).size,
-        words: countWords(en.bodyMarkdown) + countWords(en.whatItMeans),
-      })
+    ? pipelineNoindex(
+        {
+          category: body.category,
+          priority: body.priority,
+          sourceCount: new Set(body.sources.map((s) => s.name.toLowerCase())).size,
+          words: countWords(en.bodyMarkdown) + countWords(en.whatItMeans),
+        },
+        body.indexable,
+        Boolean(body.articleId),
+      )
     : undefined
 
   const sharedData: Partial<Article> = {

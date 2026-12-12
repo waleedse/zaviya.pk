@@ -1,30 +1,20 @@
 import { describe, it, expect } from 'vitest'
 import robots from '@/app/robots'
-import { newsSitemapEntry } from '@/lib/news-sitemap'
+import { GET as newsSitemapGET } from '@/app/(frontend)/news-sitemap.xml/route'
 import { dataPageJsonLd, newsArticleJsonLd, organizationJsonLd, logoUrl, brandedTitle, buildPageMetadata, websiteJsonLd } from '@/lib/seo'
 
 const SITE = 'https://zaviya.pk'
 
-describe('news sitemap entries', () => {
-  const english = { slug: 'sbp-rate', title: 'SBP holds rate', publishedAt: '2026-10-12T00:00:00Z', category: { slug: 'business' } }
-  it('emits an English entry', () => {
-    const e = newsSitemapEntry(english, 'en', SITE, 'Zaviya')!
-    expect(e).toContain('<loc>https://zaviya.pk/business/sbp-rate</loc>')
-    expect(e).toContain('<news:language>en</news:language>')
-  })
-  it('skips an English-only article for ur (empty slug and title)', () => {
-    expect(newsSitemapEntry({ ...english, slug: '', title: '' }, 'ur', SITE, 'Zaviya')).toBeNull()
-    expect(newsSitemapEntry({ ...english, slug: undefined, title: undefined }, 'ur', SITE, 'Zaviya')).toBeNull()
-    expect(newsSitemapEntry({ ...english, title: '  ' }, 'ur', SITE, 'Zaviya')).toBeNull()
-  })
-  it('emits ur entry only with Urdu slug and title', () => {
-    const e = newsSitemapEntry({ ...english, slug: 'rate', title: 'شرح سود' }, 'ur', SITE, 'Zaviya')!
-    expect(e).toContain('/ur/business/rate')
-    expect(e).toContain('<news:language>ur</news:language>')
-  })
-})
-
 describe('robots', () => {
+  it('no longer lists the news sitemap (SEO reset 12 Dec 2026)', () => {
+    const maps = robots().sitemap as string[]
+    expect(maps.some((m) => m.includes('news-sitemap'))).toBe(false)
+    expect(maps.some((m) => m.endsWith('/sitemap.xml'))).toBe(true)
+  })
+  it('news-sitemap.xml answers 410 Gone', async () => {
+    const res = newsSitemapGET()
+    expect(res.status).toBe(410)
+  })
   it('allows /api/media/file/x.jpg despite the /api/ disallow (longest match wins)', () => {
     const rule = (robots().rules as { allow: string[]; disallow: string[] }[])[0]
     const path = '/api/media/file/x.jpg'

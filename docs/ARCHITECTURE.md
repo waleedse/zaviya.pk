@@ -219,7 +219,7 @@ The types live in `packages/shared/src/types.ts`. The UI only ever imports from 
 ### 5.4 SEO
 - JSON-LD: `NewsArticle` (headline, image ≥1200px wide, datePublished, dateModified, author, publisher logo), `BreadcrumbList`, `FAQPage`, `LiveBlogPosting` for live stories, `Organization` and `WebSite` with a `SearchAction`.
 - Meta: `max-image-preview:large`, canonical, OG and Twitter cards, `article:published_time`.
-- Sitemaps: `/sitemap.xml` (index), `/news-sitemap.xml` (last 48 hours, Google News format), and per-locale sitemaps.
+- Sitemaps: `/sitemap.xml` (index), `/news-sitemap.xml` answers 410 Gone since the 12 Dec 2026 SEO reset, and per-locale sitemaps.
 - IndexNow ping on publish. RSS at `/rss.xml` and `/ur/rss.xml`.
 
 ### 5.5 Pipeline API contract (worker → Payload)

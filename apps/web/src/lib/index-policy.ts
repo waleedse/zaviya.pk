@@ -27,6 +27,17 @@ export function storyNoindex(a: IndexInput): boolean {
   return true
 }
 
+/**
+ * SEO reset (12 Dec 2026): pipeline stories are noindex by default. Only an explicit opt-in (`indexable: true`)
+ * that also passes the thin-story checks is indexed. Returns undefined (leave the saved flag alone) for a re-save
+ * of an existing article that did not say anything about `indexable`.
+ */
+export function pipelineNoindex(input: IndexInput, indexable: boolean | undefined, isUpdate: boolean): boolean | undefined {
+  if (indexable === undefined && isUpdate) return undefined
+  if (!indexable) return true
+  return storyNoindex(input)
+}
+
 export function countWords(markdown: string): number {
   return markdown.split(/\s+/).filter(Boolean).length
 }

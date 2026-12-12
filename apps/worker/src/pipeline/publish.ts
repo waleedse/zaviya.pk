@@ -328,6 +328,15 @@ export async function pacingWaitMs(payload: PayloadClient, now = Date.now(), quo
   return gap >= minIntervalMs ? 0 : minIntervalMs - gap + Math.floor(Math.random() * 90_000)
 }
 
+/**
+ * SEO reset (12 Dec 2026): hard daily ceiling on new stories (Asia/Karachi day, breaking included; 0 = off).
+ * Read from NEWS_MAX_PUBLISH_PER_DAY so every publish path (queue, editor approval, gate fallback) obeys it.
+ */
+export function maxPublishPerDay(env: Record<string, string | undefined> = process.env): number {
+  const n = Number(env.NEWS_MAX_PUBLISH_PER_DAY)
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
+}
+
 /** Redis key of a story's Urdu headline, read by the video service */
 export const storyUrKey = (articleId: string) => `story:ur:${articleId}`  // same key as video/explainer/script-job.ts
 
@@ -348,7 +357,7 @@ export type PublishJobData = {
 type PublishDeps = {
   /** Remakes social cards made under older card rules (media.ts rerenderStaleCards); null keeps the old ones */
   rerenderCards?: (input: { clusterId: string; write: WriteResult; category: string; priority: Priority }) => Promise<string[] | null>
-  payload: PayloadClient; socialQueue: Queue; publishQueue?: Queue; mediaQueue?: Pick<Queue, 'add'>; gate?: { redis: Redis }; redis?: Redis; slotHeld?: boolean }
+  payload: PayloadClient; socialQueue: Queue; publishQueue?: Queue; mediaQueue?: Pick<Queue, 'add'>; gate?: { redis: Redis }; redis?: Redis; slotHeld?: boolean; maxPerDay?: number }
 
 export async function processPublishJob(data: PublishJobData, deps: PublishDeps): Promise<{ articleId: string } | null> {
   const slot: { token: string | null } = { token: null }
@@ -426,6 +435,21 @@ async function publishJob(data: PublishJobData, deps: PublishDeps, slot: { token
     if (wait > 0) {
       await deps.publishQueue.add('publish', data, { delay: wait + rankOffset, priority: 5 })
       logger.info({ clusterId: data.clusterId, waitMin: Math.round(wait / 60_000) }, 'publish paced: waiting for the next slot')
+      return null
+    }
+  }
+
+  // SEO reset: a hard daily ceiling on new stories. Live updates of an existing story are not new stories and pass.
+  const maxPerDay = deps.maxPerDay ?? maxPublishPerDay()
+  if (!gated && maxPerDay > 0 && !triage?.isUpdateOfExisting) {
+    const settings = await deps.payload.getSettings()
+    const publishedToday = settings.articlesPublishedToday ?? 0
+    if (publishedToday >= maxPerDay) {
+      logger.info({ clusterId: data.clusterId, articleId: data.articleId, publishedToday, maxPerDay }, 'publish skipped: NEWS_MAX_PUBLISH_PER_DAY reached')
+      // A waiting draft stays a draft. A story that was never saved is rejected with the reason (nothing is published, nothing is retried all day).
+      if (!data.articleId) {
+        await deps.payload.patchCluster(data.clusterId, { status: 'rejected', triage: { ...(triage ?? {}), deferReason: `daily publish cap ${maxPerDay} reached` } }).catch(() => undefined)
+      }
       return null
     }
   }

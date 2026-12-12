@@ -32,7 +32,6 @@ const nextConfig: NextConfig = {
     const cc = 'public, max-age=0, s-maxage=300, stale-while-revalidate=300'
     return [
       { source: '/sitemap.xml', headers: [{ key: 'Cache-Control', value: cc }] },
-      { source: '/news-sitemap.xml', headers: [{ key: 'Cache-Control', value: cc }] },
       // ZAV-229: HTML pages (Next keeps a Cache-Control set here instead of its own s-maxage=60)
       { source: HTML_HEADER_SOURCE, headers: [{ key: 'Cache-Control', value: HTML_CACHE_CONTROL }] },
       // Prices: longer edge cache (last matching rule wins in Next)
