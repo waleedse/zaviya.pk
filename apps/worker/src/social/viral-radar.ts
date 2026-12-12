@@ -56,16 +56,16 @@ export function viralSearches(list: ViralSource[] = VIRAL_SOURCES, per = VIRAL_R
   return out
 }
 
-/** Our latest stories from the public news sitemap (title and link), so the radar never needs the database */
+/** Our latest stories from the public RSS feed (title and link), so the radar never needs the database. (The news sitemap was removed 12 Dec 2026.) */
 export async function latestStories(fetchFn: typeof fetch = fetch, origin = SITE_ORIGIN): Promise<Story[]> {
   try {
-    const res = await fetchFn(`${origin}/news-sitemap.xml`, { signal: AbortSignal.timeout(15_000) })
+    const res = await fetchFn(`${origin}/rss.xml`, { signal: AbortSignal.timeout(15_000) })
     if (!res.ok) return []
     const xml = await res.text()
     const out: Story[] = []
-    for (const block of xml.split('<url>').slice(1)) {
-      const url = block.match(/<loc>([^<]+)<\/loc>/)?.[1]
-      const title = block.match(/<news:title>([^<]+)<\/news:title>/)?.[1]
+    for (const block of xml.split('<item>').slice(1)) {
+      const url = block.match(/<link>([^<]+)<\/link>/)?.[1]
+      const title = block.match(/<title>([^<]+)<\/title>/)?.[1]
       if (url && title) out.push({ url: url.trim(), title: title.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim() })
     }
     return out

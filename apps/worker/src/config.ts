@@ -36,6 +36,8 @@ const envSchema = z.object({
   COMMENT_REPLIES: z.preprocess((v) => (typeof v === 'boolean' ? v : v === undefined || v === '' ? true : v === 'true' || v === '1'), z.boolean()).default(true),
   /** Also write the Urdu version (off while the site runs English-only) */
   WRITE_URDU: z.preprocess((v) => v === 'true' || v === '1', z.boolean()).default(false),
+  /** SEO reset (12 Dec 2026): hard stop for new stories published per Asia/Karachi day, breaking included (0 = no cap) */
+  NEWS_MAX_PUBLISH_PER_DAY: z.preprocess(emptyToUndef, z.coerce.number().int().min(0).default(0)),
   /** Distinct outlets a story needs before it is triaged */
   TRIAGE_MIN_SOURCES: z.coerce.number().min(1).default(2),
   /** Per-model Gemini budget overrides (JSON), e.g. {"gemini-3.8-flash":{"rpd":500},"*":{"rpm":4}} */

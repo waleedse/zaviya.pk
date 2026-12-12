@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countWords, storyNoindex } from '@/lib/index-policy'
+import { countWords, pipelineNoindex, storyNoindex } from '@/lib/index-policy'
 
 describe('story index policy (5 Nov: quality over volume)', () => {
   const strong = { category: 'pakistan', priority: 'normal', sourceCount: 2, words: 450 }
@@ -33,5 +33,24 @@ describe('story index policy (5 Nov: quality over volume)', () => {
   it('counts words in markdown', () => {
     expect(countWords('  one two\n\nthree ')).toBe(3)
     expect(countWords('')).toBe(0)
+  })
+})
+
+describe('pipelineNoindex (SEO reset 12 Dec 2026)', () => {
+  const strong = { category: 'pakistan', priority: 'normal', sourceCount: 3, words: 600 }
+  it('is noindex by default, even for a strong story', () => {
+    expect(pipelineNoindex(strong, undefined, false)).toBe(true)
+    expect(pipelineNoindex(strong, false, false)).toBe(true)
+    expect(pipelineNoindex({ category: 'cricket', priority: 'breaking', sourceCount: 5, words: 900 }, undefined, false)).toBe(true)
+  })
+  it('opt-in still has to pass the thin checks', () => {
+    expect(pipelineNoindex(strong, true, false)).toBe(false)
+    expect(pipelineNoindex({ ...strong, words: 120 }, true, false)).toBe(true)
+    expect(pipelineNoindex({ ...strong, category: 'world', priority: 'normal' }, true, false)).toBe(true)
+  })
+  it('a re-save without the flag leaves the saved value alone', () => {
+    expect(pipelineNoindex(strong, undefined, true)).toBeUndefined()
+    expect(pipelineNoindex(strong, false, true)).toBe(true)
+    expect(pipelineNoindex(strong, true, true)).toBe(false)
   })
 })

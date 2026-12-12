@@ -357,7 +357,7 @@ export async function createWorkerRuntime(
         const cluster = await payload.getCluster(d.clusterId)
         await processPublishJob(
           { ...d, triage: cluster.triage as TriageResult | undefined },
-          { rerenderCards: (input) => rerenderStaleCards(input, { payload, env }), payload, socialQueue: queues.social, publishQueue: queues.publish, mediaQueue: queues.media, gate: env.EDITOR_GATE ? { redis } : undefined, redis },
+          { rerenderCards: (input) => rerenderStaleCards(input, { payload, env }), payload, socialQueue: queues.social, publishQueue: queues.publish, mediaQueue: queues.media, gate: env.EDITOR_GATE ? { redis } : undefined, redis, maxPerDay: env.NEWS_MAX_PUBLISH_PER_DAY },
         )
       },
       { connection, concurrency: 2, lockDuration: LONG_LOCK_MS, stalledInterval: LONG_LOCK_MS },
