@@ -44,11 +44,17 @@ export const NAMAZ_SITEMAP_CITY_COUNT = 10
 /** Top categories under /prices listed in the sitemap, besides the hub itself. */
 export const PRICES_SITEMAP_MAX_CATEGORIES = 12
 
+/** Real lastmod (YYYY-MM-DD) for core tool pages whose content date we know; others carry none. Keep in step with the page's own "Updated" date. */
+export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
+  '/hec-degree-attestation-fee': '2026-12-13',
+}
+
 /** Daily tools and data pages that are listed in sitemap.xml (English), in addition to DATA_PAGES, the hubs and the articles. */
 export const CORE_TOOL_PATHS: readonly string[] = [
   '/riyal-dirham-rate-pakistan',
   '/passport-fee-pakistan',
   '/cnic-fee-pakistan',
+  '/hec-degree-attestation-fee',
   '/driving-licence-fee-punjab',
   '/token-tax-punjab',
   '/chicken-price-pakistan',

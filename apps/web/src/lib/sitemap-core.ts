@@ -3,7 +3,7 @@ import { CATEGORIES, DATA_PAGES } from '@zaviya/shared'
 import { PK_CITIES } from './prayer-times'
 import { vacationRegionPath, vacationsHubPath, VACATION_REGIONS } from './vacations'
 import { resultsPath } from './result-boards'
-import { CORE_TOOL_PATHS, NAMAZ_SITEMAP_CITY_COUNT, URDU_SITEMAP_PATHS, urduIndexable } from './index-scope'
+import { CORE_TOOL_LASTMOD, CORE_TOOL_PATHS, NAMAZ_SITEMAP_CITY_COUNT, URDU_SITEMAP_PATHS, urduIndexable } from './index-scope'
 
 export type SitemapEntry = MetadataRoute.Sitemap[number]
 
@@ -17,7 +17,11 @@ export function staticCoreEntries(siteUrl: string): SitemapEntry[] {
   const out: SitemapEntry[] = [at('/', 'hourly', 1), at('/about', 'monthly', 0.7)]
   for (const c of CATEGORIES) out.push(at(`/${c.slug}`, 'hourly', 0.8))
   for (const d of DATA_PAGES) out.push(at(`/${d.slug}`, 'daily', 0.9))
-  for (const p of CORE_TOOL_PATHS) out.push(at(p, p.includes('prize-bond') ? 'daily' : 'weekly', 0.9))
+  for (const p of CORE_TOOL_PATHS) {
+    const e = at(p, p.includes('prize-bond') ? 'daily' : 'weekly', 0.9)
+    const lm = CORE_TOOL_LASTMOD[p]
+    out.push(lm ? { ...e, lastModified: lm } : e)
+  }
   // Namaz timings: the hub (it shows the first city) and the next nine biggest cities only
   out.push(at('/namaz-timings', 'daily', 0.9))
   for (const c of PK_CITIES.slice(1, NAMAZ_SITEMAP_CITY_COUNT)) out.push(at(`/namaz-timings/${c.slug}`, 'daily', 0.8))
