@@ -184,6 +184,14 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
             <Link href={localePath(locale, '/cnic-fee-pakistan')} className="underline">
               {isUr ? 'نادرا شناختی کارڈ فیس 2026' : 'NADRA ID card (CNIC) fee 2026'}
             </Link>
+            {!isUr && (
+              <>
+                {' · '}
+                <Link href={localePath(locale, '/hec-degree-attestation-fee')} className="underline">
+                  HEC degree attestation fee 2026
+                </Link>
+              </>
+            )}
           </p>
         </section>
 

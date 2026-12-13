@@ -191,6 +191,14 @@ export default async function CnicFeePage({ params }: { params: Promise<{ locale
                 </Link>
               </>
             )}
+            {!isUr && (
+              <>
+                {', and the '}
+                <Link href={localePath(locale, '/hec-degree-attestation-fee')} className="underline">
+                  HEC degree attestation fee 2026
+                </Link>
+              </>
+            )}
             {!isUr && '.'}
           </p>
         </section>

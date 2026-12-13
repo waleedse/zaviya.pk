@@ -48,6 +48,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     items: [
       { path: '/passport-fee-pakistan', en: 'Passport fee 2026', ur: 'پاسپورٹ فیس 2026' },
       { path: '/cnic-fee-pakistan', en: 'NADRA CNIC fee', ur: 'شناختی کارڈ فیس' },
+      { path: '/hec-degree-attestation-fee', en: 'HEC degree attestation fee 2026', ur: 'ایچ ای سی ڈگری تصدیق فیس 2026' },
       { path: '/driving-licence-fee-punjab', en: 'Driving licence fee Punjab', ur: 'ڈرائیونگ لائسنس فیس پنجاب' },
       { path: '/token-tax-punjab', en: 'Token tax Punjab 2026', ur: 'ٹوکن ٹیکس پنجاب 2026' },
     ],
