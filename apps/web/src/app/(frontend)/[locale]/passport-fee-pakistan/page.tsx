@@ -192,6 +192,14 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
                 </Link>
               </>
             )}
+            {!isUr && (
+              <>
+                {' · '}
+                <Link href={localePath(locale, '/police-character-certificate-fee-punjab')} className="underline">
+                  Police character certificate fee Punjab 2026
+                </Link>
+              </>
+            )}
           </p>
         </section>
 
