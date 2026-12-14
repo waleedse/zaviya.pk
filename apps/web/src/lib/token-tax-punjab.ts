@@ -48,7 +48,7 @@ export const TRANSFER_FEE = [
 
 export const TOKEN = {
   year: '2026-27',
-  readOn: '2026-11-16',
+  readOn: '2026-12-15',
   url: 'https://excise.punjab.gov.pk/motorvehicle_tax',
   calculator: 'https://epay.punjab.gov.pk/',
   rebatePct: 10,
@@ -60,4 +60,62 @@ export const rs = (n: number) => `Rs${Math.round(n).toLocaleString('en-US')}`
 /** 2026-27 token tax for one car, from its invoice price where the rate is a percentage. */
 export function tokenTax(row: TokenRow, invoicePrice: number): number {
   return 'rs' in row.token ? row.token.rs : (invoicePrice * row.token.pctOfInvoice) / 100
+}
+
+// ---------- Token tax by model (15 Dec 2026) ----------
+// Prices ONLY from the maker's own official price list, read on MODEL_PRICES_ON. A model with no readable official
+// price or no official engine size is left out; never add a number from a dealer, forum or news site.
+
+export const MODEL_PRICES_ON = '2026-12-15'
+
+export const PRICE_SOURCES = {
+  atlas: { en: 'Atlas Honda', ur: 'اٹلس ہونڈا', url: 'https://www.atlashonda.com.pk/', kind: 'official online store price' },
+  toyota: { en: 'Toyota Indus', ur: 'ٹویوٹا انڈس', url: 'https://toyota-indus.com/', kind: 'official ex-factory price list' },
+} as const
+
+export interface ModelRow {
+  key: string
+  en: string
+  ur: string
+  /** official engine size in cc */
+  cc: number
+  motorcycle: boolean
+  source: keyof typeof PRICE_SOURCES
+  /** official price in rupees, as printed by the maker on MODEL_PRICES_ON */
+  price: number
+}
+
+export const MODEL_ROWS: ModelRow[] = [
+  { key: 'cd70', en: 'Honda CD 70', ur: 'ہونڈا سی ڈی 70', cc: 70, motorcycle: true, source: 'atlas', price: 159_900 },
+  { key: 'cg125', en: 'Honda CG 125', ur: 'ہونڈا سی جی 125', cc: 125, motorcycle: true, source: 'atlas', price: 238_500 },
+  { key: 'yaris-gli-mt', en: 'Toyota Yaris GLI 1.3 MT', ur: 'ٹویوٹا یارس جی ایل آئی 1.3 مینول', cc: 1329, motorcycle: false, source: 'toyota', price: 4_649_000 },
+  { key: 'yaris-ativ-cvt', en: 'Toyota Yaris ATIV 1.3 CVT', ur: 'ٹویوٹا یارس اے ٹی آئی وی 1.3 سی وی ٹی', cc: 1329, motorcycle: false, source: 'toyota', price: 5_719_000 },
+]
+
+/** Which CAR_ROWS line (by its `en` name) covers a car engine size. */
+const CC_BANDS: [number, number, string][] = [
+  [0, 1000, 'Car up to 1000cc'],
+  [1001, 1199, '1001 to 1199cc'],
+  [1200, 1299, '1200 to 1299cc'],
+  [1300, 1300, '1300cc'],
+  [1301, 1499, '1301 to 1499cc'],
+  [1500, 1500, '1500cc'],
+  [1501, 1599, '1501 to 1599cc'],
+  [1600, 1999, '1600 to 1999cc'],
+  [2000, 2000, '2000cc'],
+  [2001, 2500, '2001 to 2500cc'],
+  [2501, Infinity, 'Above 2500cc'],
+]
+
+/** The official rate-table row that applies to a model: the motorcycle row, or the car row for its engine size. */
+export function ruleRowFor(m: Pick<ModelRow, 'cc' | 'motorcycle'>): TokenRow {
+  const name = m.motorcycle ? CAR_ROWS[0]!.en : CC_BANDS.find(([lo, hi]) => m.cc >= lo && m.cc <= hi)?.[2]
+  const row = CAR_ROWS.find((r) => r.en === name)
+  if (!row) throw new Error(`no token rate row for ${m.cc}cc`)
+  return row
+}
+
+/** 2026-27 token tax for a model row, from the page's own rate table (one source of truth). */
+export function modelTokenTax(m: ModelRow): number {
+  return tokenTax(ruleRowFor(m), m.price)
 }

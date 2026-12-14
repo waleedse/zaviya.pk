@@ -48,6 +48,7 @@ export const PRICES_SITEMAP_MAX_CATEGORIES = 12
 export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
   '/hec-degree-attestation-fee': '2026-12-13',
   '/police-character-certificate-fee-punjab': '2026-12-14',
+  '/token-tax-punjab': '2026-12-15',
 }
 
 /** Daily tools and data pages that are listed in sitemap.xml (English), in addition to DATA_PAGES, the hubs and the articles. */
