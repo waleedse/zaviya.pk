@@ -186,6 +186,8 @@ Every story the pipeline saves is `noindex` (SEO reset, 12 Dec). You may opt a f
 
 Limits: **at most 5 indexable stories per Pakistan day.** The worker counts today's published articles with `seo.noindex` not true (leaked and hand-made pages count too); above 5 it sends `indexable:false` and the story stays noindex (logged). The thin-story checks (`storyNoindex`: desk, sources, 401+ words) still apply as the last gate, so a short or single-source story stays noindex even with the flag. Everything else stays noindex; do not flip `seo.noindex` by hand.
 
+Never send `seo.noindex` in a PATCH to `/api/articles` (not even `false`, `null` or the whole `seo` group copied back): the only way to make a story indexable is the `index:true` opt-in below. When you edit `seo.metaTitle`, `seo.metaDescription` or `seo.canonical`, send only those keys. The site now keeps the saved flag when an edit leaves it out or sends null, but an explicit value still changes it.
+
 How to set the flag (add `"index": true` to the decision you already send):
 
 - Pitch (story not written yet): `node ops/bin/payload.mjs POST /api/pipeline/pitches/<clusterId> '{"action":"write","index":true,"note":"<search term>"}'`

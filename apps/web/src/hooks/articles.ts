@@ -1,4 +1,4 @@
-import type { CollectionBeforeValidateHook, CollectionBeforeChangeHook, CollectionAfterChangeHook } from 'payload'
+import type { CollectionBeforeValidateHook, CollectionBeforeChangeHook, CollectionAfterChangeHook, FieldHook } from 'payload'
 import { computeReadingTimeMinutes } from './readingTime'
 import { revalidateArticleHook } from './revalidate'
 import { pingIndexNowOnFirstPublish } from './indexNow'
@@ -164,4 +164,24 @@ export const keepArticleText: CollectionBeforeChangeHook = ({ data, originalDoc,
     if (!hasContent(data[f]) && hasContent(originalDoc[f])) data[f] = originalDoc[f]
   }
   return data
+}
+
+/**
+ * seo.noindex changes only when an update says so (explicit true or false). A PATCH that edits other seo fields
+ * (metaDescription, keywords) used to reset it: on 15 Dec 2026 the editor's 30-minute edits flipped article 5825
+ * from noindex to indexable because the checkbox fell back to its default (false). Runs as a field beforeValidate
+ * hook, where an omitted value is still undefined; the saved flag comes from the document, else from the latest saved version.
+ */
+export const keepSeoNoindex: FieldHook = async ({ operation, originalDoc, siblingData, req }) => {
+  if (operation !== 'update') return undefined
+  if (typeof siblingData?.noindex === 'boolean') return undefined
+  const fromDoc = (originalDoc as { seo?: { noindex?: unknown } } | undefined)?.seo?.noindex
+  if (typeof fromDoc === 'boolean') return fromDoc
+  const id = (originalDoc as { id?: number | string } | undefined)?.id
+  if (id === undefined) return undefined
+  const saved = await req.payload
+    .findByID({ collection: 'articles', id, draft: true, depth: 0, overrideAccess: true })
+    .catch(() => undefined)
+  const v = (saved as { seo?: { noindex?: unknown } } | undefined)?.seo?.noindex
+  return typeof v === 'boolean' ? v : undefined
 }
