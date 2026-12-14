@@ -13,6 +13,7 @@ import { logger } from '../logger.js'
 import { publishRank, rankOffsetMs, staleLowDeskStory } from './triage-order.js'
 import { capSlotWaitMs, dailyArticleCap, effectiveIntervalMin, isLookupTitle, QUOTA_EXTRA_PER_DAY } from './triage-rules.js'
 import { editorApproved, freshForApproved } from './pitch.js'
+import { editorIndex, resolveIndexable } from './index-optin.js'
 import { isTrendGapCluster, isTrendMarked } from '../ingest/trend-gap-mark.js'
 import { CARD_VERSION } from './card-version.js'
 import { HERO_BACKFILL_JOB, type HeroBackfillData } from './hero-backfill.js'
@@ -201,6 +202,8 @@ export async function finishGated(
   articleId: string,
   action: 'publish' | 'reject',
   deps: { payload: PayloadClient; socialQueue: Queue; redis: Redis; mediaQueue?: Queue; slotHeld?: boolean },
+  /** The editor opts this story into Google (T0 plan, 15 Dec 2026); only meaningful with action 'publish' */
+  index = false,
 ): Promise<boolean> {
   const raw = await deps.redis.hget(GATE_KEY, articleId)
   if (!raw) {
@@ -217,7 +220,7 @@ export async function finishGated(
     }
   }
   try {
-    return await finishGatedLocked(articleId, action, raw, deps)
+    return await finishGatedLocked(articleId, action, raw, deps, index)
   } finally {
     if (token) await releasePublishSlot(deps.redis, token)
   }
@@ -228,6 +231,7 @@ async function finishGatedLocked(
   action: 'publish' | 'reject',
   raw: string,
   deps: { payload: PayloadClient; socialQueue: Queue; redis: Redis; mediaQueue?: Queue },
+  index = false,
 ): Promise<boolean> {
   // Daily cap (5 Nov): an approved story waits in the gate instead of going out over the cap.
   const gated = JSON.parse(raw) as { priority?: string; triage?: { trendGap?: boolean } }
@@ -241,6 +245,12 @@ async function finishGatedLocked(
     const outcome = await releaseRejectedDraft(data.clusterId, deps.payload).catch(() => undefined)
     logger.info({ articleId, outcome }, 'editor rejected the story')
     return true
+  }
+  // The editor's index opt-in rides in the cluster triage (the media step and a retry both read it from there)
+  if (index) {
+    data.editorIndex = true
+    const c = await deps.payload.getCluster(data.clusterId).catch(() => null)
+    await deps.payload.patchCluster(data.clusterId, { triage: { ...((c?.triage as object | undefined) ?? {}), editorIndex: true } }).catch((e) => logger.warn({ err: e, articleId }, 'could not save the index opt-in on the cluster'))
   }
   // Approved text draft: make its image and cards now; the media step then publishes it
   if (!data.heroMediaId && deps.mediaQueue) {
@@ -353,6 +363,8 @@ export type PublishJobData = {
     heroFallback?: boolean
     /** CARD_VERSION the social cards were made under; missing = made before versioning, so they are remade */
     cardVersion?: number
+    /** The editor opted this story into Google when approving the gate draft (T0 plan, 15 Dec 2026) */
+    editorIndex?: boolean
 }
 type PublishDeps = {
   /** Remakes social cards made under older card rules (media.ts rerenderStaleCards); null keeps the old ones */
@@ -496,6 +508,10 @@ async function publishJob(data: PublishJobData, deps: PublishDeps, slot: { token
     }
   }
 
+  // T0 plan (15 Dec 2026): only an editor opt-in (pitch or gate approval) can make a story indexable, at most 5 a Pakistan day.
+  // Not opted in: nothing is sent and the endpoint leaves the saved flag alone (new stories are noindex).
+  const indexable = gated ? undefined : await resolveIndexable(Boolean(data.editorIndex || editorIndex(triage) || editorIndex(cluster.triage)), deps.payload, { clusterId: data.clusterId, articleId: data.articleId })
+
   let res: { id: string }
   try {
     res = await deps.payload.postArticle({
@@ -504,6 +520,7 @@ async function publishJob(data: PublishJobData, deps: PublishDeps, slot: { token
       category,
       priority: data.priority,
       isBreaking: data.priority === 'breaking',
+      ...(indexable === undefined ? {} : { indexable }),
       status: gated ? 'in_review' : 'published',
       heroMediaId,
       sources,

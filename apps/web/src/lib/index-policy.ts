@@ -38,6 +38,14 @@ export function pipelineNoindex(input: IndexInput, indexable: boolean | undefine
   return storyNoindex(input)
 }
 
+/**
+ * The `seo` group an article save writes. `noindex` is left OUT when undefined, so a save that says nothing about
+ * indexing never carries the key at all (the saved flag is preserved, whatever the Payload version does with undefined).
+ */
+export function seoSaveData(metaDescription: string | undefined, noindex: boolean | undefined): { metaDescription?: string; noindex?: boolean } {
+  return { ...(metaDescription ? { metaDescription } : {}), ...(noindex === undefined ? {} : { noindex }) }
+}
+
 export function countWords(markdown: string): number {
   return markdown.split(/\s+/).filter(Boolean).length
 }

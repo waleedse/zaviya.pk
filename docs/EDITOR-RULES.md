@@ -174,3 +174,21 @@ Number one target: 5,000+ page views a day FROM GOOGLE (now ~2). On 8 Dec the on
 5. **Pictures for Discover:** a real, licensed, credited photo at least 1200 px wide is first choice for demand stories (`photo:true` in reimage). Never a text card or logo as the hero.
 6. **Byline and dates:** every story keeps a named author/desk and a true updated time; when you add facts, add an `updates[]` line with the PKT time.
 7. **Journal** each demand approval as `T0 <time>: <query> -> <url> (new|updated)`, so the main SEO session can match it with Search Console a few days later.
+
+## 11. Indexable explainers (T0 plan, 15 Dec 2026)
+
+Every story the pipeline saves is `noindex` (SEO reset, 12 Dec). You may opt a few stories into Google when approving them. Only mark `index: true` when ALL four are true:
+
+1. **Original value:** the story has an original table, a calculation, or a summary of an official notice (not a rewrite of outlet copy).
+2. **Real Pakistani search:** a real search sits behind it (Google autocomplete or Trends PK; write the term in the approval note).
+3. **Every number verified** against the official source (notification, ministry or board page).
+4. **Tool page link in paragraph 1** with the keyword as anchor text (`/token-tax-punjab`, `/passport-fee-pakistan`, `/winter-vacations-2026-27`, `/results/...`; see section 10 point 4).
+
+Limits: **at most 5 indexable stories per Pakistan day.** The worker counts today's published articles with `seo.noindex` not true (leaked and hand-made pages count too); above 5 it sends `indexable:false` and the story stays noindex (logged). The thin-story checks (`storyNoindex`: desk, sources, 401+ words) still apply as the last gate, so a short or single-source story stays noindex even with the flag. Everything else stays noindex; do not flip `seo.noindex` by hand.
+
+How to set the flag (add `"index": true` to the decision you already send):
+
+- Pitch (story not written yet): `node ops/bin/payload.mjs POST /api/pipeline/pitches/<clusterId> '{"action":"write","index":true,"note":"<search term>"}'`
+- Gate draft (already written): `node ops/bin/payload.mjs POST /api/pipeline/gate/<articleId> '{"action":"publish","index":true}'`
+
+Leave `index` out for normal stories. Journal each one as `INDEX <time>: <keyword> -> <url>` and check it in Search Console after 3 days.

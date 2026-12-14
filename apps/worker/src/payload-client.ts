@@ -19,7 +19,7 @@ export interface PipelineSource {
 export interface WorkerCommand {
   id: string
   kind: 'write' | 'triage' | 'pause' | 'resume' | 'discover' | 'ingest' | 'gate' | 'pitch' | 'reimage'
-  payload: { clusterId?: string; articleId?: string; action?: 'publish' | 'reject' | 'write'; note?: string; brief?: string; photo?: boolean }
+  payload: { clusterId?: string; articleId?: string; action?: 'publish' | 'reject' | 'write'; note?: string; brief?: string; photo?: boolean; index?: boolean }
 }
 
 export interface SourceItemInput {

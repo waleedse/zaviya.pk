@@ -1,5 +1,5 @@
 import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
-import { countWords, pipelineNoindex } from '@/lib/index-policy'
+import { countWords, pipelineNoindex, seoSaveData } from '@/lib/index-policy'
 import type { PayloadRequest } from 'payload'
 import { z } from 'zod'
 import { CATEGORY_SLUGS, PRIORITIES } from '@zaviya/shared'
@@ -212,7 +212,7 @@ async function createOrUpdateArticle(req: PayloadRequest, body: z.infer<typeof p
             ...(en.bodyMarkdown.trim() ? { body: await markdownToLexical(req, en.bodyMarkdown) } : {}),
             ...(en.whatItMeans.trim() ? { whatItMeans: await markdownToLexical(req, en.whatItMeans) } : {}),
             faqs: en.faqs,
-            seo: { ...(en.metaDescription ? { metaDescription: en.metaDescription } : {}), noindex },
+            seo: seoSaveData(en.metaDescription, noindex),
           } as Partial<Article>
         : sharedData,
       draft: body.status !== 'published',
@@ -230,7 +230,7 @@ async function createOrUpdateArticle(req: PayloadRequest, body: z.infer<typeof p
       body: await markdownToLexical(req, en.bodyMarkdown),
       whatItMeans: await markdownToLexical(req, en.whatItMeans),
       faqs: en.faqs,
-      seo: { ...(en.metaDescription ? { metaDescription: en.metaDescription } : {}), noindex },
+      seo: seoSaveData(en.metaDescription, noindex),
       _status: body.status === 'published' ? ('published' as const) : ('draft' as const),
     }
     const created =
