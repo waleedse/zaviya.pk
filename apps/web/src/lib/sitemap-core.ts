@@ -3,6 +3,7 @@ import { CATEGORIES, DATA_PAGES } from '@zaviya/shared'
 import { PK_CITIES } from './prayer-times'
 import { vacationRegionPath, vacationsHubPath, VACATION_REGIONS } from './vacations'
 import { resultsPath } from './result-boards'
+import { REDIRECT_SOURCES } from './redirects'
 import { CORE_TOOL_LASTMOD, CORE_TOOL_PATHS, NAMAZ_SITEMAP_CITY_COUNT, URDU_SITEMAP_PATHS, urduIndexable } from './index-scope'
 
 export type SitemapEntry = MetadataRoute.Sitemap[number]
@@ -54,6 +55,7 @@ export function enforceSitemapPolicy(entries: SitemapEntry[]): SitemapEntry[] {
   for (const e of entries) {
     const path = e.url.replace(/^https?:\/\/[^/]+/, '') || '/'
     if ((path === '/ur' || path.startsWith('/ur/')) && !urduIndexable(path)) continue
+    if (REDIRECT_SOURCES.has(path)) continue
     if (seen.has(e.url)) continue
     seen.add(e.url)
     const langs = e.alternates?.languages as Record<string, string> | undefined

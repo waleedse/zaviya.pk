@@ -2,6 +2,7 @@ import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { PERMANENT_REDIRECTS } from './src/lib/redirects'
 import { HTML_CACHE_CONTROL, HTML_HEADER_SOURCE, PRICES_CACHE_CONTROL, PRICES_HEADER_SOURCES } from './src/lib/crawl-cache'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -39,21 +40,7 @@ const nextConfig: NextConfig = {
     ]
   },
   async redirects() {
-    return [
-      { source: '/sbp-policy-rate-pakistan', destination: '/sbp-policy-rate', permanent: true },
-      { source: '/aqi-today-pakistan', destination: '/aqi-pakistan', permanent: true },
-      { source: '/ur/aqi-today-pakistan', destination: '/ur/aqi-pakistan', permanent: true },
-      { source: '/zaviya-news', destination: '/about', permanent: true },
-      { source: '/ur/zaviya-news', destination: '/ur/about', permanent: true },
-      // One URL per query (11 Dec 2026): the two e-passport fee articles split 'e passport fee pakistan' with the fee tool page
-      // (GSC: 66 vs 58 impressions). A canonical/noindex is only a hint; a 301 hands their signals to the tool page.
-      { source: '/tech-telecom/e-passport-fee-in-pakistan', destination: '/passport-fee-pakistan', permanent: true },
-      { source: '/pakistan/pakistan-e-passport-fee-new-rates-validity-pages', destination: '/passport-fee-pakistan', permanent: true },
-      { source: '/tech-telecom/pakistan-e-passport-fee-new-rates-validity-pages', destination: '/passport-fee-pakistan', permanent: true },
-      // 12 Oct articles whose URL is the tool query itself, with October numbers (petrol Rs398, gold $4,206); noindexed, now 301.
-      { source: '/pakistan/petrol-price-in-pakistan-today', destination: '/petrol-price-today-pakistan', permanent: true },
-      { source: '/business/gold-rate-in-pakistan-today-spot-gold-4206', destination: '/gold-rate-today-pakistan', permanent: true },
-    ]
+    return PERMANENT_REDIRECTS.map((r) => ({ ...r, permanent: true }))
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
