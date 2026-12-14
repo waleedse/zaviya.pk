@@ -11,6 +11,7 @@ import {
   articleReadingTime,
   articleSlugUnique,
   keepArticleText,
+  keepSeoNoindex,
   keepHeroImage,
   ensurePublishedAt,
 } from '../hooks/articles'
@@ -145,7 +146,7 @@ export const Articles: CollectionConfig = {
         { name: 'metaDescription', type: 'textarea', localized: true },
         { name: 'ogImage', type: 'upload', relationTo: 'media' },
         { name: 'canonical', type: 'text', localized: true },
-        { name: 'noindex', type: 'checkbox', defaultValue: false },
+        { name: 'noindex', type: 'checkbox', defaultValue: false, hooks: { beforeValidate: [keepSeoNoindex] } },
         {
           name: 'gone',
           type: 'checkbox',

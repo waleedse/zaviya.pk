@@ -82,6 +82,8 @@ export async function decidePitch(
   action: 'write' | 'reject',
   deps: { payload: PayloadClient; writeQueue: Pick<Queue, 'add'>; redis: Redis; triageQueue?: Pick<Queue, 'add'> },
   note = '',
+  /** The editor opts this story into Google (T0 plan, 15 Dec 2026): forwarded as `indexable: true` when it is published, within the daily cap */
+  index = false,
 ): Promise<boolean> {
   const cluster = await deps.payload.getCluster(clusterId)
   const triage = (cluster.triage ?? {}) as Record<string, unknown>
@@ -105,7 +107,7 @@ export async function decidePitch(
   }
   await deps.payload.patchCluster(clusterId, {
     status: 'writing',
-    triage: { ...triage, codeOutcome: 'publish', editorApproved: true, editorApprovedAt: new Date().toISOString(), editorNote: note },
+    triage: { ...triage, codeOutcome: 'publish', editorApproved: true, editorApprovedAt: new Date().toISOString(), editorNote: note, ...(index ? { editorIndex: true } : {}) },
   })
   await deps.writeQueue.add('write', { clusterId }, { priority: triage.suggestedPriority === 'high' ? 2 : 3 })
   await deps.redis.set(PITCH_APPROVED_KEY, String(Date.now()))

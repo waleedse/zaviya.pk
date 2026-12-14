@@ -42,7 +42,7 @@ export async function handleCommand(runtime: WorkerRuntime, cmd: WorkerCommand):
       const articleId = String(cmd.payload?.articleId ?? '')
       const action = cmd.payload?.action === 'reject' ? 'reject' : 'publish'
       if (articleId) {
-        const done = await finishGated(articleId, action, { payload: runtime.payload, socialQueue: runtime.queues.social, redis: runtime.redis, mediaQueue: runtime.queues.media })
+        const done = await finishGated(articleId, action, { payload: runtime.payload, socialQueue: runtime.queues.social, redis: runtime.redis, mediaQueue: runtime.queues.media }, cmd.payload?.index === true)
         if (!done) logger.warn({ articleId }, 'gate command for a story that is not waiting')
       }
       break
@@ -50,7 +50,7 @@ export async function handleCommand(runtime: WorkerRuntime, cmd: WorkerCommand):
     case 'pitch': {
       if (clusterId) {
         const action = cmd.payload?.action === 'reject' ? 'reject' : 'write'
-        const done = await decidePitch(clusterId, action, { payload: runtime.payload, writeQueue: runtime.queues.write, redis: runtime.redis, triageQueue: runtime.queues.triage }, cmd.payload?.note ?? '')
+        const done = await decidePitch(clusterId, action, { payload: runtime.payload, writeQueue: runtime.queues.write, redis: runtime.redis, triageQueue: runtime.queues.triage }, cmd.payload?.note ?? '', cmd.payload?.index === true)
         if (!done) logger.warn({ clusterId }, 'pitch command for a story that is not waiting')
       }
       break

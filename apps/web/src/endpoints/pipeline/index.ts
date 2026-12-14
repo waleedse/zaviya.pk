@@ -1461,17 +1461,18 @@ const pipelineEndpoints: Endpoint[] = [
   },
   {
     // The editor decides on a pitch: write it (then image and publish follow on their own), or reject it.
+    // index:true = the editor opts this story into Google (T0 plan, 15 Dec 2026; max 5 a Pakistan day, docs/EDITOR-RULES.md section 11).
     path: '/pipeline/pitches/:id',
     method: 'post',
     handler: async (req) => {
       const denied = guard(req)
       if (denied) return denied
-      const parsed = await parseJson(req, z.object({ action: z.enum(['write', 'reject']), note: z.string().max(500).optional() }))
+      const parsed = await parseJson(req, z.object({ action: z.enum(['write', 'reject']), note: z.string().max(500).optional(), index: z.boolean().optional() }))
       if ('error' in parsed) return parsed.error
       const id = String(req.routeParams?.id ?? '')
       if (!/^\d+$/.test(id)) return json({ error: 'bad id' }, 400)
       await req.payload.db.drizzle.execute(
-        sql`INSERT INTO zaviya_commands (kind, payload, created_by) VALUES ('pitch', ${JSON.stringify({ clusterId: id, action: parsed.data.action, note: parsed.data.note ?? '' })}::jsonb, 'agent:editor')`,
+        sql`INSERT INTO zaviya_commands (kind, payload, created_by) VALUES ('pitch', ${JSON.stringify({ clusterId: id, action: parsed.data.action, note: parsed.data.note ?? '', ...(parsed.data.index === true ? { index: true } : {}) })}::jsonb, 'agent:editor')`,
       )
       // queued, not applied yet: the worker picks the command up on its next heartbeat (about a minute)
       return json({ ok: true, queued: true, clusterId: id, action: parsed.data.action })
@@ -1479,12 +1480,13 @@ const pipelineEndpoints: Endpoint[] = [
   },
   {
     // The editor decides: publish now, or reject (stays an unpublished draft). The worker carries it out.
+    // index:true (publish only) = opt this story into Google, same rules as the pitch.
     path: '/pipeline/gate/:id',
     method: 'post',
     handler: async (req) => {
       const denied = guard(req)
       if (denied) return denied
-      const parsed = await parseJson(req, z.object({ action: z.enum(['publish', 'reject']), note: z.string().max(500).optional() }))
+      const parsed = await parseJson(req, z.object({ action: z.enum(['publish', 'reject']), note: z.string().max(500).optional(), index: z.boolean().optional() }))
       if ('error' in parsed) return parsed.error
       const id = String(req.routeParams?.id ?? '')
       if (!/^\d+$/.test(id)) return json({ error: 'bad id' }, 400)
@@ -1492,7 +1494,7 @@ const pipelineEndpoints: Endpoint[] = [
         await req.payload.update({ collection: 'articles', id, data: { workflow: 'draft' }, draft: true, overrideAccess: true, req })
       }
       await req.payload.db.drizzle.execute(
-        sql`INSERT INTO zaviya_commands (kind, payload, created_by) VALUES ('gate', ${JSON.stringify({ articleId: id, action: parsed.data.action, note: parsed.data.note ?? '' })}::jsonb, 'agent:editor')`,
+        sql`INSERT INTO zaviya_commands (kind, payload, created_by) VALUES ('gate', ${JSON.stringify({ articleId: id, action: parsed.data.action, note: parsed.data.note ?? '', ...(parsed.data.index === true ? { index: true } : {}) })}::jsonb, 'agent:editor')`,
       )
       return json({ ok: true, id, action: parsed.data.action })
     },
