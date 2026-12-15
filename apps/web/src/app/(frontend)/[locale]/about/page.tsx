@@ -62,6 +62,8 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                 <p>زاویہ (Zaviya, zaviya.pk)، جسے زاویہ نیوز بھی کہا جاتا ہے، پاکستان کا ڈیجیٹل نیوز روم ہے۔ ہم پاکستان کی اہم خبریں، کاروبار، کرکٹ، ٹیکنالوجی، ملازمتیں اور سونے، ڈالر اور پیٹرول کے روزانہ ریٹ آسان زبان میں اردو اور انگریزی دونوں میں پیش کرتے ہیں۔</p>
                 <h2>ہمارا نیوز روم کیسے کام کرتا ہے</h2>
                 <p>ہم معتبر ذرائع سے خبریں اکٹھی کرتے ہیں، ہر خبر میں ذرائع کا حوالہ دیتے ہیں اور اشاعت سے پہلے حقائق کی جانچ کرتے ہیں۔ مصنوعی ذہانت مسودے میں مدد دیتی ہے، مگر حساس موضوعات پر انسانی ایڈیٹر کی نگرانی ضروری ہے۔ ہماری <a href={localePath(locale, '/p/editorial-policy')}>ادارتی پالیسی</a> اور <a href={localePath(locale, '/p/corrections')}>تصحیحات کی پالیسی</a> پڑھیں۔</p>
+                <h2>ادارہ</h2>
+                <p>زاویہ کی ملکیت اور انتظام <a href="https://onearktech.com" rel="noopener">ONE ARK TECH (SMC-PRIVATE) LIMITED</a> کے پاس ہے، جو سیکیورٹیز اینڈ ایکسچینج کمیشن آف پاکستان (SECP) میں 9 دسمبر 2026 کو اسلام آباد میں رجسٹرڈ ہوئی (کارپوریٹ یونیک آئیڈینٹیفکیشن نمبر 0371058)۔</p>
                 <h2>رابطہ</h2>
                 <p>عمومی رابطے کے لیے <a href="mailto:contact@zaviya.pk">contact@zaviya.pk</a> اور غلطی کی نشاندہی کے لیے <a href="mailto:corrections@zaviya.pk">corrections@zaviya.pk</a> پر لکھیں۔</p>
               </>
@@ -70,6 +72,8 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                 <p>Zaviya (zaviya.pk) is a Pakistani news and prices website. We cover the stories that matter to Pakistan (national news, business, cricket, technology and jobs) and track the prices people check every day: atta, sugar, eggs, chicken, LPG, petrol, gold, the dollar, bikes, cars and home appliances, in clear English and Urdu.</p>
                 <h2>How our newsroom works</h2>
                 <p>We gather news from trusted sources, cite them in every story and check the facts before publishing. AI helps with drafting, but sensitive stories always get a human editor. Read our <a href={localePath(locale, '/p/editorial-policy')}>editorial policy</a> and <a href={localePath(locale, '/p/corrections')}>corrections policy</a>.</p>
+                <h2>Who runs Zaviya</h2>
+                <p>Zaviya is owned and operated by <a href="https://onearktech.com" rel="noopener">ONE ARK TECH (SMC-PRIVATE) LIMITED</a>, a company registered with the Securities and Exchange Commission of Pakistan (SECP), incorporated in Islamabad on 9 December 2026 (Corporate Unique Identification No. 0371058).</p>
                 <h2>Contact us</h2>
                 <p>Write to <a href="mailto:contact@zaviya.pk">contact@zaviya.pk</a> for general enquiries, or <a href="mailto:corrections@zaviya.pk">corrections@zaviya.pk</a> to report a mistake.</p>
               </>
