@@ -27,6 +27,7 @@ import { SocialEmbeds } from '@/components/article/SocialEmbeds'
 import { SectionHeader } from '@/components/home/SectionHeader'
 import { KeyPoints } from '@/components/article/KeyPoints'
 import { ArticleBodyWithAds } from '@/components/article/ArticleBodyWithAds'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 import { WhatItMeans } from '@/components/article/WhatItMeans'
 import { LiveUpdates } from '@/components/article/LiveUpdates'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
@@ -239,6 +240,11 @@ export default async function ArticlePage({ params }: Props) {
               <SocialEmbeds embeds={article.embeds ?? []} locale={locale} />
               <LiveUpdates locale={locale} updates={article.updates} isLive={article.isLive} />
               <FAQAccordion faqs={article.faqs} locale={locale} />
+              <ZaviyaTvSlot
+                locale={locale}
+                path={publicPath}
+                hints={[article.title, article.category.slug, article.category.name, ...article.tags.map((tg) => tg.name)]}
+              />
               {article.corrections.map((c, i) => (
                 <p key={i} className="my-4 rounded-2xl bg-surface-2 p-4 text-sm">
                   <strong>{d.corrections}:</strong> {c.note}

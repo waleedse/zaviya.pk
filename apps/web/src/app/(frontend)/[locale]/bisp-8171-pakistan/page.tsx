@@ -7,6 +7,7 @@ import { parseLocale } from '@/lib/locale'
 import { search } from '@/lib/queries'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { BISP, OFFICIAL_LINKS, PROGRAMMES, REGISTRATION_GUIDES } from '@/lib/bisp-8171'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 1800
 
@@ -142,6 +143,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </ul>
         </section>
         <FAQAccordion faqs={FAQS} locale="en" />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/bisp-8171-pakistan')} hints={['bisp', '8171']} />
       </div>
     </div>
   )

@@ -7,6 +7,7 @@ import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { POLICY } from '@/lib/policy-rate'
 import { KIBOR_REFERENCE } from '@/lib/loan-emi'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 1800
 
@@ -81,6 +82,7 @@ export default async function LoanEmiPage({ params }: { params: Promise<{ locale
           </Link>
         </p>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/loan-emi-calculator-pakistan')} hints={['loan', 'emi', 'calculator']} />
       </div>
     </div>
   )

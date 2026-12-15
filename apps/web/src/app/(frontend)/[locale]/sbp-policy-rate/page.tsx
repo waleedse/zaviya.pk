@@ -5,6 +5,7 @@ import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { KIBOR, MPC_DATES_FY27, nextMpc, POLICY } from '@/lib/policy-rate'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 1800
 
@@ -172,6 +173,7 @@ export default async function SbpPolicyRatePage({ params }: { params: Promise<{ 
           </p>
         </section>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/sbp-policy-rate')} hints={['sbp', 'policy']} />
       </div>
     </div>
   )

@@ -5,6 +5,7 @@ import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { formatRs, PRIZE_BOND_DRAWS_2026, upcomingDraws } from '@/lib/prize-bonds'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 3600
 
@@ -142,6 +143,7 @@ export default async function PrizeBondSchedulePage({ params }: { params: Promis
           </p>
         </section>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/prize-bond-schedule')} hints={['prize', 'bond', 'schedule']} />
       </div>
     </div>
   )

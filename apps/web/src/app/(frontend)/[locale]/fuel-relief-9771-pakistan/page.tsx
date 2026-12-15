@@ -7,6 +7,7 @@ import { localePath } from '@/lib/i18n'
 import { getRatesTicker } from '@/lib/queries'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { PROVINCES, RELIEF, SOURCES, netPetrolPrice } from '@/lib/fuel-relief'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 3600
 
@@ -218,6 +219,7 @@ export default async function FuelReliefPage({ params }: { params: Promise<{ loc
           <p className="mt-3 text-sm text-fg-muted">{isUr ? 'ہم درخواست نہیں لیتے۔ ہر مرحلہ آپ کے SMS اور 9771 کے درمیان ہوتا ہے۔' : 'Zaviya does not take applications. Every step is between your SMS and 9771.'}</p>
         </section>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/fuel-relief-9771-pakistan')} hints={['fuel', 'relief', '9771']} />
       </div>
     </div>
   )

@@ -7,6 +7,7 @@ import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { AGE_FEES, CNIC, CNIC_FEES, NICOP_FEES, cnicFee, rsOrDash } from '@/lib/cnic-fees'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 86400
 
@@ -207,6 +208,7 @@ export default async function CnicFeePage({ params }: { params: Promise<{ locale
           </p>
         </section>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/cnic-fee-pakistan')} hints={['cnic']} />
       </div>
     </div>
   )

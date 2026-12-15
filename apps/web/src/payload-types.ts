@@ -94,6 +94,7 @@ export interface Config {
     'result-exams': ResultExam;
     'vacation-notices': VacationNotice;
     'school-closures': SchoolClosure;
+    'youtube-videos': YoutubeVideo;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -128,6 +129,7 @@ export interface Config {
     'result-exams': ResultExamsSelect<false> | ResultExamsSelect<true>;
     'vacation-notices': VacationNoticesSelect<false> | VacationNoticesSelect<true>;
     'school-closures': SchoolClosuresSelect<false> | SchoolClosuresSelect<true>;
+    'youtube-videos': YoutubeVideosSelect<false> | YoutubeVideosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -371,7 +373,13 @@ export interface Article {
     ogImage?: (number | null) | Media;
     canonical?: string | null;
     noindex?: boolean | null;
+    /**
+     * Removed for good: the URL answers 410 Gone and the story is out of every list, sitemap and search (SEO reset, 12 Dec 2026).
+     */
     gone?: boolean | null;
+    /**
+     * Set by scripts/seo-prune.ts when the prune changed this story. Feeds /removed-sitemap.xml for 21 days.
+     */
     prunedAt?: string | null;
   };
   ai?: {
@@ -1179,6 +1187,43 @@ export interface SchoolClosure {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "youtube-videos".
+ */
+export interface YoutubeVideo {
+  id: number;
+  /**
+   * The 11-character id after watch?v=
+   */
+  videoId: string;
+  /**
+   * Optional: replaces the YouTube title on the site
+   */
+  title?: string | null;
+  /**
+   * Untick to hide this video on the site
+   */
+  active?: boolean | null;
+  /**
+   * Pinned videos are picked first
+   */
+  pinned?: boolean | null;
+  /**
+   * Force-hide: this is a Short
+   */
+  isShort?: boolean | null;
+  /**
+   * Show even if the automatic check calls it a Short
+   */
+  notShort?: boolean | null;
+  /**
+   * Comma separated topic tags, e.g. saudi, middle-east, pakistan, history
+   */
+  tags?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1308,6 +1353,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'school-closures';
         value: number | SchoolClosure;
+      } | null)
+    | ({
+        relationTo: 'youtube-videos';
+        value: number | YoutubeVideo;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -2060,6 +2109,21 @@ export interface SchoolClosuresSelect<T extends boolean = true> {
   sourceUrl?: T;
   sourceNote?: T;
   notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "youtube-videos_select".
+ */
+export interface YoutubeVideosSelect<T extends boolean = true> {
+  videoId?: T;
+  title?: T;
+  active?: T;
+  pinned?: T;
+  isShort?: T;
+  notShort?: T;
+  tags?: T;
   updatedAt?: T;
   createdAt?: T;
 }

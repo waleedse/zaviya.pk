@@ -116,10 +116,14 @@ export async function recordPageview(row: {
   `)
 }
 
-export const SHARE_CHANNELS = ['whatsapp', 'facebook', 'x', 'copy', 'native', 'picture', 'preferred_source'] as const
+export const SHARE_CHANNELS = ['whatsapp', 'facebook', 'x', 'copy', 'native', 'picture', 'preferred_source', 'youtube_video'] as const
 
-/** Share buttons log as '<channel>-share'; the preferred-source prompt (ZAV-241) logs as 'preferred_source_click'. */
+/**
+ * Share buttons log as '<channel>-share'; the preferred-source prompt (ZAV-241) logs as 'preferred_source_click' and a click on a
+ * Zaviya TV video card as 'youtube_video_click'.
+ */
 export function shareSource(channel: string): string {
+  if (channel === 'youtube_video') return 'youtube_video_click'
   return channel === 'preferred_source' ? 'preferred_source_click' : channel + '-share'
 }
 
