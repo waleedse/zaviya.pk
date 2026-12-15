@@ -234,6 +234,8 @@ export function organizationJsonLd() {
     alternateName: [...SITE.brandAlternateNames],
     description: 'Zaviya (zaviya.pk) is a Pakistani digital newsroom publishing the latest Pakistan news, business, cricket, jobs and daily gold, dollar and petrol rates in English and Urdu.',
     foundingDate: '2026',
+    // Legal owner (SECP-registered company, Waleed 15 Dec 2026)
+    parentOrganization: { '@type': 'Organization', name: 'ONE ARK TECH (SMC-PRIVATE) LIMITED', legalName: 'ONE ARK TECH (SMC-PRIVATE) LIMITED', address: { '@type': 'PostalAddress', addressCountry: 'PK' } },
     areaServed: { '@type': 'Country', name: 'Pakistan' },
     inLanguage: ['en', 'ur'],
     logo: { '@type': 'ImageObject', url: logoUrl(), width: 512, height: 512 },
