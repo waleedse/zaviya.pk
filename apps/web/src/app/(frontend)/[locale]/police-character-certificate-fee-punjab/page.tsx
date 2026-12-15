@@ -7,6 +7,7 @@ import { localePath } from '@/lib/i18n'
 import { parseLocale } from '@/lib/locale'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { PKM, REQUIRED_DOCUMENTS, SOURCES, STEPS, UPDATED, rs } from '@/lib/police-character-certificate'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 86400
 
@@ -162,6 +163,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </p>
         </section>
         <FAQAccordion faqs={FAQS} locale="en" />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/police-character-certificate-fee-punjab')} hints={['police', 'character', 'certificate', 'punjab']} />
       </div>
     </div>
   )

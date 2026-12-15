@@ -7,6 +7,7 @@ import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { COURIER, DLIMS, DUPLICATE, LEARNER_FEE, REGULAR, RENEWAL, regular, rs } from '@/lib/dl-fees-punjab'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 86400
 
@@ -183,6 +184,7 @@ export default async function DlFeePunjabPage({ params }: { params: Promise<{ lo
           </p>
         </section>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/driving-licence-fee-punjab')} hints={['driving', 'licence', 'punjab']} />
       </div>
     </div>
   )

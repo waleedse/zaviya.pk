@@ -6,6 +6,7 @@ import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { ATL } from '@/lib/atl-check'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 86400
 
@@ -139,6 +140,7 @@ export default async function AtlPage({ params }: { params: Promise<{ locale: st
           .
         </p>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/atl-filer-status-check-pakistan')} hints={['atl', 'filer', 'status', 'check']} />
       </div>
     </div>
   )

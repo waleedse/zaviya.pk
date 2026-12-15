@@ -5,6 +5,7 @@ import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { aqiBand, getCityAqi, isAqiStale } from '@/lib/aqi'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 1800
 
@@ -137,6 +138,7 @@ export default async function AqiPage({ params }: { params: Promise<{ locale: st
           </Link>
         </p>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/aqi-pakistan')} hints={['aqi']} />
       </div>
     </div>
   )

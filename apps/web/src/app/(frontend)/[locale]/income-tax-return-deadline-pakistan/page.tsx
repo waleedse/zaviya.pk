@@ -5,6 +5,7 @@ import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { DEADLINE, daysToDeadline, SOURCES } from '@/lib/tax-return-deadline'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 1800
 
@@ -160,6 +161,7 @@ export default async function TaxReturnDeadlinePage({ params }: { params: Promis
           </ul>
         </section>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/income-tax-return-deadline-pakistan')} hints={['income', 'tax', 'return', 'deadline']} />
       </div>
     </div>
   )

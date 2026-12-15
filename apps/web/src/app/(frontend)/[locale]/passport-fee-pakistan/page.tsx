@@ -8,6 +8,7 @@ import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { DELIVERY, FEES, PASSPORT, SOURCES, rs } from '@/lib/passport-fees'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 86400
 
@@ -216,6 +217,7 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
           </ul>
         </section>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/passport-fee-pakistan')} hints={['passport']} />
       </div>
     </div>
   )

@@ -13,6 +13,7 @@ import * as migration_20261126_120000_product_pages from './20261126_120000_prod
 import * as migration_20261202_220000_results_watch from './20261202_220000_results_watch';
 import * as migration_20261205_130000_offers_title_trgm from './20261205_130000_offers_title_trgm';
 import * as migration_20261212_200000_seo_gone from './20261212_200000_seo_gone';
+import * as migration_20261215_120000_youtube_videos from './20261215_120000_youtube_videos';
 import * as migration_20261122_010000_search_rules_version from './20261122_010000_search_rules_version';
 import * as migration_20261121_230000_search_recategorize from './20261121_230000_search_recategorize';
 import * as migration_20261121_210000_search_category from './20261121_210000_search_category';
@@ -125,5 +126,10 @@ export const migrations = [
     up: migration_20261212_200000_seo_gone.up,
     down: migration_20261212_200000_seo_gone.down,
     name: '20261212_200000_seo_gone',
+  },
+  {
+    up: migration_20261215_120000_youtube_videos.up,
+    down: migration_20261215_120000_youtube_videos.down,
+    name: '20261215_120000_youtube_videos',
   },
 ];

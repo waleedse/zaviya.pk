@@ -7,6 +7,7 @@ import { localePath } from '@/lib/i18n'
 import { parseLocale } from '@/lib/locale'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { APPLY_STEPS, DOCUMENT_TYPES, HEC, HEC_STAGES, NOT_ATTESTED, REQUIREMENTS, SOURCES, UPDATED, rs } from '@/lib/hec-attestation'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 86400
 
@@ -176,6 +177,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </p>
         </section>
         <FAQAccordion faqs={FAQS} locale="en" />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/hec-degree-attestation-fee')} hints={['hec', 'degree', 'attestation']} />
       </div>
     </div>
   )

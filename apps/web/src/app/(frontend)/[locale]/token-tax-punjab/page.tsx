@@ -7,6 +7,7 @@ import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { BIKE_REGISTRATION, CAR_ROWS, MODEL_PRICES_ON, MODEL_ROWS, PRICE_SOURCES, TOKEN, TRANSFER_FEE, modelTokenTax, rs, ruleRowFor, tokenTax } from '@/lib/token-tax-punjab'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 86400
 
@@ -261,6 +262,7 @@ export default async function TokenTaxPunjabPage({ params }: { params: Promise<{
           </p>
         </section>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/token-tax-punjab')} hints={['token', 'tax', 'punjab']} />
       </div>
     </div>
   )

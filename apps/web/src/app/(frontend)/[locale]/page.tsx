@@ -17,6 +17,7 @@ import { Slider } from '@/components/home/Slider'
 import { TOOLS } from '@/components/home/tools'
 import { NewsletterCTA } from '@/components/marketing/NewsletterCTA'
 import { WhatsAppCTA } from '@/components/marketing/WhatsAppCTA'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 import { NamazWidget } from '@/components/namaz/NamazWidget'
 import { PreferredSourcePrompt } from '@/components/marketing/PreferredSourcePrompt'
 import { getCategoryFeed, getFrontPagePlan, getHomeFeed, getLatestLinks, getRatesTicker, getTopStories, getTrendingTags, getUpcoming } from '@/lib/queries'
@@ -388,6 +389,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       <PricesBand locale={locale} />
+
+      <div className="container-wide">
+        <ZaviyaTvSlot locale={locale} path={locale === 'ur' ? '/ur' : '/'} count={2} />
+      </div>
 
       {/* ── Sections, in the editor's order. The namaz band runs edge to edge. ── */}
       {plan.order.map((key, i) =>

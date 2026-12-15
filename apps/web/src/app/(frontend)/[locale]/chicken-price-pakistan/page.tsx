@@ -5,6 +5,7 @@ import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { CHICKEN, CITIES, SOURCES, TREND, change, rsKg } from '@/lib/chicken-price'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 3600
 
@@ -180,6 +181,7 @@ export default async function ChickenPricePage({ params }: { params: Promise<{ l
           </ul>
         </section>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/chicken-price-pakistan')} hints={['chicken', 'price']} />
       </div>
     </div>
   )

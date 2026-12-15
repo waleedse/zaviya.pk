@@ -7,6 +7,7 @@ import { localePath } from '@/lib/i18n'
 import { pickGulfRates } from '@/lib/gulf-rates'
 import { getDataPage } from '@/lib/queries'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
+import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 900
 
@@ -119,6 +120,7 @@ export default async function GulfRatesPage({ params }: { params: Promise<{ loca
           </p>
         </section>
         <FAQAccordion faqs={faqs} locale={locale} />
+        <ZaviyaTvSlot locale={locale} path={localePath(locale, '/riyal-dirham-rate-pakistan')} hints={['riyal', 'dirham']} />
       </div>
     </div>
   )
