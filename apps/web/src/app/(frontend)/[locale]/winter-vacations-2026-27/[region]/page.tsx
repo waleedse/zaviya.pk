@@ -22,10 +22,10 @@ export async function generateMetadata({ params }: Props) {
   const short = r.slug === 'kp' ? 'KPK' : r.name
   const day = (d: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${d}T12:00:00Z`))
   // 8 Dec 2026 SEO audit: titles were 75-88 chars (cut in Google). Keyword first ("winter vacation islamabad 2026", "winter vacation kpk 2026"),
-  // then the answer when notified, all within ~60 chars.
+  // then the answer when notified, all within ~60 chars. 16 Dec: say 'Reported' until the official notice is in (Islamabad title said 'Notified' on a press report).
   const title =
     v && v.status !== 'not_announced' && v.startDate && v.endDate
-      ? `Winter Vacation ${short} 2026: ${day(v.startDate)} to ${day(v.endDate)} (Notified)`
+      ? `Winter Vacation ${short} 2026: ${day(v.startDate)} to ${day(v.endDate)} (${v.status === 'notified' ? 'Notified' : 'Reported'})`
       : `Winter Vacation ${short} 2026: Dates and Notification Status`
   return buildPageMetadata({
     locale: 'en',
