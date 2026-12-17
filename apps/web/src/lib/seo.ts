@@ -321,6 +321,18 @@ export function dataPageJsonLd(page: { title: string; intro?: string | null; upd
   }
 }
 
+/**
+ * 16 Dec 2026 (Google 'Article structured data' author best practices): Person for people, Organization for
+ * organizations, and author.url to a page about them. The fallback 'Zaviya Desk' is our newsroom, not a person,
+ * so it is the Zaviya Organization (same @id as the site's Organization) with url /about.
+ */
+export function newsArticleAuthor(author: { slug: string; name: string }, locale: Locale) {
+  if (author.slug === 'zaviya-desk') {
+    return { '@type': 'Organization', '@id': organizationId(), name: SITE.brandName, url: absoluteUrl(locale === 'ur' ? '/ur/about' : '/about') }
+  }
+  return { '@type': 'Person', name: author.name, url: absoluteUrl(`${locale === 'ur' ? '/ur' : ''}/author/${author.slug}`) }
+}
+
 export function newsArticleJsonLd(article: ArticleFull, locale: Locale) {
   const path = article.href.replace(/^\/ur/, '') || article.href
   return {
@@ -337,10 +349,7 @@ export function newsArticleJsonLd(article: ArticleFull, locale: Locale) {
     dateModified: article.updatedAt ?? article.publishedAt,
     ...(articleKeywords(article).length ? { keywords: articleKeywords(article).join(', ') } : {}),
     articleSection: article.category.name,
-    author: {
-      '@type': 'Person',
-      name: article.author.name,
-    },
+    author: newsArticleAuthor(article.author, locale),
     publisher: {
       '@type': 'Organization',
       name: SITE.brandName,
