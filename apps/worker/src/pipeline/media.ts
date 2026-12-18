@@ -15,6 +15,7 @@ import { GeminiImageResultSchema } from '@zaviya/shared'
 import type { BridgeServer } from '../bridge/server.js'
 import { generateHeroViaWorkersAI, fluxPrompt, geminiPrompt, zimagePrompt } from './flux.js'
 import { editorApproved } from './pitch.js'
+import { findSourcePhoto, type SourcePhoto } from './source-photo.js'
 
 export type { SocialCardRenderInput } from './social-card.js'
 export { renderSocialCard, renderSocialCardSet } from './social-card.js'
@@ -267,6 +268,10 @@ export async function processMediaJob(
   const realHero = await findHeroImage({ title: data.write.en.title, dek: data.write.en.dek, brief, tags: data.write.en.tags }).catch(() => null)
   if (realHero) logger.info({ clusterId: data.clusterId, ...realHero.meta }, `hero: real photo from ${realHero.meta.provider === 'openverse' ? 'Openverse' : 'Wikimedia Commons'}`)
 
+  // 1b. The real photo from the source article (owner decision 19 Dec 2026), credited to the outlet. Goes first for the hero.
+  const sourcePhoto: SourcePhoto | null = deps.env.SOURCE_PHOTO_HERO && cluster?.items?.length ? await findSourcePhoto(cluster.items).catch(() => null) : null
+  if (sourcePhoto) logger.info({ clusterId: data.clusterId, outlet: sourcePhoto.outlet, imageUrl: sourcePhoto.imageUrl, w: sourcePhoto.width, h: sourcePhoto.height }, 'hero: real photo from the source article')
+
   // 2. Off by default since 13 Nov 2026 (AI_HERO_IMAGES): a generic AI illustration (Gemini web is free so it goes first; FLUX on Workers AI is paid and the fallback).
   //    The prompt forbids real people, events, elections, disasters and specific buildings (fluxPrompt). Breaking news cannot wait for Gemini.
   const flux = async () => generateHeroViaWorkersAI(brief, { ...fluxCreds(deps.env), clusterId: data.clusterId })
@@ -288,7 +293,9 @@ export async function processMediaJob(
   const m3 = async () => generateViaComfy(zimagePrompt(brief), { url: deps.env.COMFY_URL, clusterId: data.clusterId })
   const fluxFirst = data.priority === 'breaking' || deps.env.IMAGE_SOURCE === 'flux'
   const aiAllowed = Boolean(deps.env.AI_HERO_IMAGES)
-  const blob: Blob | null = realHero
+  const blob: Blob | null = sourcePhoto
+    ? new Blob([new Uint8Array(sourcePhoto.bytes)], { type: sourcePhoto.mime })
+    : realHero
     ? new Blob([new Uint8Array(realHero.bytes)], { type: realHero.mime })
     : !aiAllowed
       ? null
@@ -301,7 +308,7 @@ export async function processMediaJob(
         : ((await gemini()) ?? (await m3()) ?? (await flux()))
   // No illustration yet: hold the story and retry. A story is never dropped for a missing image (ZAV-299): after the
   // last try it goes out with the branded Zaviya card as its hero, and a backfill job swaps in the Gemini image later.
-  // Source-site photos are never reused (copyright), so there is no og:image step.
+  // Source-article photos come first (SOURCE_PHOTO_HERO, step 1b); AI and the branded card are the fallback.
   const heroFallback = !blob
   // Without AI heroes there is nothing to wait for: no real photo means the branded card now, and the backfill job keeps looking for a photo.
   if (!blob && aiAllowed && deps.env.REQUIRE_HERO_IMAGE) {
@@ -319,7 +326,7 @@ export async function processMediaJob(
     try {
       const uploaded = await deps.payload.uploadMedia(blob, {
         alt: data.write.en.altText?.trim() || data.write.en.title,
-        ...(realHero ? heroMediaMeta(realHero) : AI_MEDIA),
+        ...(sourcePhoto ? { license: 'handout', isAiGenerated: false, credit: sourcePhoto.credit } : realHero ? heroMediaMeta(realHero) : AI_MEDIA),
         filename: data.write.en.slug,
       })
       heroMediaId = uploaded.id
@@ -332,7 +339,7 @@ export async function processMediaJob(
   const cards = await renderStoryCards({ clusterId: data.clusterId, write: data.write, category, priority: data.priority, realHero }, deps)
   socialMediaUrls.push(...cards.urls)
   if (!heroMediaId && cards.ogId) heroMediaId = cards.ogId
-  logger.info({ clusterId: data.clusterId, heroPath: realHero ? (realHero.meta.provider === 'openverse' ? 'openverse-photo' : 'real-photo') : blob ? 'ai-image' : heroMediaId ? 'branded-card-fallback' : 'none' }, 'hero image path')
+  logger.info({ clusterId: data.clusterId, heroPath: sourcePhoto ? 'source-photo' : realHero ? (realHero.meta.provider === 'openverse' ? 'openverse-photo' : 'real-photo') : blob ? 'ai-image' : heroMediaId ? 'branded-card-fallback' : 'none' }, 'hero image path')
 
   await deps.publishQueue.add(
     'publish',
