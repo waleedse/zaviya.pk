@@ -82,6 +82,8 @@ const envSchema = z.object({
   GEMINI_WEB_ACCOUNT: optionalStr,
   /** AI illustrations as article heroes (Gemini/FLUX/Z-Image). Off since 13 Nov 2026: heroes are real photos (Commons, then Openverse), else the branded card. The media agent code stays for explainer videos. */
   AI_HERO_IMAGES: z.preprocess((v) => (typeof v === 'boolean' ? v : v === undefined || v === '' ? false : v === 'true' || v === '1'), z.boolean()).default(false),
+  /** News hero = the real photo from the source article (og:image), credited to the outlet; AI/card only as fallback. Owner decision 19 Dec 2026. Default on. */
+  SOURCE_PHOTO_HERO: z.preprocess((v) => (typeof v === 'boolean' ? v : v === undefined || v === '' ? true : v === 'true' || v === '1'), z.boolean()).default(true),
   /** Never publish with only the branded text card: wait for a real Gemini illustration (default on) */
   REQUIRE_HERO_IMAGE: z.preprocess((v) => (typeof v === 'boolean' ? v : v === undefined || v === '' ? true : v === 'true' || v === '1'), z.boolean()).default(true),
   /** How often to retry the image before giving up (retries are 15 min apart) */
