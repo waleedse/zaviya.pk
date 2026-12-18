@@ -149,3 +149,26 @@ describe('evening announcement without a date (4 Dec 2026 22:06 PKT: petrol Rs31
     expect(isFuelRoundup('Petrol rises Rs2 to Rs313 per litre, diesel cut by Rs1 to Rs341 for three days - Profit')).toBe(false)
   })
 })
+
+describe('fuel agreement window (18 Dec 2026: next-morning restatement must not break the agreement)', () => {
+  it('diesel Rs314 announced 17 Dec evening wins over the older Rs315 on 18 Dec', () => {
+    const z = (s: string) => Date.parse(s)
+    const undated = [
+      { value: 315, outlet: 'Daily Pakistan', at: z('2026-12-16T17:14:00Z') },
+      { value: 315, outlet: 'Hamariweb.com', at: z('2026-12-17T04:37:00Z') },
+      { value: 315, outlet: 'Auto Power', at: z('2026-12-17T06:49:00Z') },
+      { value: 314, outlet: 'UrduPoint', at: z('2026-12-17T17:10:00Z') },
+      { value: 314, outlet: 'Pakistan Observer', at: z('2026-12-17T17:45:00Z') },
+      { value: 314, outlet: 'NewzTodays', at: z('2026-12-17T18:38:00Z') },
+      { value: 314, outlet: 'Pkrevenue.com', at: z('2026-12-17T22:14:00Z') },
+      { value: 314, outlet: 'Hamariweb.com', at: z('2026-12-18T04:32:00Z') },
+    ]
+    const dated = [{ value: 315, from: '2026-12-17', outlet: 'Pakistan Today', at: z('2026-12-16T17:24:00Z') }]
+    const now = z('2026-12-18T06:33:00Z')
+    expect(agreedWithDay(undated)).toEqual({ value: 314, from: '2026-12-18' })
+    expect(pickFuel(datedFuel(dated, now, undated), agreedWithDay(undated), now).current).toBe(314)
+    // before midnight it is still tomorrow's price
+    const eve = z('2026-12-17T18:00:00Z')
+    expect(pickFuel(datedFuel(dated, eve, undated.filter((u) => u.at <= eve)), agreedWithDay(undated.filter((u) => u.at <= eve)), eve)).toEqual({ current: 315, next: { value: 314, from: '2026-12-18' } })
+  })
+})

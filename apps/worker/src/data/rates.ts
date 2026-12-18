@@ -125,22 +125,34 @@ export function extractFuelPrices(text: string): { petrol?: number; hsd?: number
  * Of the numbers that 2+ outlets agree on, take the one whose newest report is the most recent (ties: more outlets).
  */
 export function latestAgreedValue(values: { value: number; outlet: string; at: number }[]): number | null {
-  // 5 Dec 2026: PakWheels' "weekly trend: petrol at Rs311" (12:54) and Auto Power's midnight Rs311 (00:12) counted as
-  // two outlets agreeing, so an old price became "announced from 6 December". Outlets only agree when their reports are
-  // within 6 hours of that value's newest report (a real announcement is carried by several outlets within hours).
-  const newestOf = new Map<number, number>()
-  for (const v of values) newestOf.set(v.value, Math.max(newestOf.get(v.value) ?? 0, v.at))
-  const by = new Map<number, { outlets: Set<string>; newest: number }>()
-  for (const v of values) {
-    const newest = newestOf.get(v.value)!
-    const e = by.get(v.value) ?? { outlets: new Set<string>(), newest }
-    if (v.at >= newest - 6 * 3_600_000) e.outlets.add(v.outlet)
-    by.set(v.value, e)
+  return latestAgreement(values)?.value ?? null
+}
+
+/**
+ * The agreeing group behind latestAgreedValue: for each value, the largest set of different outlets whose reports fall
+ * within 6 hours of each other. 5 Dec 2026: PakWheels' weekly "Rs311" (12:54) and Auto Power's midnight "Rs311" (00:12)
+ * are 12 h apart, so they do not agree. 18 Dec 2026: diesel Rs314 had 4 outlets within an hour of the 17 Dec 22:10 PKT
+ * announcement, but Hamariweb restated it at 09:32 the next morning; anchoring the 6 h window on that newest report left
+ * one outlet, 314 lost to the older 315 and the page showed diesel Rs315 (petrol also flipped 301 -> 306 for a run).
+ */
+export function latestAgreement(
+  values: { value: number; outlet: string; at: number }[],
+): { value: number; start: number; newest: number; outlets: number } | null {
+  const W = 6 * 3_600_000
+  const groups: { value: number; start: number; newest: number; outlets: number }[] = []
+  for (const value of new Set(values.map((v) => v.value))) {
+    const reps = values.filter((v) => v.value === value).sort((a, b) => a.at - b.at)
+    let best: { start: number; outlets: number } | null = null
+    for (const first of reps) {
+      const inWin = reps.filter((r) => r.at >= first.at && r.at <= first.at + W)
+      const outlets = new Set(inWin.map((r) => r.outlet)).size
+      if (!best || outlets > best.outlets) best = { start: first.at, outlets }
+    }
+    if (best && best.outlets >= 2) groups.push({ value, start: best.start, newest: reps[reps.length - 1]!.at, outlets: best.outlets })
   }
   // a report counts as "newest" only to the hour, so two outlets an hour apart do not flip the answer
-  const ok = [...by.entries()].filter(([, e]) => e.outlets.size >= 2)
-  ok.sort((a, b) => Math.floor(b[1].newest / 3_600_000) - Math.floor(a[1].newest / 3_600_000) || b[1].outlets.size - a[1].outlets.size)
-  return ok[0]?.[0] ?? null
+  groups.sort((a, b) => Math.floor(b.newest / 3_600_000) - Math.floor(a.newest / 3_600_000) || b.outlets - a.outlets)
+  return groups[0] ?? null
 }
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
@@ -208,9 +220,11 @@ export function datedFuel(
  * (4 Dec 2026, 22:06 PKT: petrol Rs313, diesel Rs341) and apply from the next midnight; a morning report is that day's.
  */
 export function agreedWithDay(values: { value: number; outlet: string; at: number }[]): { value: number; from: string } | null {
-  const value = latestAgreedValue(values)
-  if (value === null) return null
-  const at = Math.min(...values.filter((v) => v.value === value).map((v) => v.at).filter((t, _, all) => t >= Math.max(...all) - 6 * 3_600_000))
+  const g = latestAgreement(values)
+  if (!g) return null
+  const value = g.value
+  // the day follows the first report of the agreeing group (the announcement), not a next-morning restatement
+  const at = g.start
   const pkt = new Date(at + 5 * 3_600_000)
   const from = pkt.getUTCHours() >= 12 ? pktDay(at + 24 * 3_600_000) : pktDay(at)
   return { value, from }
