@@ -5,7 +5,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { englishOnly } from '@/lib/english-only'
 import { localePath } from '@/lib/i18n'
 import { parseLocale } from '@/lib/locale'
-import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
+import { breadcrumbJsonLd, buildPageMetadata, dataPageJsonLd, faqJsonLd } from '@/lib/seo'
 import { PKM, REQUIRED_DOCUMENTS, SOURCES, STEPS, UPDATED, rs } from '@/lib/police-character-certificate'
 import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
@@ -47,6 +47,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             { name: 'Police character certificate fee Punjab', url: localePath('en', PATH) },
           ]),
           faqJsonLd(FAQS),
+          // 18 Dec 2026: same day as the visible "Updated" line (Google: dates on the page and in structured data agree)
+          dataPageJsonLd({ title: 'Police character certificate fee in Punjab 2026', intro: `Police character certificate fee in Punjab 2026: ${fee}, from the Punjab Khidmat Markaz page.`, updatedAt: UPDATED }, PATH, 'en'),
         ]}
       />
       <section className="border-b border-border bg-surface py-8 md:py-12">
