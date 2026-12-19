@@ -38,6 +38,14 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     items: [
       { path: '/results/matric-supplementary-result-2026', en: 'Matric supplementary result 2026 date', ur: 'میٹرک سپلیمنٹری رزلٹ 2026' },
       { path: '/results', en: 'Board results 2026', ur: 'بورڈ کے نتائج' },
+      { path: '/results/bise-lahore/class-9', en: 'BISE Lahore 9th class result', ur: 'لاہور بورڈ نویں جماعت رزلٹ' },
+      { path: '/results/bise-lahore/class-10', en: 'BISE Lahore matric result', ur: 'لاہور بورڈ میٹرک رزلٹ' },
+      { path: '/results/bise-gujranwala/class-9', en: 'BISE Gujranwala 9th class result', ur: 'گوجرانوالہ بورڈ نویں جماعت رزلٹ' },
+      { path: '/results/bise-gujranwala/class-10', en: 'BISE Gujranwala matric result', ur: 'گوجرانوالہ بورڈ میٹرک رزلٹ' },
+      { path: '/results/bise-sargodha/class-10', en: 'BISE Sargodha matric result', ur: 'سرگودھا بورڈ میٹرک رزلٹ' },
+      { path: '/results/bise-sahiwal/class-9', en: 'BISE Sahiwal 9th class result', ur: 'ساہیوال بورڈ نویں جماعت رزلٹ' },
+      { path: '/results/bise-dg-khan/class-9', en: 'BISE DG Khan 9th class result', ur: 'ڈی جی خان بورڈ نویں جماعت رزلٹ' },
+      { path: '/results/fbise/class-9', en: 'FBISE 9th class result', ur: 'فیڈرل بورڈ نویں جماعت رزلٹ' },
       { path: '/education-jobs', en: 'Jobs and admissions', ur: 'ملازمتیں اور داخلے' },
       { path: '/namaz-timings', en: 'Namaz timings', ur: 'نماز کے اوقات' },
     ],
@@ -63,6 +71,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
       { path: '/winter-vacations-2026-27/sindh', en: 'Sindh winter vacation 2026', ur: 'سندھ سردیوں کی چھٹیاں' },
       { path: '/winter-vacations-2026-27/islamabad', en: 'Winter vacation Islamabad 2026', ur: 'اسلام آباد سردیوں کی چھٹیاں' },
       { path: '/winter-vacations-2026-27/kp', en: 'Winter vacation KPK 2026', ur: 'خیبر پختونخوا سردیوں کی چھٹیاں' },
+      { path: '/winter-vacations-2026-27/balochistan', en: 'Balochistan winter vacation 2026', ur: 'بلوچستان سردیوں کی چھٹیاں' },
     ],
   },
 ]
