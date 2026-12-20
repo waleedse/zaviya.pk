@@ -11,7 +11,7 @@ import {
   summaryText,
   type ExamView,
 } from '../../src/lib/result-boards'
-import { boardFaqs, lastUpdated, resultYear, whenAnswer } from '../../src/lib/results-content'
+import { boardFaqs, lastChanged, lastChecked, lastUpdated, resultYear, whenAnswer } from '../../src/lib/results-content'
 import type { BoardView } from '../../src/lib/results-data'
 
 const view = (slug: string): BoardView => ({ ...RESULT_BOARDS.find((b) => b.slug === slug)!, faqs: [] })
@@ -112,5 +112,13 @@ describe('result stories link to board pages', () => {
     expect(detectClass('inter part 2 result')).toBe(12)
     expect(detectClass('first year result')).toBe(11)
     expect(detectClass('result today')).toBeUndefined()
+  })
+
+  it('dateModified ignores the daily board check (20 Dec: pages said "updated today" with no change)', () => {
+    const b = view('bise-lahore')
+    const b2 = { ...b, checkedAt: '2026-12-20', updatedAt: '2026-11-04T10:00:00.000Z' }
+    const ex = [{ boardSlug: b.slug, classLevel: 9, session: 'annual', year: 2026, status: 'announced', checkedAt: '2026-12-08', updatedAt: '2026-12-08T09:00:00.000Z' }]
+    expect(lastChanged(b2, ex as never)).toBe('2026-12-08')
+    expect(lastChecked(b2, ex as never)).toBe('2026-12-20')
   })
 })
