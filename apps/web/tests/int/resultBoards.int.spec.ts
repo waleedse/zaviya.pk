@@ -11,7 +11,7 @@ import {
   summaryText,
   type ExamView,
 } from '../../src/lib/result-boards'
-import { boardFaqs, lastUpdated, resultYear, whenAnswer } from '../../src/lib/results-content'
+import { boardFaqs, lastChecked, lastUpdated, resultYear, whenAnswer } from '../../src/lib/results-content'
 import type { BoardView } from '../../src/lib/results-data'
 
 const view = (slug: string): BoardView => ({ ...RESULT_BOARDS.find((b) => b.slug === slug)!, faqs: [] })
@@ -80,6 +80,14 @@ describe('never invents a date', () => {
     const b = view('bise-multan')
     expect(lastUpdated(b, [])).toBeUndefined()
     expect(lastUpdated({ ...b, checkedAt: '2026-11-01' }, [{ boardSlug: b.slug, classLevel: 9, session: 'annual', year: 2026, status: 'announced', checkedAt: '2026-11-03' }])).toBe('2026-11-03')
+  })
+  it('a daily board-site check does not move last updated (dateModified), it shows as last checked', () => {
+    const b = { ...view('bise-lahore'), checkedAt: '2026-12-20', updatedAt: '2026-11-04T05:08:50.882Z' }
+    const exams: ExamView[] = [{ boardSlug: b.slug, classLevel: 9, session: 'annual', year: 2026, status: 'not_announced', checkedAt: '2026-12-08', updatedAt: '2026-12-08T06:26:13.682Z' }]
+    const updated = lastUpdated(b, exams)
+    expect(updated).toBe('2026-12-08')
+    expect(lastChecked(b, updated)).toBe('2026-12-20')
+    expect(lastChecked({ ...b, checkedAt: '2026-12-01' }, updated)).toBeUndefined()
   })
   it('year follows the Pakistan calendar', () => {
     expect(resultYear(new Date('2026-12-31T20:00:00Z'))).toBe(2027)

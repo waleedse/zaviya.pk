@@ -24,7 +24,7 @@ import {
   classPageTitle,
 } from '@/lib/result-boards'
 import type { BoardView, NewsLink } from '@/lib/results-data'
-import { boardFaqs, classFaqs, exTable, FAKE_SITE_WARNING, lastUpdated, officialLink } from '@/lib/results-content'
+import { boardFaqs, classFaqs, exTable, FAKE_SITE_WARNING, lastChecked, lastUpdated, officialLink } from '@/lib/results-content'
 import type { LatestLink } from '@/lib/queries'
 
 const COLOR = '#0f766e'
@@ -213,6 +213,7 @@ export function ResultsHub({ boards, exams, year, latest }: { boards: BoardView[
 
 export function BoardPage({ board, exams, year, news, siblings }: { board: BoardView; exams: ExamView[]; year: number; news: NewsLink[]; siblings: BoardView[] }) {
   const updated = lastUpdated(board, exams)
+  const checked = lastChecked(board, updated)
   const faqs = boardFaqs(board, exams, year)
   const rows = exTable(board, exams, year)
   const holders = examsFor(exams, board.slug).filter((e) => e.positionHolders || e.gazetteUrl || e.passPercentage)
@@ -271,6 +272,7 @@ export function BoardPage({ board, exams, year, news, siblings }: { board: Board
             </table>
           </div>
           {updated && <p className="mt-3 text-sm text-fg-muted">Last updated: {dateLabel(updated)}. Dates are shown only with a source; if a board has not announced, we say so.</p>}
+          {checked && <p className="mt-1 text-sm text-fg-muted">Board website last checked: {dateLabel(checked)} (no change found).</p>}
         </section>
         <section>
           <h2 className="font-display text-xl font-bold">How to check your {board.name} result</h2>
@@ -346,6 +348,7 @@ export function ClassPage({ board, classLevel, exams, year, news }: { board: Boa
   const older = mine.filter((e) => e !== head)
   const faqs = classFaqs(board, classLevel, exams, year)
   const updated = lastUpdated(board, mine)
+  const checked = lastChecked(board, updated)
   const path = classPath(board.slug, classLevel)
   return (
     <div className="pb-10">
@@ -378,6 +381,7 @@ export function ClassPage({ board, classLevel, exams, year, news }: { board: Boa
             </p>
           )}
           {updated && <p className="mt-1 text-sm text-fg-muted">Last updated: {dateLabel(updated)}</p>}
+          {checked && <p className="mt-1 text-sm text-fg-muted">Board website last checked: {dateLabel(checked)} (no change found).</p>}
         </div>
         <OfficialLink board={board} />
         {head.resultLink && (

@@ -21,14 +21,23 @@ export function resultYear(now: Date = new Date()): number {
 
 export const officialLink = (b: BoardView): string | undefined => b.resultUrl ?? b.officialSite
 
-/** Latest "last updated" day we can stand behind: the newest of the exam rows' updates and checks, else the board record's. */
+/**
+ * Latest day the page CONTENT changed: the newest of the exam rows' updates and checks and the board record's update.
+ * The board's checkedAt is left out on purpose: the results watch stamps it every day it reaches the board website,
+ * even when nothing on the page changed, and a dateModified that moves daily without a change is not honest.
+ * Show that day separately with lastChecked().
+ */
 export function lastUpdated(b: BoardView, exams: ExamView[]): string | undefined {
   const days = [
     ...exams.flatMap((e) => [e.checkedAt, e.updatedAt?.slice(0, 10)]),
-    b.checkedAt,
     b.updatedAt?.slice(0, 10),
   ].filter((d): d is string => Boolean(d))
   return days.sort().pop()
+}
+
+/** Day we last reached the board's website (results watch), only when it is newer than the last content update. */
+export function lastChecked(b: BoardView, updated: string | undefined): string | undefined {
+  return b.checkedAt && (!updated || b.checkedAt > updated) ? b.checkedAt : undefined
 }
 
 export function whenAnswer(b: Pick<BoardDef, 'name'>, c: ResultClass, e: ExamView): string {
