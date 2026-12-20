@@ -31,6 +31,21 @@ export function lastUpdated(b: BoardView, exams: ExamView[]): string | undefined
   return days.sort().pop()
 }
 
+/** Day the page content last really changed (row edits only, not the daily "checked the board site" stamp).
+ * Used for "Last updated" and JSON-LD dateModified: Google asks that dates change only when content changes. */
+export function lastChanged(b: BoardView, exams: ExamView[]): string | undefined {
+  const days = [...exams.map((e) => e.updatedAt?.slice(0, 10) ?? e.checkedAt), b.updatedAt?.slice(0, 10)].filter(
+    (d): d is string => Boolean(d),
+  )
+  return days.sort().pop()
+}
+
+/** Day we last checked the board's official site (shown as "Last checked", never as a content date). */
+export function lastChecked(b: BoardView, exams: ExamView[]): string | undefined {
+  const days = [...exams.map((e) => e.checkedAt), b.checkedAt].filter((d): d is string => Boolean(d))
+  return days.sort().pop()
+}
+
 export function whenAnswer(b: Pick<BoardDef, 'name'>, c: ResultClass, e: ExamView): string {
   if (e.status === 'announced') {
     return `${b.name} announced the ${examTitle({ ...e, classLevel: c })} result${e.announcedDate ? ` on ${dateLabel(e.announcedDate)}` : ''}${e.sourceNote ? ` (source: ${e.sourceNote})` : ''}. Open the official link on this page and enter your roll number.`
