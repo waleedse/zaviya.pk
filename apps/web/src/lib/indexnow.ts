@@ -36,6 +36,31 @@ export function urlsForArticle(siteUrl: string, article: { categorySlug?: string
   return urls
 }
 
+/** One immediate ping for these pages of our own site; `ok` only when the engine accepted it (or IndexNow is off). Never throws. */
+export async function submitIndexNow(
+  siteUrl: string,
+  urls: string[],
+  env: IndexNowEnv = process.env as IndexNowEnv,
+  fetchFn: typeof fetch = fetch,
+): Promise<{ ok: boolean; sent: number; status?: number; reason?: string }> {
+  if (!indexNowEnabled(env)) return { ok: true, sent: 0, reason: 'off' }
+  const host = new URL(siteUrl).host
+  const own = urls.filter((u) => URL.canParse(u) && new URL(u).host === host)
+  if (!own.length) return { ok: true, sent: 0, reason: 'no urls of this site' }
+  const payload = buildIndexNowPayload(siteUrl, env.INDEXNOW_KEY!, own)
+  try {
+    const res = await fetchFn(INDEXNOW_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10_000),
+    })
+    return { ok: res.ok, sent: res.ok ? payload.urlList.length : 0, status: res.status }
+  } catch (err) {
+    return { ok: false, sent: 0, reason: err instanceof Error ? err.message : String(err) }
+  }
+}
+
 export class IndexNowBatcher {
   private pending = new Set<string>()
   private lastSentAt = 0

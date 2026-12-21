@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { IndexNowBatcher, MAX_URLS_PER_PING, MIN_PING_INTERVAL_MS, buildIndexNowPayload, indexNowEnabled, urlsForArticle } from '../../src/lib/indexnow'
+import { IndexNowBatcher, MAX_URLS_PER_PING, MIN_PING_INTERVAL_MS, buildIndexNowPayload, indexNowEnabled, submitIndexNow, urlsForArticle } from '../../src/lib/indexnow'
 
 const SITE = 'https://zaviya.pk'
 const KEY = 'abcdef0123456789'
@@ -58,5 +58,15 @@ describe('IndexNow (ZAV-146)', () => {
     expect(b.size).toBe(0)
     expect(await b.flush()).toBeUndefined()
     expect(fetchFn).not.toHaveBeenCalled()
+  })
+
+  it('submits only our own pages and reports a refused ping', async () => {
+    const env = { INDEXNOW_KEY: KEY }
+    const fetchFn = vi.fn().mockResolvedValue({ ok: true, status: 200 })
+    expect(await submitIndexNow(SITE, [`${SITE}/results`, 'https://example.com/x'], env, fetchFn as unknown as typeof fetch)).toEqual({ ok: true, sent: 1, status: 200 })
+    expect(JSON.parse(fetchFn.mock.calls[0]![1].body).urlList).toEqual([`${SITE}/results`])
+    const refused = vi.fn().mockResolvedValue({ ok: false, status: 429 })
+    expect(await submitIndexNow(SITE, [`${SITE}/results`], env, refused as unknown as typeof fetch)).toEqual({ ok: false, sent: 0, status: 429 })
+    expect(await submitIndexNow(SITE, [`${SITE}/results`], {}, fetchFn as unknown as typeof fetch)).toMatchObject({ ok: true, sent: 0 })
   })
 })

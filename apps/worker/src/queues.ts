@@ -42,6 +42,7 @@ import { findDuplicateStory } from './social/guards.js'
 import { decideSlot, pktDayStart } from './social/caps.js'
 import { fetchRatePoints, postRatePoints } from './data/rates.js'
 import { fetchSarafaPoints } from './data/sarafa.js'
+import { runIndexNowSweep } from './data/indexnow-sweep.js'
 import { runPhonePrices } from './phones/refresh.js'
 import { runAppliancePrices } from './appliances/collect.js'
 import { RETAIL_TICK_MS, runRetailTick } from './appliances/retail.js'
@@ -482,6 +483,8 @@ export async function createWorkerRuntime(
         if (job.name === 'search-report') return payload.request('POST', '/api/pipeline/search/report', {}, { timeoutMs: 60_000 })
         // Results watch: board sites + Google News every 30 min (docs/SEO-KEYWORD-PLAN.md 4.2)
         if (job.name === 'results-watch') return payload.request('POST', '/api/pipeline/results/watch', {}, { timeoutMs: 180_000 })
+        // Changed sitemap pages -> IndexNow (Bing, which ChatGPT search reads): results, vacations, rates, fees
+        if (job.name === 'indexnow-sweep') return runIndexNowSweep({ request: (m, p, b, o) => payload.request(m, p, b, o), kv: redis, sitemapUrl: `${env.PAYLOAD_URL}/sitemap.xml` })
         // AI buying notes for the most popular product pages (low LLM priority, 2 per run)
         if (job.name === 'search-ai-notes') return runAiNotes({ request: (m, p, b, o) => payload.request(m, p, b, o), router }, 1)
         if (job.name === 'search-sync') return payload.request('POST', '/api/pipeline/search/sync', { reindex: Boolean((job.data as { reindex?: boolean })?.reindex) }, { timeoutMs: 110_000 })
@@ -612,6 +615,7 @@ export async function scheduleIngestSources(runtime: WorkerRuntime): Promise<voi
   await runtime.queues.data.upsertJobScheduler('data-rates', { every: 30 * 60 * 1000 }, { name: 'rates', data: {} })
   await runtime.queues.data.upsertJobScheduler('data-sarafa', { every: 3 * 60 * 60 * 1000 }, { name: 'sarafa', data: {} })
   await runtime.queues.data.upsertJobScheduler('results-watch', { every: 30 * 60 * 1000 }, { name: 'results-watch', data: {} })
+  await runtime.queues.data.upsertJobScheduler('indexnow-sweep', { every: 15 * 60 * 1000 }, { name: 'indexnow-sweep', data: {} })
   await runtime.queues.discover.upsertJobScheduler(
     'discover-social',
     { every: runtime.env.DISCOVERY_INTERVAL_MIN * 60 * 1000 },
