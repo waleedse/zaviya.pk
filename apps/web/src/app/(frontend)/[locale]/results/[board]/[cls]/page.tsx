@@ -4,7 +4,7 @@ import { englishOnly } from '@/lib/english-only'
 import { parseLocale } from '@/lib/locale'
 import { boardDefBySlug, classPageTitle, classPath, headlineExam, parseClassSegment } from '@/lib/result-boards'
 import { resultYear } from '@/lib/results-content'
-import { getBoard, getBoardNews, getExams } from '@/lib/results-data'
+import { getBoard, getBoardNews, getExams, getNewOfficialLinks } from '@/lib/results-data'
 import { buildPageMetadata } from '@/lib/seo'
 
 export const revalidate = 300
@@ -40,7 +40,7 @@ export default async function Page({ params }: Props) {
   const r = resolve(p)
   if (!r) notFound()
   englishOnly(parseLocale(p.locale), classPath(r.def.slug, r.c))
-  const [board, exams, news] = await Promise.all([getBoard(r.def.slug), getExams(), getBoardNews(r.def.slug)])
+  const [board, exams, news, newLinks] = await Promise.all([getBoard(r.def.slug), getExams(), getBoardNews(r.def.slug), getNewOfficialLinks()])
   if (!board) notFound()
-  return <ClassPage board={board} classLevel={r.c} exams={exams.filter((e) => e.boardSlug === r.def.slug)} year={resultYear()} news={news} />
+  return <ClassPage board={board} classLevel={r.c} exams={exams.filter((e) => e.boardSlug === r.def.slug)} year={resultYear()} news={news} newLinks={newLinks[r.def.slug]} />
 }

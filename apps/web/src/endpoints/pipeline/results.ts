@@ -1,6 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 import { sql } from '@payloadcms/db-postgres'
-import { canCreateExam, classify, extractLinks, type FoundLink } from '../../lib/results/watch-parse'
+import { canCreateExam, classify, extractAnnouncements, extractBundleFiles, extractLinks, linkInfo, type FoundLink } from '../../lib/results/watch-parse'
 import { revalidateResultsTag } from '../../lib/revalidate'
 import { json, requireBotOrAdmin } from './helpers'
 
@@ -57,6 +57,35 @@ async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Prom
   return out
 }
 
+/** Result pages a board does not link in a way we can read from its home page (checked by hand, 22 Dec 2026) */
+const EXTRA_PAGES: Record<string, string[]> = { 'bise-shaheed-benazirabad': ['https://bisesba.edu.pk/results/statistics'] }
+/** Sites that are JavaScript apps: their files are named in the script bundle */
+const BUNDLE_SITES: Record<string, string> = { 'bise-sukkur': 'https://www.bisesuksindh.edu.pk/' }
+/** Sites that load their notices as JSON */
+const ANNOUNCEMENT_APIS: Record<string, string> = { 'bise-larkana': 'https://biselrk.com/api/announcements/public?limit=100' }
+
+/** null when a source did not answer: then the first record of a board's files waits for the next run */
+async function hiddenLinks(slug: string): Promise<FoundLink[] | null> {
+  const out: FoundLink[] = []
+  const site = BUNDLE_SITES[slug]
+  if (site) {
+    const src = (await get(site))?.match(/src="([^"]*\/assets\/index-[^"]+\.js)"/)?.[1]
+    const js = src ? await get(new URL(src, site).toString()) : null
+    if (!js) return null
+    out.push(...extractBundleFiles(js, site))
+  }
+  const api = ANNOUNCEMENT_APIS[slug]
+  if (api) {
+    const body = await get(api)
+    if (!body) return null
+    out.push(...extractAnnouncements(body, api))
+  }
+  return out
+}
+
+/** Marks that a board's result files were recorded once, so files that were already up are never shown as new */
+const FILES_BASELINE = 'files-baseline-v1'
+
 interface Board { id: number; slug: string; name: string; officialSite?: string | null; resultUrl?: string | null }
 interface Exam { id: number; board: number | { id: number }; classLevel: string; session: string; year: number; status: string }
 
@@ -68,21 +97,30 @@ export async function resultsWatch(req: PayloadRequest) {
   const report = { boards: boards.length, reached: 0, newOfficial: 0, newNews: 0, announced: [] as string[], signals: [] as string[] }
 
   await pool(boards, 6, async (b) => {
-    const pages = [b.resultUrl, b.officialSite].filter((u): u is string => Boolean(u))
+    const pages = [b.resultUrl, b.officialSite, ...(EXTRA_PAGES[b.slug] ?? [])].filter((u): u is string => Boolean(u))
     const found: FoundLink[] = []
     let reached = false
+    let complete = true
     for (const u of [...new Set(pages)]) {
       const html = await get(u)
+      if (!html && EXTRA_PAGES[b.slug]?.includes(u)) complete = false
       if (html) {
         reached = true
         found.push(...extractLinks(html, u))
       }
     }
+    const hidden = await hiddenLinks(b.slug)
+    if (hidden) found.push(...hidden)
+    else complete = false
+    const filesKnown = (await run(req, sql`SELECT 1 AS x FROM result_watch_signals WHERE board_slug = ${b.slug} AND url = ${FILES_BASELINE} LIMIT 1`)).length > 0
     const had = Number((await run(req, sql`SELECT count(*)::int AS n FROM result_watch_signals WHERE board_slug = ${b.slug} AND source = 'official'`))[0]?.n ?? 0)
     for (const l of found) {
-      const info = classify(l.text)
-      const ins = await run(req, sql`INSERT INTO result_watch_signals (board_slug, source, url, text, kind, info) VALUES (${b.slug}, 'official', ${l.href.slice(0, 1000)}, ${l.text.slice(0, 300)}, ${info.kind}, ${JSON.stringify(info)}::jsonb) ON CONFLICT DO NOTHING RETURNING id`)
-      if (!ins.length || had === 0) continue // seen before, or the baseline visit
+      const info = linkInfo(l)
+      const text = l.text.slice(0, 300)
+      if (l.sameByText && (await run(req, sql`SELECT 1 AS x FROM result_watch_signals WHERE board_slug = ${b.slug} AND source = 'official' AND text = ${text} LIMIT 1`)).length) continue
+      const baseline = had === 0 || !filesKnown
+      const ins = await run(req, sql`INSERT INTO result_watch_signals (board_slug, source, url, text, kind, info, action) VALUES (${b.slug}, 'official', ${l.href.slice(0, 1000)}, ${text}, ${info.kind}, ${JSON.stringify(info)}::jsonb, ${baseline ? 'baseline' : null}) ON CONFLICT DO NOTHING RETURNING id`)
+      if (!ins.length || baseline) continue // seen before, or the first visit
       report.newOfficial++
       if (info.kind !== 'result' || !info.session || !info.year || !info.classes.length) {
         report.signals.push(`${b.slug}: official "${l.text}"`)
@@ -106,6 +144,7 @@ export async function resultsWatch(req: PayloadRequest) {
         await run(req, sql`UPDATE result_watch_signals SET action = 'announced' WHERE id = ${ins[0]!.id as number}`)
       }
     }
+    if (reached && complete && !filesKnown) await run(req, sql`INSERT INTO result_watch_signals (board_slug, source, url, text, kind, action) VALUES (${b.slug}, 'watch', ${FILES_BASELINE}, ${FILES_BASELINE}, 'other', 'baseline') ON CONFLICT DO NOTHING`)
     if (reached) {
       report.reached++
       await run(req, sql`UPDATE result_boards SET checked_at = ${today} WHERE id = ${b.id}`)
@@ -141,7 +180,7 @@ export const resultEndpoints: Endpoint[] = [
       const denied = requireBotOrAdmin(req)
       if (denied) return denied
       const days = Math.min(Number(new URL(req.url!).searchParams.get('days')) || 2, 30)
-      const rows = await run(req, sql`SELECT board_slug, source, kind, text, url, action, first_seen FROM result_watch_signals WHERE first_seen > now() - make_interval(days => ${days}) AND (source = 'news' OR first_seen > (SELECT min(first_seen) + interval '1 hour' FROM result_watch_signals s2 WHERE s2.board_slug = result_watch_signals.board_slug AND s2.source = 'official')) ORDER BY first_seen DESC LIMIT 200`)
+      const rows = await run(req, sql`SELECT board_slug, source, kind, text, url, action, first_seen FROM result_watch_signals WHERE first_seen > now() - make_interval(days => ${days}) AND action IS DISTINCT FROM 'baseline' AND (source = 'news' OR first_seen > (SELECT min(first_seen) + interval '1 hour' FROM result_watch_signals s2 WHERE s2.board_slug = result_watch_signals.board_slug AND s2.source = 'official')) ORDER BY first_seen DESC LIMIT 200`)
       return json({ ok: true, signals: rows })
     },
   },

@@ -27,6 +27,7 @@ import {
 } from '@/lib/result-boards'
 import type { BoardView, NewsLink } from '@/lib/results-data'
 import { boardFaqs, classFaqs, exTable, FAKE_SITE_WARNING, lastChanged, lastChecked, officialLink } from '@/lib/results-content'
+import { foundAtLabel, type NewOfficialLink } from '@/lib/results/new-links'
 import type { LatestLink } from '@/lib/queries'
 
 const COLOR = '#0f766e'
@@ -70,6 +71,27 @@ function Sources({ e }: { e: ExamView }) {
     </a>
   ) : (
     <span>{e.sourceNote}</span>
+  )
+}
+
+/** Result links that appeared on the board's own site in the last 10 days. On result day this is here before we know the details. */
+function NewOfficialLinks({ board, links }: { board: BoardView; links: NewOfficialLink[] }) {
+  if (!links.length) return null
+  return (
+    <section className="rounded-2xl border border-accent bg-surface p-5">
+      <h2 className="font-display text-xl font-bold">New on the official {board.name} site</h2>
+      <ul className="mt-3 space-y-2">
+        {links.map((l) => (
+          <li key={l.href}>
+            <a href={l.href} rel="noopener" className="font-bold underline">
+              {l.label}
+            </a>
+            <span className="block text-sm text-fg-muted">Found {foundAtLabel(l.foundAt)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm text-fg-muted">Open a file to see which class and group it is for. We check the board&apos;s site every 30 minutes.</p>
+    </section>
   )
 }
 
@@ -220,7 +242,7 @@ export function ResultsHub({ boards, exams, year, latest }: { boards: BoardView[
   )
 }
 
-export function BoardPage({ board, exams, year, news, siblings }: { board: BoardView; exams: ExamView[]; year: number; news: NewsLink[]; siblings: BoardView[] }) {
+export function BoardPage({ board, exams, year, news, newLinks = [], siblings }: { board: BoardView; exams: ExamView[]; year: number; news: NewsLink[]; newLinks?: NewOfficialLink[]; siblings: BoardView[] }) {
   const updated = lastChanged(board, exams)
   const checked = lastChecked(board, exams)
   const faqs = boardFaqs(board, exams, year)
@@ -248,6 +270,7 @@ export function BoardPage({ board, exams, year, news, siblings }: { board: Board
         <WhatsAppShare fact={`${board.name} result ${year}: date and official link`} path={boardPath(board.slug)} />
       </PageHero>
       <div className="container-wide mt-8 max-w-[860px] space-y-8">
+        <NewOfficialLinks board={board} links={newLinks} />
         <OfficialLink board={board} />
         <section>
           <h2 className="font-display text-xl font-bold">Result dates {year}</h2>
@@ -350,7 +373,7 @@ export function BoardPage({ board, exams, year, news, siblings }: { board: Board
   )
 }
 
-export function ClassPage({ board, classLevel, exams, year, news }: { board: BoardView; classLevel: ResultClass; exams: ExamView[]; year: number; news: NewsLink[] }) {
+export function ClassPage({ board, classLevel, exams, year, news, newLinks = [] }: { board: BoardView; classLevel: ResultClass; exams: ExamView[]; year: number; news: NewsLink[]; newLinks?: NewOfficialLink[] }) {
   const mine = examsFor(exams, board.slug, classLevel)
   const head = headlineExam(exams, board.slug, classLevel, year)
   const older = mine.filter((e) => e !== head)
@@ -390,6 +413,7 @@ export function ClassPage({ board, classLevel, exams, year, news }: { board: Boa
           )}
           {updated && <p className="mt-1 text-sm text-fg-muted">Last updated: {dateLabel(updated)}{checked && checked > updated ? ` · Board site last checked: ${dateLabel(checked)}` : ''}</p>}
         </div>
+        <NewOfficialLinks board={board} links={newLinks} />
         <OfficialLink board={board} />
         {head.resultLink && (
           <p>

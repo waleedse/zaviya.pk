@@ -4,7 +4,7 @@ import { siteUrl as getSiteUrl } from '@/lib/seo'
 import { urduEnabled } from '@/lib/i18n'
 import { applianceSitemapPages } from '@/lib/appliances/sitemap'
 import { boardPath, classPath } from '@/lib/result-boards'
-import { getBoards, getClosures, getExams } from '@/lib/results-data'
+import { getBoards, getClosures, getExams, getNewOfficialLinks } from '@/lib/results-data'
 import { closuresPath } from '@/lib/vacations'
 import { PRICES_SITEMAP_STORE_CATEGORIES } from '@/lib/index-scope'
 import { enforceSitemapPolicy, staticCoreEntries, urduCoreEntries, type SitemapEntry } from '@/lib/sitemap-core'
@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Results: a page per board, and a class page only where a real exam row exists (result_exams)
-  const [boards, exams] = await Promise.all([getBoards(), getExams()])
+  const [boards, exams, newLinks] = await Promise.all([getBoards(), getExams(), getNewOfficialLinks()])
   const examMod = new Map<string, string>()
   for (const e of exams) {
     const key = `${e.boardSlug}/${e.classLevel}`
@@ -49,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (prev === undefined || t > prev) examMod.set(key, t)
   }
   for (const b of boards) {
-    const mods = b.classes.map((c) => examMod.get(`${b.slug}/${c}`) ?? '').concat(b.updatedAt ?? '').filter(Boolean).sort()
+    const mods = b.classes.map((c) => examMod.get(`${b.slug}/${c}`) ?? '').concat(b.updatedAt ?? '', newLinks[b.slug]?.[0]?.foundAt ?? '').filter(Boolean).sort()
     const lastModified = mods.at(-1)
     entries.push({ url: `${siteUrl}${boardPath(b.slug)}`, ...(lastModified ? { lastModified } : {}), changeFrequency: 'daily', priority: 0.8 })
     for (const c of b.classes) {

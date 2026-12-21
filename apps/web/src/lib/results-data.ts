@@ -1,7 +1,9 @@
 import 'server-only'
 import { unstable_cache } from 'next/cache'
+import { sql } from '@payloadcms/db-postgres'
 
 import { getPayloadClient } from './payload'
+import { pickNewLinks, type NewOfficialLink, type SignalRow } from './results/new-links'
 import { RESULTS_TAG } from './revalidate'
 import {
   boardDefBySlug,
@@ -104,6 +106,27 @@ export async function getExams(): Promise<ExamView[]> {
     return await cachedExams()
   } catch {
     return []
+  }
+}
+
+async function loadNewOfficialLinks(): Promise<Record<string, NewOfficialLink[]>> {
+  const payload = await getPayloadClient()
+  const res = (await payload.db.drizzle.execute(sql`
+    SELECT board_slug, url, text, first_seen FROM result_watch_signals s
+    WHERE source = 'official' AND kind IN ('result', 'file') AND action IS DISTINCT FROM 'baseline' AND first_seen > now() - interval '10 days'
+      AND first_seen > (SELECT min(first_seen) + interval '1 hour' FROM result_watch_signals f WHERE f.board_slug = s.board_slug AND f.source = 'official')
+    ORDER BY first_seen DESC LIMIT 400`)) as unknown as { rows?: SignalRow[] }
+  return pickNewLinks(res.rows ?? [])
+}
+
+const cachedNewLinks = unstable_cache(loadNewOfficialLinks, ['results-new-links'], { revalidate: 300, tags: [RESULTS_TAG] })
+
+/** Result links and files that appeared on each board's own site in the last 10 days (found by the results watch), newest first */
+export async function getNewOfficialLinks(): Promise<Record<string, NewOfficialLink[]>> {
+  try {
+    return await cachedNewLinks()
+  } catch {
+    return {}
   }
 }
 

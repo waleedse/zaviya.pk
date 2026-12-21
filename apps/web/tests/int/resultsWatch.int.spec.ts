@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { canCreateExam, classify, extractLinks } from '@/lib/results/watch-parse'
+import { foundAtLabel, pickNewLinks } from '@/lib/results/new-links'
+import { canCreateExam, classify, extractAnnouncements, extractBundleFiles, extractLinks, isResultFile, linkInfo } from '@/lib/results/watch-parse'
 
 describe('results watch: classify', () => {
   it('reads Punjab style SSC supplementary links', () => {
@@ -63,5 +64,68 @@ describe('results watch: links seen on board sites in Dec 2026', () => {
     expect(canCreateExam(classify('Result HSSC 2nd Annual 2025'), '2026-12-15')).toBe(false)
     expect(canCreateExam(classify('SSC Annual Result 2026'), '2026-12-15')).toBe(false)
     expect(canCreateExam(classify('Date Sheet HSSC 2nd Annual 2026'), '2026-12-15')).toBe(false)
+  })
+})
+
+describe('results watch: files a board names only by code', () => {
+  it('sees Hyderabad\'s class 9 result (9 Dec 2026: the link text was only "SCIENCE GROUP")', () => {
+    const [bare] = extractLinks('<a href="SSISCI26.pdf"><b>SCIENCE GROUP</b></a>', 'https://biseh.edu.pk/')
+    expect(bare).toEqual({ href: 'https://biseh.edu.pk/SSISCI26.pdf', text: 'SCIENCE GROUP' })
+    expect(linkInfo(bare!).kind).toBe('file')
+    // As it stands on the site: the exam is in the heading above
+    const [l] = extractLinks('<p align="left"><b>SSC-I ANNUAL EXAMINATION 2026</a></b>\r\n<br>\r\n<font size="3"><a href="SSISCI26.pdf">SCIENCE GROUP&nbsp; <img src="NewBlink.gif"/></a>', 'https://biseh.edu.pk/')
+    expect(l!.text).toBe('SSC-I ANNUAL EXAMINATION 2026: SCIENCE GROUP')
+    expect(linkInfo(l!)).toEqual({ kind: 'file', classes: [9], session: 'annual', year: 2026 })
+  })
+  it('reads the Sindh word HSC like HSSC', () => {
+    expect(classify('HSC Part II Annual Examination 2026 - Result Proclamation')).toEqual({ kind: 'result', classes: [12], session: 'annual', year: 2026 })
+    expect(classify('HSC-I Annual Result 2026').classes).toEqual([11])
+    expect(classify('Result HSC-I & II 2nd Annual 2026').classes).toEqual([11, 12])
+    expect(classify('Result HSC 2nd Annual 2026').classes).toEqual([11, 12])
+  })
+  it('knows a result file from a form, a fee notice or an exam centre list', () => {
+    for (const f of ['hsc26medresult.pdf', 'SSC26gres.pdf', 'HSIPM26.pdf', 'POSITIONS%20HSC%20PM%20Annual%202026-UAXaE2TN.pdf', 'HSC26COMSTAT.jpg']) expect(isResultFile(`https://x.pk/${f}`), f).toBe(true)
+    for (const f of ['SSC%20Admission%20Form.pdf', 'HSC%20Fee%20Schedule%202026.pdf', 'Centre%20List%20of%20SSC%20Annual%202026.pdf', 'logo.png', 'REVISED%20TT%20HSC%202024.pdf', 'Assistant%20Controller%20of%20Examinations%20(HSC-C).jpg', 'SSC-results', 'ssc%zz.html']) expect(isResultFile(`https://x.pk/${f}`), f).toBe(false)
+  })
+  it('a document called statistics is a result file, a scholarship notice is not', () => {
+    const doc = 'https://bisesba.edu.pk/documents/ef45/WhatsApp%20Image%202026-12-03.jpeg'
+    expect(linkInfo({ href: doc, text: 'View HSC Part I Annual Examination 2026 - Pre-Medical Statistics' }).kind).toBe('file')
+    expect(linkInfo({ href: 'https://x.pk/SSC-scholarship-result.pdf', text: 'Scholarship: result of SSC' }).kind).toBe('other')
+  })
+  it('reads Sukkur\'s files from the script bundle, one per name', () => {
+    const js = `a="/assets/_Gazette_HSC%20_%20I%20%201ST%20ANNUAL_PRE-MEDICAL_26%20%20SUKKUR-kjOm02Kh.pdf",b='/assets/_Gazette_HSC%20_%20I%20%201ST%20ANNUAL_PRE-MEDICAL_26%20%20SUKKUR-AAAA02Kh.pdf',c="/assets/logo-Dch_1E5B.png"`
+    expect(extractBundleFiles(js, 'https://www.bisesuksindh.edu.pk/')).toEqual([
+      { href: 'https://www.bisesuksindh.edu.pk/assets/_Gazette_HSC%20_%20I%20%201ST%20ANNUAL_PRE-MEDICAL_26%20%20SUKKUR-kjOm02Kh.pdf', text: 'Gazette HSC I 1ST ANNUAL PRE-MEDICAL 26 SUKKUR', sameByText: true },
+    ])
+  })
+  it('reads Larkana\'s notices from JSON and survives a broken answer', () => {
+    const json = JSON.stringify({ announcements: [{ id: 40, title: 'HSC Part-I Annual Result 2026 Announced' }, { id: 29, title: 'Tender Document' }, { id: 5 }] })
+    expect(extractAnnouncements(json, 'https://biselrk.com/api/announcements/public')).toEqual([{ href: 'https://biselrk.com/notifications/40', text: 'HSC Part-I Annual Result 2026 Announced' }])
+    expect(extractAnnouncements('<html>', 'https://biselrk.com/')).toEqual([])
+    expect(extractAnnouncements('null', 'https://biselrk.com/')).toEqual([])
+  })
+})
+
+describe('new links shown on the result pages', () => {
+  const row = (board_slug: string, url: string, text: string, first_seen = '2026-12-09T13:10:00Z') => ({ board_slug, url, text, first_seen })
+  it('names the file when the text says little, and drops menu links, scholarships and repeats', () => {
+    const out = pickNewLinks([
+      row('bise-hyderabad', 'https://biseh.edu.pk/SSISCI26.pdf', 'SCIENCE GROUP'),
+      row('bise-hyderabad', 'https://biseh.edu.pk/SSISCI26.pdf', 'SCIENCE GROUP NEW'),
+      row('bise-shaheed-benazirabad', 'https://bisesba.edu.pk/results', 'Results'),
+      row('bise-shaheed-benazirabad', 'https://bisesba.edu.pk/documents/1/WhatsApp%20Image.jpeg', 'View HSC Part I Annual Examination 2026 &#x2014; Pre-Medical Statistics (Image (JPG), opens in a new tab)'),
+      row('bise-malakand', 'https://x.pk/a', '14 DEC National Talent Scholarship: Eligible Candidates Declared on the Result of SSC Annual-I'),
+      row('bise-quetta', 'https://bbise.edu.pk/n/1', 'GAZETTE HSSC-I 2nd Annual Examination 2026 &#x2014; Part-I'),
+    ])
+    expect(out).toEqual({
+      'bise-hyderabad': [{ href: 'https://biseh.edu.pk/SSISCI26.pdf', label: 'SCIENCE GROUP (SSISCI26.pdf)', foundAt: '2026-12-09T13:10:00.000Z' }],
+      'bise-shaheed-benazirabad': [{ href: 'https://bisesba.edu.pk/documents/1/WhatsApp%20Image.jpeg', label: 'HSC Part I Annual Examination 2026 \u2014 Pre-Medical Statistics', foundAt: '2026-12-09T13:10:00.000Z' }],
+      'bise-quetta': [{ href: 'https://bbise.edu.pk/n/1', label: 'GAZETTE HSSC-I 2nd Annual Examination 2026 \u2014 Part-I', foundAt: '2026-12-09T13:10:00.000Z' }],
+    })
+  })
+  it('shows at most six per board, in Pakistan time', () => {
+    const many = Array.from({ length: 9 }, (_, i) => row('bise-sukkur', `https://s.pk/${i}.pdf`, `Gazette ${i}`))
+    expect(pickNewLinks(many)['bise-sukkur']).toHaveLength(6)
+    expect(foundAtLabel('2026-12-09T13:10:00Z')).toBe('9 December 2026, 6:10 pm')
   })
 })
