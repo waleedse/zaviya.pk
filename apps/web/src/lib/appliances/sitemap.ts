@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { PRICES_SITEMAP_CATEGORIES } from '../index-scope'
 import { lastPriceChange, newestOf } from '../lastmod'
 import { getAppliances } from './queries'
 import { cityHref, cityPages, rateListCities, rateListHref } from './cities'
@@ -57,11 +58,18 @@ export async function applianceSitemapEntries(siteUrl: string): Promise<Entry[]>
   }
 }
 
-/** Own-data /prices categories that are indexable (3+ priced items), biggest first: the sitemap lists only the top few (SEO reset 3). */
-export async function applianceSitemapCategories(): Promise<{ slug: string; lastmod?: string }[]> {
-  const all = await getAppliances()
-  return categorySummaries(all)
-    .filter((s) => s.priced >= MIN_INDEXABLE_APPLIANCE_LIST)
-    .sort((a, b) => b.priced - a.priced)
-    .map((s) => ({ slug: s.category.slug, lastmod: listLastmod(all.filter((a) => a.category.slug === s.category.slug)) }))
+/**
+ * The own-data /prices pages in sitemap.xml: the categories people open (PRICES_SITEMAP_CATEGORIES, only while they have
+ * 3+ priced items) and one grocery rate list per city from PBS data ("sabzi rate list karachi").
+ */
+export function pricePagesForSitemap(all: ApplianceView[]): { path: string; lastmod?: string }[] {
+  const indexable = new Set<string>(categorySummaries(all).filter((s) => s.priced >= MIN_INDEXABLE_APPLIANCE_LIST).map((s) => s.category.slug))
+  const categories = PRICES_SITEMAP_CATEGORIES.filter((slug) => indexable.has(slug)).map((slug) => ({
+    path: `/prices/${slug}`,
+    lastmod: listLastmod(all.filter((a) => a.category.slug === slug)),
+  }))
+  const groceries = listLastmod(all.filter((a) => a.category.group === 'groceries'))
+  return [...categories, ...rateListCities(all).map((city) => ({ path: rateListHref(city), lastmod: groceries }))]
 }
+
+export const applianceSitemapPages = async (): Promise<{ path: string; lastmod?: string }[]> => pricePagesForSitemap(await getAppliances())
