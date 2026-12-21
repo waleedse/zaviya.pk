@@ -11,6 +11,7 @@ import {
   articleReadingTime,
   articleSlugUnique,
   keepArticleText,
+  restoreLostText,
   keepSeoNoindex,
   keepHeroImage,
   ensurePublishedAt,
@@ -35,7 +36,7 @@ export const Articles: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [articleSlugUnique, articleReadingTime],
-    beforeChange: [keepHeroImage, keepArticleText, ensurePublishedAt],
+    beforeChange: [keepHeroImage, keepArticleText, restoreLostText, ensurePublishedAt],
     afterChange: articleAfterChangeHooks,
   },
   fields: [

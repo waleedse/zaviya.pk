@@ -30,6 +30,8 @@ export const pipelineArticleSchema = z.object({
   isLive: z.boolean().optional(),
   /** SEO reset 12 Dec 2026: a story is noindex unless the caller opts in (value-added items only) and it still passes storyNoindex */
   indexable: z.boolean().optional(),
+  /** 22 Dec 2026: a story the reader can act on; it may be indexed from 300 words up on any desk */
+  service: z.boolean().optional(),
   status: z.enum(['draft', 'in_review', 'published']),
   heroMediaId: z.string().optional(),
   sources: z.array(
@@ -174,6 +176,7 @@ async function createOrUpdateArticle(req: PayloadRequest, body: z.infer<typeof p
           priority: body.priority,
           sourceCount: new Set(body.sources.map((s) => s.name.toLowerCase())).size,
           words: countWords(en.bodyMarkdown) + countWords(en.whatItMeans),
+          service: body.service,
         },
         body.indexable,
         Boolean(body.articleId),

@@ -14,6 +14,7 @@ import { publishRank, rankOffsetMs, staleLowDeskStory } from './triage-order.js'
 import { capSlotWaitMs, dailyArticleCap, effectiveIntervalMin, isLookupTitle, QUOTA_EXTRA_PER_DAY } from './triage-rules.js'
 import { editorApproved, freshForApproved } from './pitch.js'
 import { editorIndex, resolveIndexable } from './index-optin.js'
+import { countWords, isServiceStory } from './service-story.js'
 import { isTrendGapCluster, isTrendMarked } from '../ingest/trend-gap-mark.js'
 import { CARD_VERSION } from './card-version.js'
 import { HERO_BACKFILL_JOB, type HeroBackfillData } from './hero-backfill.js'
@@ -508,9 +509,10 @@ async function publishJob(data: PublishJobData, deps: PublishDeps, slot: { token
     }
   }
 
-  // T0 plan (15 Dec 2026): only an editor opt-in (pitch or gate approval) can make a story indexable, at most 5 a Pakistan day.
-  // Not opted in: nothing is sent and the endpoint leaves the saved flag alone (new stories are noindex).
-  const indexable = gated ? undefined : await resolveIndexable(Boolean(data.editorIndex || editorIndex(triage) || editorIndex(cluster.triage)), deps.payload, { clusterId: data.clusterId, articleId: data.articleId })
+  // Indexable: an editor opt-in, or (22 Dec 2026) a service story the reader can act on, at most MAX_INDEXABLE_PER_DAY a Pakistan day.
+  // Neither: nothing is sent and the endpoint leaves the saved flag alone (new stories are noindex).
+  const service = isServiceStory(data.write.en.title, countWords(`${data.write.en.bodyMarkdown} ${data.write.en.whatItMeans ?? ''}`), category)
+  const indexable = gated ? undefined : await resolveIndexable(Boolean(service || data.editorIndex || editorIndex(triage) || editorIndex(cluster.triage)), deps.payload, { clusterId: data.clusterId, articleId: data.articleId })
 
   let res: { id: string }
   try {
@@ -521,6 +523,7 @@ async function publishJob(data: PublishJobData, deps: PublishDeps, slot: { token
       priority: data.priority,
       isBreaking: data.priority === 'breaking',
       ...(indexable === undefined ? {} : { indexable }),
+      ...(indexable && service ? { service } : {}),
       status: gated ? 'in_review' : 'published',
       heroMediaId,
       sources,
