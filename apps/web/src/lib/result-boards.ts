@@ -92,6 +92,9 @@ export const RESULT_BOARDS: BoardDef[] = [
 export const boardDefBySlug = (slug: string): BoardDef | undefined => RESULT_BOARDS.find((b) => b.slug === slug)
 
 export const resultsPath = (): string => '/results'
+/** The two second annual (supplementary) hubs: every board in one table */
+export const MATRIC_SUPPLEMENTARY_PATH = '/results/matric-supplementary-result-2026'
+export const INTER_SUPPLEMENTARY_PATH = '/results/inter-supplementary-result-2026'
 export const boardPath = (slug: string): string => `/results/${slug}`
 export const classPath = (slug: string, c: ResultClass): string => `/results/${slug}/class-${c}`
 

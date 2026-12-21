@@ -1,6 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 import { sql } from '@payloadcms/db-postgres'
-import { classify, extractLinks, type FoundLink } from '../../lib/results/watch-parse'
+import { canCreateExam, classify, extractLinks, type FoundLink } from '../../lib/results/watch-parse'
 import { revalidateResultsTag } from '../../lib/revalidate'
 import { json, requireBotOrAdmin } from './helpers'
 
@@ -8,7 +8,8 @@ import { json, requireBotOrAdmin } from './helpers'
  * Results watch (worker job every 30 minutes, docs/SEO-KEYWORD-PLAN.md section 4.2).
  * 1. Opens each board's result page / home page and keeps the links about results, date sheets and roll number slips.
  *    A NEW official link that names one exam (classes, session, year) we list as not yet announced marks it announced,
- *    with the link as its source. The first visit to a board only records what is there (baseline), it changes nothing.
+ *    with the link as its source. An exam we have no row for is added when it is a second annual result of the running
+ *    cycle (canCreateExam); any other one is reported as a signal. The first visit to a board only records what is there.
  * 2. Reads Google News for each board's result headlines from the last 3 days. News never changes a page by itself:
  *    it is stored as a signal for the editor to confirm.
  * Boards whose site answered get checkedAt = today, so pages can honestly say when they were last checked.
@@ -89,13 +90,18 @@ export async function resultsWatch(req: PayloadRequest) {
       }
       for (const c of info.classes) {
         const e = exams.find((x) => (typeof x.board === 'number' ? x.board : x.board.id) === b.id && x.classLevel === String(c) && x.session === info.session && x.year === info.year)
-        if (!e || e.status === 'announced') continue
-        await req.payload.update({
-          collection: 'result-exams',
-          id: e.id,
-          data: { status: 'announced', announcedDate: today, sourceUrl: l.href, resultLink: l.href, sourceNote: `New link on ${b.name}'s official site: "${l.text}" (found by Zaviya results watch, ${today})`, checkedAt: today },
-        })
-        e.status = 'announced'
+        if (e?.status === 'announced') continue
+        const data = { status: 'announced' as const, announcedDate: today, sourceUrl: l.href, resultLink: l.href, sourceNote: `New link on ${b.name}'s official site: "${l.text}" (found by Zaviya results watch, ${today})`, checkedAt: today }
+        if (e) {
+          await req.payload.update({ collection: 'result-exams', id: e.id, data })
+          e.status = 'announced'
+        } else if (canCreateExam(info, today)) {
+          const made = await req.payload.create({ collection: 'result-exams', data: { board: b.id, classLevel: String(c) as '9' | '10' | '11' | '12', session: info.session, year: info.year, ...data } })
+          exams.push({ id: Number(made.id), board: b.id, classLevel: String(c), session: info.session, year: info.year, status: 'announced' })
+        } else {
+          report.signals.push(`${b.slug}: official "${l.text}" names class ${c} ${info.session} ${info.year}, not on the site`)
+          continue
+        }
         report.announced.push(`${b.slug} class ${c} ${info.session} ${info.year}`)
         await run(req, sql`UPDATE result_watch_signals SET action = 'announced' WHERE id = ${ins[0]!.id as number}`)
       }

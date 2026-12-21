@@ -14,6 +14,8 @@ import {
   examsFor,
   examTitle,
   headlineExam,
+  INTER_SUPPLEMENTARY_PATH,
+  MATRIC_SUPPLEMENTARY_PATH,
   REGION_LABEL,
   REGION_ORDER,
   resultsPath,
@@ -119,11 +121,18 @@ export function ResultsHub({ boards, exams, year, latest }: { boards: BoardView[
         <WhatsAppShare fact={`Board results ${year}: dates and official links for every board`} path={resultsPath()} />
       </PageHero>
       <div className="container-wide mt-8 max-w-[960px] space-y-10">
-        <p className="rounded-2xl border border-border bg-surface p-4">
-          <Link href="/results/matric-supplementary-result-2026" className="font-semibold text-accent underline">
-            Matric supplementary result 2026 date (all Punjab boards, 9th and 10th)
-          </Link>
-        </p>
+        <ul className="space-y-2 rounded-2xl border border-border bg-surface p-4">
+          <li>
+            <Link href={INTER_SUPPLEMENTARY_PATH} className="font-semibold text-accent underline">
+              12th class 2nd annual result 2026 date (inter supply, all boards)
+            </Link>
+          </li>
+          <li>
+            <Link href={MATRIC_SUPPLEMENTARY_PATH} className="font-semibold text-accent underline">
+              Matric supplementary result 2026 date (all Punjab boards, 9th and 10th)
+            </Link>
+          </li>
+        </ul>
         {announced.length > 0 && (
           <section>
             <h2 className="font-display text-xl font-bold">Announced</h2>
@@ -417,6 +426,15 @@ export function ClassPage({ board, classLevel, exams, year, news }: { board: Boa
               {older.map((e) => (
                 <li key={`${e.session}-${e.year}`}>
                   {examTitle(e)}: {statusText(e)}
+                  {e.passPercentage ? `. ${e.passPercentage}` : ''}
+                  {(e.resultLink ?? e.sourceUrl) ? (
+                    <>
+                      {' '}
+                      <a href={e.resultLink ?? e.sourceUrl} rel="noopener nofollow" className="underline">
+                        {e.resultLink ? 'Result link' : 'Source'}
+                      </a>
+                    </>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -430,6 +448,16 @@ export function ClassPage({ board, classLevel, exams, year, news }: { board: Boa
           <Link href={boardPath(board.slug)} className="font-bold underline">
             All {board.name} results
           </Link>
+          {' · '}
+          {classLevel >= 11 ? (
+            <Link href={INTER_SUPPLEMENTARY_PATH} className="font-bold underline">
+              12th class 2nd annual result 2026 date
+            </Link>
+          ) : (
+            <Link href={MATRIC_SUPPLEMENTARY_PATH} className="font-bold underline">
+              Matric supplementary result 2026 date
+            </Link>
+          )}
           {' · '}
           <Link href={resultsPath()} className="font-bold underline">
             Results hub

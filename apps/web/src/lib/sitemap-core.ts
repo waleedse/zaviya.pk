@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { CATEGORIES, DATA_PAGES } from '@zaviya/shared'
 import { PK_CITIES } from './prayer-times'
 import { vacationRegionPath, vacationsHubPath, VACATION_REGIONS } from './vacations'
-import { resultsPath } from './result-boards'
+import { INTER_SUPPLEMENTARY_PATH, MATRIC_SUPPLEMENTARY_PATH, resultsPath } from './result-boards'
 import { REDIRECT_SOURCES } from './redirects'
 import { CORE_TOOL_LASTMOD, CORE_TOOL_PATHS, NAMAZ_SITEMAP_CITY_COUNT, URDU_SITEMAP_PATHS, urduIndexable } from './index-scope'
 
@@ -29,7 +29,8 @@ export function staticCoreEntries(siteUrl: string): SitemapEntry[] {
   out.push(at(vacationsHubPath(), 'daily', 0.9))
   for (const r of VACATION_REGIONS) out.push(at(vacationRegionPath(r.slug), 'daily', 0.8))
   out.push(at(resultsPath(), 'daily', 0.9))
-  out.push(at('/results/matric-supplementary-result-2026', 'hourly', 0.9))
+  out.push(at(MATRIC_SUPPLEMENTARY_PATH, 'hourly', 0.9))
+  out.push(at(INTER_SUPPLEMENTARY_PATH, 'hourly', 0.9))
   return out
 }
 
