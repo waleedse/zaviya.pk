@@ -41,8 +41,24 @@ export function urduIndexable(path: string | undefined): boolean {
 /** Namaz timings: the hub (Karachi) plus the nine next-biggest cities. Every other city page stays live but is not listed. */
 export const NAMAZ_SITEMAP_CITY_COUNT = 10
 
-/** Top categories under /prices listed in the sitemap, besides the hub itself. */
-export const PRICES_SITEMAP_MAX_CATEGORIES = 12
+/**
+ * Own-data categories under /prices listed in the sitemap, besides the hub and the city rate lists. Picked by what people
+ * open (page views, 28 days to 22 Dec 2026), not by size: the size order listed fans and air coolers in December and left
+ * out motorcycles, vegetables and cars. Change it with ~/.zaviya-agents/shared/tools/visited-not-in-sitemap.sh in hand.
+ */
+export const PRICES_SITEMAP_CATEGORIES: readonly string[] = [
+  'vegetables-fruits',
+  'meat-chicken-eggs',
+  'atta-rice',
+  'cooking-oil-ghee',
+  'motorcycles',
+  'cars',
+  'room-heaters',
+  'water-heaters',
+]
+
+/** Biggest store categories (/prices/c/...) listed in the sitemap. */
+export const PRICES_SITEMAP_STORE_CATEGORIES = 6
 
 /** Real lastmod (YYYY-MM-DD) for core tool pages whose content date we know; others carry none. Keep in step with the page's own "Updated" date. */
 export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {

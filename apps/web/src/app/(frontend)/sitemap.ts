@@ -2,11 +2,11 @@ import type { MetadataRoute } from 'next'
 import { getPayloadClient } from '@/lib/payload'
 import { siteUrl as getSiteUrl } from '@/lib/seo'
 import { urduEnabled } from '@/lib/i18n'
-import { applianceSitemapCategories } from '@/lib/appliances/sitemap'
+import { applianceSitemapPages } from '@/lib/appliances/sitemap'
 import { boardPath, classPath } from '@/lib/result-boards'
 import { getBoards, getClosures, getExams } from '@/lib/results-data'
 import { closuresPath } from '@/lib/vacations'
-import { PRICES_SITEMAP_MAX_CATEGORIES } from '@/lib/index-scope'
+import { PRICES_SITEMAP_STORE_CATEGORIES } from '@/lib/index-scope'
 import { enforceSitemapPolicy, staticCoreEntries, urduCoreEntries, type SitemapEntry } from '@/lib/sitemap-core'
 import { catHref } from '@/lib/search/hub-data'
 import { childrenOf, getCategoryTree } from '@/lib/search/categories'
@@ -25,14 +25,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const payload = await getPayloadClient()
   const entries: SitemapEntry[] = [...staticCoreEntries(siteUrl)]
 
-  // /prices hub and its top categories only (own-data categories first, then the biggest store categories)
+  // /prices hub, the categories people open, one rate list per city, then the biggest store categories
   try {
-    const own = await applianceSitemapCategories()
-    const cats = own.slice(0, 6).map((c) => ({ url: `${siteUrl}/prices/${c.slug}`, lastModified: c.lastmod }))
+    const own = (await applianceSitemapPages()).map((p) => ({ url: `${siteUrl}${p.path}`, lastModified: p.lastmod }))
     const tree = await getCategoryTree()
     const store = childrenOf(tree, null).filter((c) => c.path !== 'Other' && c.products >= 3).map((c) => ({ url: `${siteUrl}${catHref(c.path)}`, lastModified: undefined as string | undefined }))
     entries.push({ url: `${siteUrl}/prices`, changeFrequency: 'daily', priority: 0.9 })
-    for (const c of [...cats, ...store].slice(0, PRICES_SITEMAP_MAX_CATEGORIES)) {
+    for (const c of [...own, ...store.slice(0, PRICES_SITEMAP_STORE_CATEGORIES)]) {
       entries.push({ url: c.url, ...(c.lastModified ? { lastModified: c.lastModified } : {}), changeFrequency: 'daily', priority: 0.7 })
     }
   } catch (err) {
