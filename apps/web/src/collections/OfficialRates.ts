@@ -30,6 +30,6 @@ export const OfficialRates: CollectionConfig = {
     { name: 'listDate', type: 'date', required: true, index: true, admin: { description: 'The day printed on the list (saved as noon UTC)' } },
     { name: 'issuer', type: 'text', required: true, admin: { description: 'e.g. Commissioner Karachi' } },
     { name: 'sourceUrl', type: 'text', required: true, admin: { description: 'The official page or picture the numbers were read from' } },
-    { name: 'items', type: 'json', required: true, admin: { description: '[{ name, nameUr, market, bachat, mandi, unit }] in rupees' } },
+    { name: 'items', type: 'json', required: true, admin: { description: '[{ name, nameUr, market, second, bachat, mandi, unit }] in rupees' } },
   ],
 }

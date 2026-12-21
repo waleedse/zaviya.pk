@@ -1212,7 +1212,7 @@ export interface OfficialRate {
    */
   sourceUrl: string;
   /**
-   * [{ name, nameUr, market, bachat, mandi, unit }] in rupees
+   * [{ name, nameUr, market, second, bachat, mandi, unit }] in rupees
    */
   items:
     | {

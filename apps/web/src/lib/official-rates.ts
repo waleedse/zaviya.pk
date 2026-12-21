@@ -8,8 +8,10 @@ export interface OfficialRateItem {
   name: string
   /** As printed on the list */
   nameUr?: string
-  /** The shop price in rupees */
+  /** The shop price in rupees; for lists with two grades, grade 1 */
   market: number
+  /** Grade 2 (darja doum) shop price, for lists that print both grades in one row (Lahore) */
+  second?: number
   /** Bachat bazaar price */
   bachat?: number
   /** Wholesale price */
@@ -57,8 +59,9 @@ export function officialRateProblems(items: unknown): string[] {
     seen.add(label.toLowerCase())
     const ok = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0 && n < 100_000
     if (!ok(it.market)) out.push(`${label}: market price missing`)
-    for (const k of ['bachat', 'mandi'] as const) if (it[k] != null && !ok(it[k])) out.push(`${label}: bad ${k} price`)
+    for (const k of ['bachat', 'mandi', 'second'] as const) if (it[k] != null && !ok(it[k])) out.push(`${label}: bad ${k} price`)
     if (ok(it.market) && ok(it.bachat) && it.bachat > it.market) out.push(`${label}: bachat above market`)
+    if (ok(it.market) && ok(it.second) && it.second > it.market) out.push(`${label}: grade 2 above grade 1`)
     if (ok(it.bachat) && ok(it.mandi) && it.mandi > it.bachat) out.push(`${label}: mandi above bachat`)
   }
   return out
@@ -95,5 +98,20 @@ export function headlineRates(l: OfficialRateList): string[] {
   return named.length ? named : l.items.slice(0, 3).map((i) => `${i.name} Rs ${i.market}`)
 }
 
-/** "Sabzi Rate List Karachi (21 Dec 2026): Commissioner Official Rates" */
-export const officialRateTitle = (city: string, day: { date: string; today: boolean }): string => `Sabzi Rate List${day.today ? ' Today' : ''} ${city} (${day.date}): Commissioner ${day.today ? 'Rates' : 'Official Rates'}`
+/** "Sabzi Rate List Karachi (21 Dec 2026): Official Commissioner Rates"; "Official" is dropped past ~68 characters */
+export function officialRateTitle(city: string, day: { date: string; today: boolean }, issuer: string): string {
+  const who = issuer.replace(new RegExp(`\\s*\\b${city}\\b\\s*`, 'i'), ' ').trim()
+  const head = `Sabzi Rate List${day.today ? ' Today' : ''} ${city} (${day.date}): `
+  const full = `${head}Official ${who} Rates`
+  return full.length <= 68 ? full : `${head}${who} Rates`
+}
+
+/** Which prices the list prints, for the description */
+export const priceKinds = (l: Pick<OfficialRateList, 'items'>): string =>
+  l.items.some((i) => i.second) ? 'shop rates for grade 1 and grade 2' : l.items.some((i) => i.bachat) ? 'shop, bachat bazaar and mandi rates' : 'official rates'
+
+/** How to read the list and where to complain, as printed on it */
+export const OFFICIAL_LIST_NOTES: Record<string, string> = {
+  karachi: 'It has three prices: mandi (wholesale), bachat bazaar and market (shops). Shops must display the list. Overcharging can be reported on the toll-free number 1299 printed on it.',
+  lahore: 'It gives the shop price per kg for grade 1 (darja awal) and grade 2 (darja doum). The complaint number printed on it is 0800-02345.',
+}

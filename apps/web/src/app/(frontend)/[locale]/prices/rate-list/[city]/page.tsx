@@ -10,7 +10,7 @@ import { applianceHref, PRICES_HUB } from '@/components/appliances/ApplianceView
 import { getAppliances } from '@/lib/appliances/queries'
 import { cityHref, hasCityPages, rateListCities, rateListHref, rateListRows, rateListTitle, type RateListRow } from '@/lib/appliances/cities'
 import { dataDay } from '@/lib/appliances/logic'
-import { headlineRates, OFFICIAL_LIST_NAMES, officialRateTitle, type OfficialRateList } from '@/lib/official-rates'
+import { headlineRates, OFFICIAL_LIST_NAMES, OFFICIAL_LIST_NOTES, officialRateTitle, priceKinds, type OfficialRateList } from '@/lib/official-rates'
 import { getOfficialRates } from '@/lib/official-rates-data'
 import { parseLocale } from '@/lib/locale'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
@@ -35,6 +35,7 @@ async function load(city: string) {
 function OfficialTable({ l }: { l: OfficialRateList }) {
   const bachat = l.items.some((i) => i.bachat)
   const mandi = l.items.some((i) => i.mandi)
+  const second = l.items.some((i) => i.second)
   return (
     <div className="mt-5">
       <h3 className="font-display text-lg font-bold">
@@ -44,7 +45,8 @@ function OfficialTable({ l }: { l: OfficialRateList }) {
         <thead>
           <tr className="border-b border-border text-fg-muted">
             <th className="py-2 text-start">Item</th>
-            <th className="py-2 text-start">Market (shop) rate</th>
+            <th className="py-2 text-start">{second ? 'Shop rate, grade 1' : 'Market (shop) rate'}</th>
+            {second ? <th className="py-2 text-start">Grade 2</th> : null}
             {bachat ? <th className="py-2 text-start">Bachat bazaar</th> : null}
             {mandi ? <th className="py-2 text-start">Mandi (wholesale)</th> : null}
           </tr>
@@ -62,6 +64,7 @@ function OfficialTable({ l }: { l: OfficialRateList }) {
                 <span className="block text-xs text-fg-muted">{i.unit ?? 'per kg'}</span>
               </td>
               <td className="py-2 font-semibold">{rs(i.market)}</td>
+              {second ? <td className="py-2">{rs(i.second)}</td> : null}
               {bachat ? <td className="py-2">{rs(i.bachat)}</td> : null}
               {mandi ? <td className="py-2">{rs(i.mandi)}</td> : null}
             </tr>
@@ -81,8 +84,8 @@ export async function generateMetadata({ params }: Params) {
     const day = dataDay(top.listDate)
     return buildPageMetadata({
       locale: parseLocale(raw),
-      title: officialRateTitle(d.city, day),
-      description: `${top.issuer} rate list of ${day.date}: ${headlineRates(top).join(', ')} per kg. ${top.items.length} items with market, bachat bazaar and mandi rates, plus atta, sugar, ghee and chicken.`.slice(0, 300),
+      title: officialRateTitle(d.city, day, top.issuer),
+      description: `${top.issuer} rate list of ${day.date}: ${headlineRates(top).join(', ')} per kg. ${top.items.length} items with ${priceKinds(top)}, plus atta, sugar, ghee and chicken.`.slice(0, 300),
       enPath: rateListHref(d.city),
       absoluteTitle: true,
     })
@@ -121,7 +124,7 @@ export default async function CityRateListPage({ params }: Params) {
     ...(top && topDay
       ? [
           { q: `What is the official vegetable rate in ${place} today?`, a: `${headlineRates(top).join(', ')} per kg in shops. This is the ${top.issuer} list of ${topDay.date}${topDay.today ? '' : ', the newest one we have'}.` },
-          { q: `Who sets the rate list in ${place}?`, a: `${top.issuer} publishes it with three prices: mandi (wholesale), bachat bazaar and market (shops). Shops must display the list. To report overcharging in Karachi, call the toll-free number 1299 printed on the list.` },
+          { q: `Who sets the rate list in ${place}?`, a: `${top.issuer} issues it. ${OFFICIAL_LIST_NOTES[top.city] ?? ''}`.trim() },
         ]
       : []),
     ...(veg.length ? [{ q: `What is the sabzi rate list in ${place} today?`, a: `${veg.map(withUnit).join(', ')}, on average in ${place}${when ? ` in the PBS survey of ${when}` : ''}.` }] : []),
@@ -144,7 +147,7 @@ export default async function CityRateListPage({ params }: Params) {
       />
       <PageHero
         title={topDay ? `Sabzi rate list${topDay.today ? ' today' : ''} ${place}, ${topDay.date}` : `Sabzi rate list${day.today ? ' today' : ''} ${place}`}
-        description={top && topDay ? `${headlineRates(top).join(', ')} per kg in ${place} shops, from the ${top.issuer} list of ${topDay.date}. Below: all ${top.items.length} items with bachat bazaar and mandi rates, then this week's averages for ${rows.length} groceries.` : `Sabzi rate list${day.today ? ' today' : ''} in ${place}: ${veg.slice(0, 3).map(withUnit).join(', ')}${veg.length ? ' on average' : ''}${when ? `, Pakistan Bureau of Statistics survey of ${when}` : ''}. ${rows.length} items with the lowest and highest price: vegetables, fruit, atta, sugar, ghee, chicken, milk.`}
+        description={top && topDay ? `${headlineRates(top).join(', ')} per kg in ${place} shops, from the ${top.issuer} list of ${topDay.date}. Below: all ${top.items.length} items with ${priceKinds(top)}, then this week's averages for ${rows.length} groceries.` : `Sabzi rate list${day.today ? ' today' : ''} in ${place}: ${veg.slice(0, 3).map(withUnit).join(', ')}${veg.length ? ' on average' : ''}${when ? `, Pakistan Bureau of Statistics survey of ${when}` : ''}. ${rows.length} items with the lowest and highest price: vegetables, fruit, atta, sugar, ghee, chicken, milk.`}
         icon={Plug}
         color="#0f766e"
         eyebrow={top ? `${top.issuer} official rates` : `Weekly official rates · ${place}`}

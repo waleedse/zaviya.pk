@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { headlineRates, karachiMarginProblems, newestLists, officialRateProblems, officialRateTitle, type OfficialRateList } from '@/lib/official-rates'
+import { headlineRates, karachiMarginProblems, newestLists, officialRateProblems, officialRateTitle, priceKinds, type OfficialRateList } from '@/lib/official-rates'
 
 const list = (listDate: string, over: Partial<OfficialRateList> = {}): OfficialRateList => ({
   city: 'karachi',
@@ -37,7 +37,16 @@ describe('official rate lists', () => {
   it('writes the everyday names and a dated title that fits', () => {
     expect(headlineRates(list('2026-12-21'))).toEqual(['aloo Rs 35', 'pyaz Rs 82', 'tamatar Rs 47'])
     expect(headlineRates(list('2026-12-21', { items: [{ name: 'Live chicken', market: 400 }] }))).toEqual(['Live chicken Rs 400'])
-    expect(officialRateTitle('Karachi', { date: '21 Dec 2026', today: false })).toBe('Sabzi Rate List Karachi (21 Dec 2026): Commissioner Official Rates')
-    expect(officialRateTitle('Karachi', { date: '22 Dec 2026', today: true }).length).toBeLessThanOrEqual(68)
+    const day = { date: '21 Dec 2026', today: false }
+    expect(officialRateTitle('Karachi', day, 'Commissioner Karachi')).toBe('Sabzi Rate List Karachi (21 Dec 2026): Official Commissioner Rates')
+    expect(officialRateTitle('Lahore', day, 'Market Committee Lahore')).toBe('Sabzi Rate List Lahore (21 Dec 2026): Market Committee Rates')
+    expect(officialRateTitle('Karachi', { date: '22 Dec 2026', today: true }, 'Commissioner Karachi')).toBe('Sabzi Rate List Today Karachi (22 Dec 2026): Commissioner Rates')
+  })
+  it('takes lists that print two grades in one row (Lahore)', () => {
+    const items = [{ name: 'Onion', market: 75, second: 70 }]
+    expect(officialRateProblems(items)).toEqual([])
+    expect(officialRateProblems([{ name: 'Onion', market: 70, second: 75 }])).toEqual(['Onion: grade 2 above grade 1'])
+    expect(priceKinds({ items })).toBe('shop rates for grade 1 and grade 2')
+    expect(priceKinds(list('2026-12-21'))).toBe('shop, bachat bazaar and mandi rates')
   })
 })
