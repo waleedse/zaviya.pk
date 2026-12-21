@@ -2,7 +2,8 @@ import type { MetadataRoute } from 'next'
 import { PRICES_SITEMAP_CATEGORIES } from '../index-scope'
 import { lastPriceChange, newestOf } from '../lastmod'
 import { getAppliances } from './queries'
-import { cityHref, cityPages, rateListCities, rateListHref } from './cities'
+import { getOfficialRates } from '../official-rates-data'
+import { cityHref, cityPages, citySlug, rateListCities, rateListHref } from './cities'
 import { MIN_INDEXABLE_APPLIANCE_LIST, applianceIndexable, categorySummaries, comparePairs, sitemapItems } from './logic'
 import type { ApplianceView } from './logic'
 
@@ -72,4 +73,12 @@ export function pricePagesForSitemap(all: ApplianceView[]): { path: string; last
   return [...categories, ...rateListCities(all).map((city) => ({ path: rateListHref(city), lastmod: groceries }))]
 }
 
-export const applianceSitemapPages = async (): Promise<{ path: string; lastmod?: string }[]> => pricePagesForSitemap(await getAppliances())
+export const applianceSitemapPages = async (): Promise<{ path: string; lastmod?: string }[]> => {
+  const all = await getAppliances()
+  // a new official list is a real change of that city's page
+  const official = new Map(await Promise.all(rateListCities(all).map(async (c) => [rateListHref(c), (await getOfficialRates(citySlug(c)))[0]?.listDate] as const)))
+  return pricePagesForSitemap(all).map((p) => {
+    const day = official.get(p.path)
+    return day && (!p.lastmod || `${day}T12:00:00.000Z` > p.lastmod) ? { ...p, lastmod: `${day}T12:00:00.000Z` } : p
+  })
+}

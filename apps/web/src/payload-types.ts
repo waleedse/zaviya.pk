@@ -95,6 +95,7 @@ export interface Config {
     'vacation-notices': VacationNotice;
     'school-closures': SchoolClosure;
     'youtube-videos': YoutubeVideo;
+    'official-rates': OfficialRate;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -130,6 +131,7 @@ export interface Config {
     'vacation-notices': VacationNoticesSelect<false> | VacationNoticesSelect<true>;
     'school-closures': SchoolClosuresSelect<false> | SchoolClosuresSelect<true>;
     'youtube-videos': YoutubeVideosSelect<false> | YoutubeVideosSelect<true>;
+    'official-rates': OfficialRatesSelect<false> | OfficialRatesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -1187,6 +1189,45 @@ export interface SchoolClosure {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "official-rates".
+ */
+export interface OfficialRate {
+  id: number;
+  label?: string | null;
+  /**
+   * City slug, e.g. karachi
+   */
+  city: string;
+  list: string;
+  /**
+   * The day printed on the list (saved as noon UTC)
+   */
+  listDate: string;
+  /**
+   * e.g. Commissioner Karachi
+   */
+  issuer: string;
+  /**
+   * The official page or picture the numbers were read from
+   */
+  sourceUrl: string;
+  /**
+   * [{ name, nameUr, market, bachat, mandi, unit }] in rupees
+   */
+  items:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "youtube-videos".
  */
 export interface YoutubeVideo {
@@ -1357,6 +1398,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'youtube-videos';
         value: number | YoutubeVideo;
+      } | null)
+    | ({
+        relationTo: 'official-rates';
+        value: number | OfficialRate;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -2109,6 +2154,21 @@ export interface SchoolClosuresSelect<T extends boolean = true> {
   sourceUrl?: T;
   sourceNote?: T;
   notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "official-rates_select".
+ */
+export interface OfficialRatesSelect<T extends boolean = true> {
+  label?: T;
+  city?: T;
+  list?: T;
+  listDate?: T;
+  issuer?: T;
+  sourceUrl?: T;
+  items?: T;
   updatedAt?: T;
   createdAt?: T;
 }

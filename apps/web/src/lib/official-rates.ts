@@ -1,0 +1,99 @@
+/**
+ * The rate lists a city administration sets itself ("Commissioner Karachi, 21 December 2026"). Pure helpers, unit tested.
+ * Why (22 Dec 2026): asked for today's aloo, pyaz and tamatar rate in Karachi, ChatGPT links the page that carries the dated
+ * official list. Our city pages had only the weekly PBS survey.
+ */
+export interface OfficialRateItem {
+  /** English name: "Potato (grade 1)" */
+  name: string
+  /** As printed on the list */
+  nameUr?: string
+  /** The shop price in rupees */
+  market: number
+  /** Bachat bazaar price */
+  bachat?: number
+  /** Wholesale price */
+  mandi?: number
+  /** Only when it is not "per kg" */
+  unit?: string
+}
+
+export const OFFICIAL_LISTS = ['vegetables', 'fruit', 'chicken', 'milk', 'atta', 'beef', 'mutton', 'grocery', 'naan'] as const
+export type OfficialList = (typeof OFFICIAL_LISTS)[number]
+
+export const OFFICIAL_LIST_NAMES: Record<OfficialList, string> = {
+  vegetables: 'Vegetables',
+  fruit: 'Fruit',
+  chicken: 'Chicken and eggs',
+  milk: 'Milk and curd',
+  atta: 'Atta',
+  beef: 'Beef',
+  mutton: 'Mutton',
+  grocery: 'Grocery',
+  naan: 'Naan and chapati',
+}
+
+export interface OfficialRateList {
+  /** City slug: "karachi" */
+  city: string
+  list: OfficialList
+  /** The day printed on the list, YYYY-MM-DD */
+  listDate: string
+  issuer: string
+  sourceUrl: string
+  items: OfficialRateItem[]
+}
+
+/** What is wrong with a list, in words; empty when it can be shown */
+export function officialRateProblems(items: unknown): string[] {
+  if (!Array.isArray(items) || !items.length) return ['no items']
+  const out: string[] = []
+  const seen = new Set<string>()
+  for (const [i, raw] of items.entries()) {
+    const it = (raw ?? {}) as Partial<OfficialRateItem>
+    const label = typeof it.name === 'string' && it.name.trim() ? it.name.trim() : `row ${i + 1}`
+    if (label === `row ${i + 1}`) out.push(`${label}: no name`)
+    if (seen.has(label.toLowerCase())) out.push(`${label}: listed twice`)
+    seen.add(label.toLowerCase())
+    const ok = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0 && n < 100_000
+    if (!ok(it.market)) out.push(`${label}: market price missing`)
+    for (const k of ['bachat', 'mandi'] as const) if (it[k] != null && !ok(it[k])) out.push(`${label}: bad ${k} price`)
+    if (ok(it.market) && ok(it.bachat) && it.bachat > it.market) out.push(`${label}: bachat above market`)
+    if (ok(it.bachat) && ok(it.mandi) && it.mandi > it.bachat) out.push(`${label}: mandi above bachat`)
+  }
+  return out
+}
+
+/**
+ * Commissioner Karachi's vegetable and fruit lists follow a fixed margin: bachat = mandi x 1.15 and market = mandi x 1.175, rounded.
+ * A row that is off by more than 1 rupee was read wrong from the picture.
+ */
+export const karachiMarginProblems = (items: OfficialRateItem[]): string[] =>
+  items
+    .filter((i) => i.mandi && i.bachat && (Math.abs(i.mandi * 1.15 - i.bachat) > 1 || Math.abs(i.mandi * 1.175 - i.market) > 1))
+    .map((i) => `${i.name}: ${i.mandi}/${i.bachat}/${i.market}`)
+
+/** The newest list of each kind for one city, vegetables first; a list older than `maxAgeDays` is left out */
+export function newestLists(all: OfficialRateList[], city: string, today: string, maxAgeDays = 45): OfficialRateList[] {
+  const best = new Map<OfficialList, OfficialRateList>()
+  for (const l of all) {
+    if (l.city !== city || l.listDate > today || officialRateProblems(l.items).length) continue
+    if ((Date.parse(today) - Date.parse(l.listDate)) / 86_400_000 > maxAgeDays) continue
+    const cur = best.get(l.list)
+    if (!cur || l.listDate > cur.listDate) best.set(l.list, l)
+  }
+  return OFFICIAL_LISTS.flatMap((k) => best.get(k) ?? [])
+}
+
+/** "Aloo Rs 35, pyaz Rs 82, tamatar Rs 47": the three rates people ask for, by their everyday names */
+export function headlineRates(l: OfficialRateList): string[] {
+  const pick = (re: RegExp, word: string) => {
+    const it = l.items.find((i) => re.test(i.name))
+    return it ? [`${word} Rs ${it.market}`] : []
+  }
+  const named = [...pick(/^potato/i, 'aloo'), ...pick(/^onion/i, 'pyaz'), ...pick(/^tomato/i, 'tamatar')]
+  return named.length ? named : l.items.slice(0, 3).map((i) => `${i.name} Rs ${i.market}`)
+}
+
+/** "Sabzi Rate List Karachi (21 Dec 2026): Commissioner Official Rates" */
+export const officialRateTitle = (city: string, day: { date: string; today: boolean }): string => `Sabzi Rate List${day.today ? ' Today' : ''} ${city} (${day.date}): Commissioner ${day.today ? 'Rates' : 'Official Rates'}`

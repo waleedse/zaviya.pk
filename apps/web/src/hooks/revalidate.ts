@@ -1,5 +1,5 @@
 import type { CollectionAfterChangeHook } from 'payload'
-import { revalidateArticle, revalidateCategory, revalidateHome, revalidateDataTag, revalidateResultsTag } from '../lib/revalidate'
+import { revalidateArticle, revalidateCategory, revalidateHome, revalidateDataTag, revalidateOfficialRatesTag, revalidateResultsTag } from '../lib/revalidate'
 
 const SERIES_TO_DATA_KEY: Record<string, string> = {
   gold_24k_tola: 'gold',
@@ -33,6 +33,12 @@ export const revalidateDataPoint: CollectionAfterChangeHook = async ({ doc }) =>
     const key = SERIES_TO_DATA_KEY[series]
     if (key) await revalidateDataTag(key)
   }
+  return doc
+}
+
+/** A city's official rate list was added or corrected */
+export const revalidateOfficialRates: CollectionAfterChangeHook = async ({ doc }) => {
+  await revalidateOfficialRatesTag()
   return doc
 }
 

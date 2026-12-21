@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { headlineRates, karachiMarginProblems, newestLists, officialRateProblems, officialRateTitle, type OfficialRateList } from '@/lib/official-rates'
+
+const list = (listDate: string, over: Partial<OfficialRateList> = {}): OfficialRateList => ({
+  city: 'karachi',
+  list: 'vegetables',
+  listDate,
+  issuer: 'Commissioner Karachi',
+  sourceUrl: 'https://commissionerkarachi.gos.pk/price-list',
+  items: [
+    { name: 'Potato (grade 1)', nameUr: 'آلو درجہ اول', mandi: 30, bachat: 34, market: 35 },
+    { name: 'Onion, large (grade 1)', mandi: 70, bachat: 80, market: 82 },
+    { name: 'Tomato (grade 1)', mandi: 40, bachat: 46, market: 47 },
+    { name: 'Lemon (grade 2)', mandi: 150, bachat: 173, market: 176 },
+  ],
+  ...over,
+})
+
+describe('official rate lists', () => {
+  it('takes the newest list of each kind for the city, vegetables first, and drops old and future ones', () => {
+    const chicken = list('2026-12-21', { list: 'chicken', items: [{ name: 'Live chicken', market: 400 }] })
+    const out = newestLists([chicken, list('2026-12-20'), list('2026-12-21'), list('2026-12-23'), list('2026-10-01', { list: 'naan' }), list('2026-12-21', { city: 'lahore' })], 'karachi', '2026-12-22')
+    expect(out.map((l) => [l.list, l.listDate])).toEqual([['vegetables', '2026-12-21'], ['chicken', '2026-12-21']])
+    expect(newestLists([list('2026-12-21', { items: [] })], 'karachi', '2026-12-22')).toEqual([])
+  })
+  it('refuses a list with a missing price, a repeated item or prices in the wrong columns', () => {
+    expect(officialRateProblems(list('2026-12-21').items)).toEqual([])
+    expect(officialRateProblems([])).toEqual(['no items'])
+    expect(officialRateProblems('x')).toEqual(['no items'])
+    expect(officialRateProblems([{ name: 'A', market: 0 }, { name: 'a', market: 5 }, { market: 5 }, null])).toEqual(['A: market price missing', 'a: listed twice', 'row 3: no name', 'row 4: no name', 'row 4: market price missing'])
+    expect(officialRateProblems([{ name: 'Potato', mandi: 35, bachat: 34, market: 30 }])).toEqual(['Potato: bachat above market', 'Potato: mandi above bachat'])
+  })
+  it('finds a number read wrong from the picture by the fixed Karachi margins', () => {
+    expect(karachiMarginProblems(list('2026-12-21').items)).toEqual([])
+    expect(karachiMarginProblems([{ name: 'Okra', mandi: 140, bachat: 161, market: 185 }])).toEqual(['Okra: 140/161/185'])
+  })
+  it('writes the everyday names and a dated title that fits', () => {
+    expect(headlineRates(list('2026-12-21'))).toEqual(['aloo Rs 35', 'pyaz Rs 82', 'tamatar Rs 47'])
+    expect(headlineRates(list('2026-12-21', { items: [{ name: 'Live chicken', market: 400 }] }))).toEqual(['Live chicken Rs 400'])
+    expect(officialRateTitle('Karachi', { date: '21 Dec 2026', today: false })).toBe('Sabzi Rate List Karachi (21 Dec 2026): Commissioner Official Rates')
+    expect(officialRateTitle('Karachi', { date: '22 Dec 2026', today: true }).length).toBeLessThanOrEqual(68)
+  })
+})
