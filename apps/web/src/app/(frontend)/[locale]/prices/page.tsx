@@ -18,8 +18,13 @@ import { popularItems } from '@/lib/search/hub'
 import { parseLocale } from '@/lib/locale'
 import { buildPageMetadata } from '@/lib/seo'
 
-// rendered per request (not at build, where Meilisearch is unreachable and the page would be cached empty); the data underneath is cached for 10 minutes
-export const dynamic = 'force-dynamic'
+// Not rendered at build (Meilisearch is unreachable there and the page would be cached empty): no params at build,
+// so the first request renders it, then it is served from cache and refreshed every 10 minutes (was force-dynamic, ~0.9 s a request)
+export const revalidate = 600
+
+export async function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const locale = parseLocale((await params).locale)
