@@ -167,7 +167,7 @@ export const keepArticleText: CollectionBeforeChangeHook = ({ data, originalDoc,
 }
 
 /**
- * Second guard behind keepArticleText. Title edits on published stories still lost the text now and then (125 times since
+ * Second guard behind keepArticleText. Title edits on published stories still lost the text now and then (294 times since
  * 15 Oct 2026; 38 live stories stood empty on 22 Dec): the hook was given an originalDoc without the text, so there was
  * nothing to keep. When an update would save a story with no body, the newest saved version that has one is used, together
  * with the other text fields that are missing. A story that never had a text (an Urdu page not written yet) stays as it is.
