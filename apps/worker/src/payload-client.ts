@@ -79,6 +79,8 @@ export interface PipelineArticleInput {
   isLive?: boolean
   /** SEO reset: stories are noindex unless this is true (and the thin checks pass) */
   indexable?: boolean
+  /** The reader can act on it (job, visa, last date, scheme, price) */
+  service?: boolean
   status: 'draft' | 'in_review' | 'published'
   heroMediaId?: string
   sources: { name: string; url: string; tier: 1 | 2 | 3; publishedAt?: string }[]

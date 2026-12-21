@@ -5,9 +5,11 @@ import { logger } from '../logger.js'
  * Indexable explainers (T0 plan, 15 Dec 2026). Stories are noindex by default (SEO reset, 12 Dec). The editor may opt a
  * story in on approval (`index: true` in the pitch or gate decision); the worker forwards it as `indexable: true` to the
  * pipeline endpoint, which still applies the thin-story checks (storyNoindex) as the last gate.
+ * Since 22 Dec 2026 service stories (service-story.ts) are opted in by the worker itself: editors had opted in nothing on
+ * 16-20 Dec, so not one of 188 stories could be found in a search engine.
  * Cap: at most MAX_INDEXABLE_PER_DAY stories per Pakistan day are published indexable, counted from the database.
  */
-export const MAX_INDEXABLE_PER_DAY = 5
+export const MAX_INDEXABLE_PER_DAY = 10
 
 const PKT_OFFSET_MS = 5 * 60 * 60_000
 const DAY_MS = 24 * 60 * 60_000
@@ -33,7 +35,7 @@ export async function indexablePublishedToday(payload: Pick<PayloadClient, 'requ
 }
 
 /**
- * What to send as `indexable`: undefined when the editor did not opt in (the endpoint then leaves the saved flag alone),
+ * What to send as `indexable`: undefined when nobody opted in (the endpoint then leaves the saved flag alone),
  * true when opted in and under the daily cap, false when over the cap or the count could not be read (fail closed).
  */
 export async function resolveIndexable(
@@ -46,10 +48,10 @@ export async function resolveIndexable(
   try {
     const today = await indexablePublishedToday(payload, now)
     if (today >= MAX_INDEXABLE_PER_DAY) {
-      logger.warn({ ...ctx, today, cap: MAX_INDEXABLE_PER_DAY }, 'editor asked for an indexable story, but the daily index cap is reached: stays noindex')
+      logger.warn({ ...ctx, today, cap: MAX_INDEXABLE_PER_DAY }, 'indexable story, but the daily index cap is reached: stays noindex')
       return false
     }
-    logger.info({ ...ctx, today, cap: MAX_INDEXABLE_PER_DAY }, 'editor opted this story into Google: indexable')
+    logger.info({ ...ctx, today, cap: MAX_INDEXABLE_PER_DAY }, 'story opted into search: indexable')
     return true
   } catch (e) {
     logger.warn({ ...ctx, err: e instanceof Error ? e.message : e }, 'could not count today\'s indexable stories: stays noindex')

@@ -167,6 +167,37 @@ export const keepArticleText: CollectionBeforeChangeHook = ({ data, originalDoc,
 }
 
 /**
+ * Second guard behind keepArticleText. Title edits on published stories still lost the text now and then (294 times since
+ * 15 Oct 2026; 38 live stories stood empty on 22 Dec): the hook was given an originalDoc without the text, so there was
+ * nothing to keep. When an update would save a story with no body, the newest saved version that has one is used, together
+ * with the other text fields that are missing. A story that never had a text (an Urdu page not written yet) stays as it is.
+ */
+export const restoreLostText: CollectionBeforeChangeHook = async ({ data, originalDoc, operation, req }) => {
+  if (!data || operation !== 'update' || hasContent(data.body)) return data
+  const id = (originalDoc as { id?: number | string } | undefined)?.id
+  if (id === undefined) return data
+  const found = await req.payload
+    .findVersions({
+      collection: 'articles',
+      where: { parent: { equals: id } },
+      sort: '-updatedAt',
+      limit: 30,
+      depth: 0,
+      locale: req.locale ?? 'en',
+      fallbackLocale: false,
+      overrideAccess: true,
+      req,
+    })
+    .catch(() => undefined)
+  const saved = found?.docs.map((d) => d.version as unknown as Record<string, unknown>).find((v) => hasContent(v.body))
+  if (!saved) return data
+  const back = KEEP_TEXT_FIELDS.filter((f) => !hasContent(data[f]) && hasContent(saved[f]))
+  for (const f of back) data[f] = saved[f]
+  req.payload.logger.warn({ articleId: id, fields: back, query: req.query, changed: Object.keys(data) }, 'article update without its text: restored from the last version that had it')
+  return data
+}
+
+/**
  * seo.noindex changes only when an update says so (explicit true or false). A PATCH that edits other seo fields
  * (metaDescription, keywords) used to reset it: on 15 Dec 2026 the editor's 30-minute edits flipped article 5825
  * from noindex to indexable because the checkbox fell back to its default (false). Runs as a field beforeValidate

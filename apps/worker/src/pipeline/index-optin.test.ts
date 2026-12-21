@@ -82,6 +82,16 @@ describe('publish forwards the opt-in as indexable', () => {
   it('sends indexable:false over the cap', async () => {
     expect((await publish({ editorIndex: true }, MAX_INDEXABLE_PER_DAY)).indexable).toBe(false)
   })
+  it('opts a service story in without the editor, and says so', async () => {
+    const title = write.en.title, text = write.en.bodyMarkdown
+    write.en.title = 'PTA SIM verification deadline is December 31, 2026'
+    write.en.bodyMarkdown = Array.from({ length: 320 }, (_, i) => `word${i}`).join(' ')
+    const sent = await publish({}, 1), full = await publish({}, MAX_INDEXABLE_PER_DAY)
+    write.en.title = title
+    write.en.bodyMarkdown = text
+    expect([sent.indexable, sent.service]).toEqual([true, true])
+    expect([full.indexable, 'service' in full]).toEqual([false, false])
+  })
   it('sends no indexable key when the editor did not opt in', async () => {
     expect('indexable' in (await publish({}, 0))).toBe(false)
   })

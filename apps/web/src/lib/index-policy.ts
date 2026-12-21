@@ -18,11 +18,16 @@ export type IndexInput = {
   priority?: string | null
   sourceCount: number
   words: number
+  /** A story the reader can act on (job, visa, last date, scheme, price): picked by the worker, see service-story.ts */
+  service?: boolean
 }
+
+export const MIN_SERVICE_WORDS = 300
 
 export function storyNoindex(a: IndexInput): boolean {
   if (ALWAYS_INDEX_CATEGORIES.has(a.category)) return false
   if (a.priority === 'high' || a.priority === 'breaking') return false
+  if (a.service && a.words >= MIN_SERVICE_WORDS) return false
   if (DEPTH_CATEGORIES.has(a.category) && a.sourceCount >= MIN_INDEX_SOURCES && a.words >= MIN_INDEX_WORDS) return false
   return true
 }

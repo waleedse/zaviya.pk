@@ -48,6 +48,12 @@ describe('pipelineNoindex (SEO reset 12 Dec 2026)', () => {
     expect(pipelineNoindex({ ...strong, words: 120 }, true, false)).toBe(true)
     expect(pipelineNoindex({ ...strong, category: 'world', priority: 'normal' }, true, false)).toBe(true)
   })
+  it('a service story passes from 300 words up with one source, on any desk', () => {
+    const sim = { category: 'tech-telecom', priority: 'normal', sourceCount: 1, words: 300, service: true }
+    expect(pipelineNoindex(sim, true, false)).toBe(false)
+    expect(pipelineNoindex({ ...sim, words: 299 }, true, false)).toBe(true)
+    expect(pipelineNoindex(sim, undefined, false)).toBe(true)
+  })
   it('a re-save without the flag leaves the saved value alone', () => {
     expect(pipelineNoindex(strong, undefined, true)).toBeUndefined()
     expect(pipelineNoindex(strong, false, true)).toBe(true)
