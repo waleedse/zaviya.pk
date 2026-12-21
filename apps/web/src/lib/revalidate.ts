@@ -40,6 +40,14 @@ export async function revalidateAppliancePages() {
   safeRevalidate(() => revalidatePath('/[locale]/prices', 'layout'))
 }
 
+export const OFFICIAL_RATES_TAG = 'official-rates'
+
+/** A new official city list: the city page and the sitemap read it */
+export async function revalidateOfficialRatesTag() {
+  safeRevalidate(() => revalidateTag(OFFICIAL_RATES_TAG, 'max'))
+  safeRevalidate(() => revalidatePath('/[locale]/prices/rate-list/[city]', 'page'))
+}
+
 export const RESULTS_TAG = 'results-data'
 
 export async function revalidateResultsTag() {

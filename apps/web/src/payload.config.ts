@@ -31,6 +31,7 @@ import { Appliances } from './collections/Appliances'
 import { StoreOffers } from './collections/StoreOffers'
 import { PriceDemand } from './collections/PriceDemand'
 import { YoutubeVideos } from './collections/YoutubeVideos'
+import { OfficialRates } from './collections/OfficialRates'
 import { ResultBoards } from './collections/ResultBoards'
 import { ResultExams } from './collections/ResultExams'
 import { VacationNotices } from './collections/VacationNotices'
@@ -114,6 +115,7 @@ export default buildConfig({
     VacationNotices,
     SchoolClosures,
     YoutubeVideos,
+    OfficialRates,
   ],
   globals: [Settings, FrontPage],
   localization: {
