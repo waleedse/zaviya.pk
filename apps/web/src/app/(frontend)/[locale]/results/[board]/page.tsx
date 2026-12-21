@@ -4,7 +4,7 @@ import { englishOnly } from '@/lib/english-only'
 import { parseLocale } from '@/lib/locale'
 import { boardDefBySlug, boardPath } from '@/lib/result-boards'
 import { resultYear } from '@/lib/results-content'
-import { getBoard, getBoardNews, getBoards, getExams } from '@/lib/results-data'
+import { getBoard, getBoardNews, getBoards, getExams, getNewOfficialLinks } from '@/lib/results-data'
 import { buildPageMetadata } from '@/lib/seo'
 
 export const revalidate = 300
@@ -32,7 +32,7 @@ export default async function Page({ params }: Props) {
   const def = boardDefBySlug(p.board)
   if (!def) notFound()
   englishOnly(parseLocale(p.locale), boardPath(def.slug))
-  const [board, boards, exams, news] = await Promise.all([getBoard(def.slug), getBoards(), getExams(), getBoardNews(def.slug)])
+  const [board, boards, exams, news, newLinks] = await Promise.all([getBoard(def.slug), getBoards(), getExams(), getBoardNews(def.slug), getNewOfficialLinks()])
   if (!board) notFound()
-  return <BoardPage board={board} exams={exams.filter((e) => e.boardSlug === def.slug)} year={resultYear()} news={news} siblings={boards} />
+  return <BoardPage board={board} exams={exams.filter((e) => e.boardSlug === def.slug)} year={resultYear()} news={news} newLinks={newLinks[def.slug]} siblings={boards} />
 }
