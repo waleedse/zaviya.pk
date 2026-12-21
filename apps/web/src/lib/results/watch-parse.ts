@@ -37,7 +37,9 @@ export function classify(raw: string): LinkInfo {
     ? 'datesheet'
     : /roll ?(no|number)|slip|admit/.test(t)
       ? 'rollslip'
-      : /admission|form|fee|registration|re-?checking|re-?totall?ing/.test(t)
+      : // Seen on board sites in Dec 2026: "National Talent Scholarship ... Result of SSC", "Result Card - SSC (9th)", "OLD RESULTS SSC ANNUAL 2025 AND 2026",
+        // "Gazette HSSC 1st Annual 2026 Medical Technology". None of them is a new board result.
+        /admission|form|fee|registration|re-?checking|re-?totall?ing|scholarship|result card|old results?|medical tech/.test(t)
         ? 'other'
         : // "Press Note ... Regarding Result Announcement of SSC 2nd Annual 2026" (Sargodha, 1 Dec 2026) gives the DATE, not the result
           /press note|regarding|notification|will be (announced|declared)|announcement date|result date|to be announced/.test(t)
@@ -47,9 +49,14 @@ export function classify(raw: string): LinkInfo {
           : 'other'
   const years = [...t.matchAll(/\b(20[2-3]\d)\b/g)].map((m) => Number(m[1]))
   const year = years.length ? Math.max(...years) : null
-  const session = /supplementary|supply|\b(2nd|second) annual|annual[- ]?(ii|2)\b/.test(t) ? 'supplementary' : /\bannual\b/.test(t) ? 'annual' : null
+  // KP boards write "HSSC A-II 2026" (Annual-II); Quetta writes "HSSC Bi-Annual". "F.A-II" is a class, not a session.
+  const session = /supplementary|supply|\b(2nd|second) annual|\bbi-?annual|annual[- ]?(ii|2)\b|(?<![.\w])a-(ii|2)\b/.test(t)
+    ? 'supplementary'
+    : /\bannual\b|(?<![.\w])a-(i|1)\b/.test(t)
+      ? 'annual'
+      : null
   // drop the session words so "2nd annual" is not read as "2nd year"
-  t = t.replace(/\b(1st|2nd|first|second) annual\b/g, ' ').replace(/annual[- ]?(i|ii|1|2)\b/g, ' ')
+  t = t.replace(/\b(1st|2nd|first|second) annual\b/g, ' ').replace(/annual[- ]?(i|ii|1|2)\b/g, ' ').replace(/(?<![.\w])a-(i|ii|1|2)\b/g, ' ')
   const classes = new Set<9 | 10 | 11 | 12>()
   if (/\b9th\b|class[- ]?9\b|\bix\b/.test(t)) classes.add(9)
   if (/\b10th\b|class[- ]?10\b|\bx\b/.test(t)) classes.add(10)
@@ -67,4 +74,17 @@ export function classify(raw: string): LinkInfo {
     }
   }
   return { kind, classes: [...classes].sort((a, b) => a - b), session, year }
+}
+
+/**
+ * May the watch add an exam we have no row for? (22 Dec 2026: Quetta's 15 Dec HSSC second annual gazette was read and then
+ * dropped, because no row existed.) Only second annual results of the running cycle: boards keep posting annual gazettes and
+ * notices for months, so a new link would give an annual result a wrong date. Those stay signals for a person to enter.
+ */
+export function canCreateExam(info: LinkInfo, today: string): boolean {
+  if (info.kind !== 'result' || info.session !== 'supplementary' || !info.year || !info.classes.length) return false
+  const year = Number(today.slice(0, 4))
+  const month = Number(today.slice(5, 7))
+  // The second annual exam is sat from October and its results run into the next March
+  return (info.year === year && month >= 9) || (info.year === year - 1 && month <= 3)
 }

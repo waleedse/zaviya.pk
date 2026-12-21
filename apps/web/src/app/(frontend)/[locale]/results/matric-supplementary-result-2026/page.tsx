@@ -6,7 +6,7 @@ import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { englishOnly } from '@/lib/english-only'
 import { parseLocale } from '@/lib/locale'
-import { boardPath, classPath, dateLabel, resultsPath, type ExamView } from '@/lib/result-boards'
+import { boardPath, classPath, dateLabel, INTER_SUPPLEMENTARY_PATH, MATRIC_SUPPLEMENTARY_PATH, resultsPath, type ExamView } from '@/lib/result-boards'
 import { FAKE_SITE_WARNING, officialLink } from '@/lib/results-content'
 import { getBoards, getExams } from '@/lib/results-data'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
@@ -20,7 +20,7 @@ import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/l
 export const revalidate = 300
 
 const YEAR = 2026
-const PATH = '/results/matric-supplementary-result-2026'
+const PATH = MATRIC_SUPPLEMENTARY_PATH
 const TITLE = `Matric Supplementary Result ${YEAR} Date: All Punjab Boards`
 
 type Props = { params: Promise<{ locale: string }> }
@@ -178,7 +178,8 @@ export default async function Page({ params }: Props) {
         </section>
 
         <p className="text-sm">
-          All boards and classes: <Link href={resultsPath()} className="underline">Board results {YEAR} Pakistan</Link>
+          <Link href={INTER_SUPPLEMENTARY_PATH} className="underline">12th class 2nd annual result {YEAR} date</Link>
+          {' · '}All boards and classes: <Link href={resultsPath()} className="underline">Board results {YEAR} Pakistan</Link>
         </p>
       </div>
     </div>

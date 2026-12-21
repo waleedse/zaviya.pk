@@ -3,6 +3,8 @@ import {
   detectClass,
   examsFor,
   headlineExam,
+  INTER_SUPPLEMENTARY_PATH,
+  MATRIC_SUPPLEMENTARY_PATH,
   matchResultBoards,
   parseClassSegment,
   RESULT_BOARDS,
@@ -13,6 +15,7 @@ import {
 } from '../../src/lib/result-boards'
 import { boardFaqs, lastChanged, lastChecked, lastUpdated, resultYear, whenAnswer } from '../../src/lib/results-content'
 import type { BoardView } from '../../src/lib/results-data'
+import { staticCoreEntries } from '../../src/lib/sitemap-core'
 
 const view = (slug: string): BoardView => ({ ...RESULT_BOARDS.find((b) => b.slug === slug)!, faqs: [] })
 
@@ -120,5 +123,14 @@ describe('result stories link to board pages', () => {
     const ex = [{ boardSlug: b.slug, classLevel: 9, session: 'annual', year: 2026, status: 'announced', checkedAt: '2026-12-08', updatedAt: '2026-12-08T09:00:00.000Z' }]
     expect(lastChanged(b2, ex as never)).toBe('2026-12-08')
     expect(lastChecked(b2, ex as never)).toBe('2026-12-20')
+  })
+})
+
+describe('second annual hubs', () => {
+  it('both hubs are in the sitemap core list', () => {
+    const urls = staticCoreEntries('https://zaviya.pk').map((e) => e.url)
+    expect(urls).toContain(`https://zaviya.pk${INTER_SUPPLEMENTARY_PATH}`)
+    expect(urls).toContain(`https://zaviya.pk${MATRIC_SUPPLEMENTARY_PATH}`)
+    expect(new Set(urls).size).toBe(urls.length)
   })
 })

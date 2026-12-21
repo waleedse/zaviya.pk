@@ -36,6 +36,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     en: 'Results and jobs',
     ur: 'نتائج اور ملازمتیں',
     items: [
+      { path: '/results/inter-supplementary-result-2026', en: '12th class 2nd annual result 2026 date', ur: 'انٹر سپلیمنٹری رزلٹ 2026' },
       { path: '/results/matric-supplementary-result-2026', en: 'Matric supplementary result 2026 date', ur: 'میٹرک سپلیمنٹری رزلٹ 2026' },
       { path: '/results', en: 'Board results 2026', ur: 'بورڈ کے نتائج' },
       { path: '/results/bise-lahore/class-9', en: 'BISE Lahore 9th class result', ur: 'لاہور بورڈ نویں جماعت رزلٹ' },

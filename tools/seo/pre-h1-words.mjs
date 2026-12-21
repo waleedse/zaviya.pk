@@ -14,6 +14,7 @@ const DEFAULT_PATHS = [
   '/passport-fee-pakistan',
   '/token-tax-punjab',
   '/results/matric-supplementary-result-2026',
+  '/results/inter-supplementary-result-2026',
   '/winter-vacations-2026-27/punjab',
 ]
 const LIMIT = 60
