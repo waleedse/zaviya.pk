@@ -10,6 +10,8 @@ import {
   FBISE_START,
   FEE_STAGES,
   feeStageOn,
+  INTER_ORDER_REPORT,
+  INTER_ORDER_REPORT_2,
   LAHORE_NOTICE,
   LAST_YEAR,
   MOCK_PHASE_2,
@@ -86,6 +88,7 @@ export default async function Page({ params }: Props) {
     { q: 'What is the mock exam date sheet for January 2027?', a: 'News reports of the School Education Department date sheet give 20 January to 1 February 2027 for class 9 and class 10, starting with Physics. The full list is in the table on this page.' },
     { q: 'When is the matric result 2027?', a: 'News reports of the Punjab boards committee notification give 20 July 2027 for the 10th class result. We found no official notice with a 9th class result date.' },
     { q: 'Can I still send my admission form?', a: 'In Punjab the double fee runs from 22 to 28 December 2026 and the triple fee from 29 December 2026 to 11 January 2027. BISE Lahore takes no form after 11 January. Rawalpindi and Sahiwal take late forms until 28 February 2027 with a daily fine.' },
+    { q: 'Will the 12th class exams 2027 start right after matric?', a: 'No. BISE Lahore said on 22 December 2026, according to news reports, that this claim is false and that the intermediate exams follow the same order as in past years.' },
     { q: 'Is there a date sheet for the Sindh and KP boards?', a: `We found no 2027 exam date for the Sindh, Khyber Pakhtunkhwa or Azad Kashmir boards on ${dateLabel(DATE_SHEET_UPDATED)}. We add a date only when a board or a named news report gives one.` },
   ]
 
@@ -222,6 +225,16 @@ export default async function Page({ params }: Props) {
           </ul>
           <p className="mt-3 text-sm text-fg-muted">
             The Lahore notice of 14 November ended the single fee on 11 December. The Punjab boards committee moved that to 21 December in a letter dated 11 December 2026, printed in the Multan, Rawalpindi and Sahiwal notices.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-display text-xl font-bold">12th class exams 2027: no early start, says BISE Lahore</h2>
+          <p className="mt-2">
+            On 22 December 2026 BISE Lahore called reports that the 2nd year exams will be held right after the matric exams false. The intermediate exams follow the usual order of past years and will not be held earlier than usual. We found no 2027 start date from a Punjab board for class 11 or class 12.
+          </p>
+          <p className="mt-3 text-sm text-fg-muted">
+            Source: news reports, <Source n={INTER_ORDER_REPORT} /> and <Source n={INTER_ORDER_REPORT_2} />.
           </p>
         </section>
 
