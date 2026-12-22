@@ -4,6 +4,7 @@ import {
   examsFor,
   headlineExam,
   INTER_SUPPLEMENTARY_PATH,
+  MATRIC_DATE_SHEET_PATH,
   MATRIC_SUPPLEMENTARY_PATH,
   matchResultBoards,
   parseClassSegment,
@@ -131,6 +132,7 @@ describe('second annual hubs', () => {
     const urls = staticCoreEntries('https://zaviya.pk').map((e) => e.url)
     expect(urls).toContain(`https://zaviya.pk${INTER_SUPPLEMENTARY_PATH}`)
     expect(urls).toContain(`https://zaviya.pk${MATRIC_SUPPLEMENTARY_PATH}`)
+    expect(urls).toContain(`https://zaviya.pk${MATRIC_DATE_SHEET_PATH}`)
     expect(new Set(urls).size).toBe(urls.length)
   })
 })

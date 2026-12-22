@@ -230,6 +230,66 @@ export function agreedWithDay(values: { value: number; outlet: string; at: numbe
   return { value, from }
 }
 
+/**
+ * "Govt cuts diesel price by Re1, keeps petrol rate unchanged" -> -1. Only a clause that names diesel alone counts.
+ * 22 Dec 2026: diesel went from Rs314 to Rs313, 10+ outlets headlined the Re1 cut, none of them the new level, and the
+ * page stayed on Rs314 for half a day.
+ */
+export function dieselChange(title: string): number | null {
+  const DOWN = /\b(cuts?|reduc\w+|slash\w*|down|lower\w*|decreas\w+|drops?|dropped|falls?|cheaper)\b/i
+  const UP = /\b(hikes?|hiked|increas\w+|rais\w+|up|rises?|rose|jumps?|surges?)\b/i
+  const clauses = title.split(/,|;|\bwhile\b|\bbut\b|\band\b/i)
+  let sign = 0
+  for (const [i, c] of clauses.entries()) {
+    // "diesel by Re1" after "petrol cut by Rs5" keeps the direction of the clause before it
+    if (DOWN.test(c) !== UP.test(c)) sign = DOWN.test(c) ? -1 : 1
+    const m = /\bby\s+(?:Rs|Re|PKR)\.?\s?(\d{1,2}(?:\.\d{1,2})?)(?![\d.])/i.exec(c)
+    if (!m || !/diesel|\bhsd\b/i.test(c) || /petrol(?!eum)/i.test(c)) continue
+    // "Petrol, diesel prices cut by Rs5": one amount for two fuels, not a diesel change we can trust
+    if (i > 0 && /petrol/i.test(clauses[i - 1]!) && !/\b(unchanged|maintain\w*|keeps?|kept|steady|same)\b/i.test(clauses[i - 1]!) && !/\d/.test(clauses[i - 1]!)) return null
+    return sign ? sign * Number(m[1]) : null
+  }
+  return null
+}
+
+/**
+ * Moves a known level by the changes announced after it. A change needs 2+ outlets with the same amount for the same day.
+ * Reports from 18:00 PKT are the evening announcement (next day), before noon they restate today's; the afternoon is
+ * ambiguous and ignored, so yesterday's cut is never applied twice.
+ */
+export function applyChanges(
+  level: { value: number; from: string } | undefined,
+  changes: { value: number; outlet: string; at: number; from?: string | null }[],
+  nowMs: number,
+): { value: number; from: string } | undefined {
+  if (!level) return level
+  const today = pktDay(nowMs)
+  const byDay = new Map<string, Map<number, Set<string>>>()
+  for (const c of changes) {
+    const hour = new Date(c.at + 5 * 3_600_000).getUTCHours()
+    const from = c.from ?? (hour >= 18 ? pktDay(c.at + 86_400_000) : hour < 12 ? pktDay(c.at) : null)
+    if (!from || from <= level.from || from > today) continue
+    const day = byDay.get(from) ?? new Map<number, Set<string>>()
+    day.set(c.value, (day.get(c.value) ?? new Set<string>()).add(c.outlet))
+    byDay.set(from, day)
+  }
+  let out = level
+  for (const from of [...byDay.keys()].sort()) {
+    const [value, outlets] = [...byDay.get(from)!.entries()].sort((a, b) => b[1].size - a[1].size)[0]!
+    if (outlets.size >= 2) out = { value: Math.round((out.value + value) * 100) / 100, from }
+  }
+  return out
+}
+
+/** The level in force today: the later of the dated report and the undated agreement, never a future one. */
+export function levelInForce(
+  current: { value: number; from: string } | undefined,
+  undated: { value: number; from: string } | null,
+  nowMs: number,
+): { value: number; from: string } | undefined {
+  return undated && undated.from <= pktDay(nowMs) && (!current || undated.from > current.from) ? undated : current
+}
+
 /** Dated reports vs the newest undated agreement: the one that applies latest (but not in the future) is today's price. */
 export function pickFuel(
   dated: { current?: { value: number; from: string }; next?: { value: number; from: string } },
@@ -237,9 +297,8 @@ export function pickFuel(
   nowMs: number,
 ): { current?: number; next?: { value: number; from: string } } {
   const today = pktDay(nowMs)
-  let current = dated.current
+  const current = levelInForce(dated.current, undated, nowMs)
   let next = dated.next
-  if (undated && undated.from <= today && (!current || undated.from > current.from)) current = undated
   if (undated && undated.from > today && (!next || undated.from >= next.from)) next = undated
   const cur = current?.value
   return { current: cur, next: next && next.value !== cur ? next : undefined }
@@ -300,12 +359,15 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
     const hsd: { value: number; outlet: string; at: number }[] = []
     const datedPetrol: { value: number; from: string; outlet: string; at: number }[] = []
     const datedHsd: { value: number; from: string; outlet: string; at: number }[] = []
+    const hsdChanges: { value: number; outlet: string; at: number; from: string | null }[] = []
     for (const i of items) {
       if (isFuelRoundup(i.title ?? '')) continue
       const outlet = (i.title ?? '').split(' - ').pop() ?? 'unknown'
       const found = extractFuelPrices(`${i.title ?? ''} ${i.contentSnippet ?? ''}`)
       const at = new Date(i.isoDate!).getTime()
       const from = effectiveDate(i.title ?? '', at)
+      const change = dieselChange(i.title ?? '')
+      if (change) hsdChanges.push({ value: change, outlet, at, from })
       if (found.petrol && from) datedPetrol.push({ value: found.petrol, from, outlet, at })
       else if (found.petrol) petrol.push({ value: found.petrol, outlet, at })
       if (found.hsd && from) datedHsd.push({ value: found.hsd, from, outlet, at })
@@ -314,8 +376,8 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
     const now = Date.now()
     const p = pickFuel(datedFuel(datedPetrol, now, petrol), agreedWithDay(petrol), now)
     if (p.next) logger.info({ next: p.next }, 'fuel: next petrol price announced')
-    const d = pickFuel(datedFuel(datedHsd, now, hsd), agreedWithDay(hsd), now)
-    return { petrol: p.current, hsd: d.current, petrolNext: p.next }
+    const d = applyChanges(levelInForce(datedFuel(datedHsd, now, hsd).current, agreedWithDay(hsd), now), hsdChanges, now)
+    return { petrol: p.current, hsd: d?.value, petrolNext: p.next }
   } catch (e) {
     logger.debug({ err: e }, 'fuel-from-news failed')
     return null

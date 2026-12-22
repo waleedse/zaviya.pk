@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel, isFuelRoundup } from './rates.js'
+import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel, isFuelRoundup, dieselChange, applyChanges } from './rates.js'
 
 describe('rates', () => {
   it('parses forex.pk rows', () => {
@@ -170,5 +170,35 @@ describe('fuel agreement window (18 Dec 2026: next-morning restatement must not 
     // before midnight it is still tomorrow's price
     const eve = z('2026-12-17T18:00:00Z')
     expect(pickFuel(datedFuel(dated, eve, undated.filter((u) => u.at <= eve)), agreedWithDay(undated.filter((u) => u.at <= eve)), eve)).toEqual({ current: 315, next: { value: 314, from: '2026-12-18' } })
+  })
+})
+
+describe('diesel changes without a level (22 Dec 2026: Re1 cut, page stayed on Rs314)', () => {
+  const z = (s: string) => Date.parse(s)
+  it('reads the amount and direction only when it is about diesel', () => {
+    expect(dieselChange('Govt cuts diesel price by Re1, keeps petrol rate unchanged - Dawn')).toBe(-1)
+    expect(dieselChange('Petrol price maintained, HSD’s cut by Re1 - Business Recorder')).toBe(-1)
+    expect(dieselChange('Petrol Price Unchanged, Diesel Down by Rs1/Litre - Pakwheels')).toBe(-1)
+    expect(dieselChange('Petrol price cut by Rs 5, diesel by Rs 4 per litre in latest revision - The Nation')).toBe(-4)
+    expect(dieselChange('Petrol cut by Rs2, diesel hiked by Rs3 per litre')).toBe(3)
+    expect(dieselChange('Petrol, diesel prices cut by Rs5 per litre')).toBeNull()
+    expect(dieselChange('Petrol price reduced by Rs 5 per litre')).toBeNull()
+    expect(dieselChange('Diesel rises to Rs342 from Dec 4')).toBeNull()
+  })
+  const level = { value: 314, from: '2026-12-18' }
+  const cut = [
+    { value: -1, outlet: 'Dawn', at: z('2026-12-21T16:56:00Z') },
+    { value: -1, outlet: 'Business Recorder', at: z('2026-12-21T17:06:00Z') },
+    { value: -1, outlet: 'Investify', at: z('2026-12-22T02:27:00Z') },
+  ]
+  it('applies from midnight, once, and not before', () => {
+    expect(applyChanges(level, cut, z('2026-12-21T18:00:00Z'))?.value).toBe(314)
+    expect(applyChanges(level, cut, z('2026-12-22T05:00:00Z'))).toEqual({ value: 313, from: '2026-12-22' })
+    const afternoon = [...cut, { value: -1, outlet: 'A', at: z('2026-12-22T09:00:00Z') }, { value: -1, outlet: 'B', at: z('2026-12-22T10:00:00Z') }]
+    expect(applyChanges(level, afternoon, z('2026-12-23T05:00:00Z'))?.value).toBe(313)
+  })
+  it('one outlet is not enough, and a newer reported level wins', () => {
+    expect(applyChanges(level, cut.slice(0, 1), z('2026-12-22T05:00:00Z'))?.value).toBe(314)
+    expect(applyChanges({ value: 313, from: '2026-12-22' }, cut, z('2026-12-22T05:00:00Z'))?.value).toBe(313)
   })
 })
