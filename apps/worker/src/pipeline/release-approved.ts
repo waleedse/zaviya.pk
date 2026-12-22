@@ -2,6 +2,7 @@ import type { Queue } from 'bullmq'
 import type { PayloadClient } from '../payload-client.js'
 import { logger } from '../logger.js'
 import { freshForApproved } from './pitch.js'
+import { writePriority } from './service-story.js'
 
 /** An approved cluster idle in triaged/in_review this long went back there after a skipped or failed write (ZAV-107). */
 export const APPROVED_IDLE_MIN = 5
@@ -68,7 +69,7 @@ export async function releaseStuckApproved(
         status: 'writing',
         triage: { ...triage, codeOutcome: 'publish', releaseCount: releases + 1, lastReleasedAt: new Date(now).toISOString() },
       })
-      await deps.writeQueue.add('write', { clusterId: c.id }, { priority: triage.suggestedPriority === 'high' ? 2 : 3, jobId: `write-release-${c.id}-${slot}` })
+      await deps.writeQueue.add('write', { clusterId: c.id }, { priority: writePriority({ title: cluster.headline, category: triage.category, suggested: triage.suggestedPriority }), jobId: `write-release-${c.id}-${slot}` })
       logger.info({ clusterId: c.id, from: c.status, idleSince: c.updatedAt, release: releases + 1 }, 'stuck approved cluster released')
       released++
     } catch (e) {

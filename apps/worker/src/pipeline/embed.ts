@@ -3,6 +3,7 @@ import type { PayloadClient } from '../payload-client.js'
 import type { Queue } from 'bullmq'
 import { logger } from '../logger.js'
 import { triagePriority } from './triage-order.js'
+import { isServiceCluster } from './service-story.js'
 
 const triageDebounce = new Map<string, { itemCount: number; at: number }>()
 const DEBOUNCE_MS = 10 * 60 * 1000
@@ -49,9 +50,10 @@ export async function processEmbedJob(
 
   const prev = triageDebounce.get(match.clusterId)
   const now = Date.now()
-  // Triage costs local CPU time: wait until a second outlet confirms the story (tier-1 wires excepted),
+  // Triage costs local CPU time: wait until a second outlet confirms the story (tier-1 wires and service stories
+  // excepted: a job or scholarship is often carried by one outlet and is stale before a second one joins),
   // and leave clusters alone while a decision on them is pending.
-  const corroborated = cluster.distinctSources >= (deps.minSources ?? 2) || cluster.maxTier === 1
+  const corroborated = cluster.distinctSources >= (deps.minSources ?? 2) || cluster.maxTier === 1 || isServiceCluster(cluster)
   if (!corroborated || ['rejected', 'in_review', 'writing'].includes(cluster.status)) return
 
   const itemCountChanged = !prev || prev.itemCount !== cluster.itemCount

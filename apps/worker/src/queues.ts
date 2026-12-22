@@ -5,7 +5,7 @@ import { PayloadClient, type SourceItemInput } from './payload-client.js'
 import { logger } from './logger.js'
 import { processEmbedJob } from './pipeline/embed.js'
 import { TriageBatcher } from './pipeline/triage-batch.js'
-import { jitter, processTriageJob, releaseDeferredClusters, releaseStuckNewClusters } from './pipeline/triage.js'
+import { processTriageJob, releaseDeferredClusters, releaseStuckNewClusters } from './pipeline/triage.js'
 import { processWriteJob } from './pipeline/write.js'
 import { processQaJob } from './pipeline/qa.js'
 import { processMediaJob, rerenderStaleCards } from './pipeline/media.js'
@@ -58,6 +58,11 @@ import { TRENDS_KEY } from './queues-keys.js'
 import { releaseStuckApproved } from './pipeline/release-approved.js'
 import { drainReviewQueue } from './pipeline/review-drain.js'
 import { recoverReadableText } from './pipeline/readable.js'
+/** How long the write queue rests when no model is free: until the first one is back, but asked again after 15 minutes at most. */
+export function writeRestMs(resetAt: number, now = Date.now()): number {
+  return Math.min(Math.max(resetAt - now, 60_000), 15 * 60_000)
+}
+
 export { TRENDS_KEY }
 
 export const QUEUE_NAMES = [
@@ -291,9 +296,12 @@ export async function createWorkerRuntime(
         } catch (e) {
           // Every model (cloud and local) unavailable: try again when the quota resets.
           if (isQuotaExhausted(e)) {
-            await queues.write.add(job.name, job.data, { delay: jitter(Math.max(60_000, e.resetAt - Date.now())), priority: 4 })
-            logger.warn({ clusterId, retryAt: new Date(e.resetAt).toISOString() }, 'write deferred: no model available')
-            return
+            // The whole queue rests and this job goes back to its place, so the best story is written first when a model is free.
+            // (It used to be put off one by one, at a low priority, until Gemini's daily reset: 507 times on 22 Dec, and stale by then.)
+            const restMs = writeRestMs(e.resetAt)
+            await queues.write.rateLimit(restMs)
+            logger.warn({ clusterId, restMin: Math.round(restMs / 60_000), modelFreeAt: new Date(e.resetAt).toISOString() }, 'write queue rests: no model available')
+            throw Worker.RateLimitError()
           }
           throw e
         }
@@ -310,7 +318,8 @@ export async function createWorkerRuntime(
           { priority: 5 },
         )
       },
-      { connection, concurrency: 1, lockDuration: LONG_LOCK_MS, stalledInterval: LONG_LOCK_MS },
+      // The limiter is far above what one writer can do; BullMQ only honours queue.rateLimit() when a worker has one
+      { connection, concurrency: 1, lockDuration: LONG_LOCK_MS, stalledInterval: LONG_LOCK_MS, limiter: { max: 1_000, duration: 60_000 } },
     ),
   )
 

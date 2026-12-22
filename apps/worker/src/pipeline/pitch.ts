@@ -3,6 +3,7 @@ import type { Redis } from 'ioredis'
 import type { Priority } from '@zaviya/shared'
 import type { PayloadClient } from '../payload-client.js'
 import { logger } from '../logger.js'
+import { isServiceTitle, writePriority } from './service-story.js'
 
 /**
  * Editor pitch: a normal story goes to the editor as a short pitch (headline, triage reason, sources)
@@ -58,10 +59,14 @@ export interface Pitch {
   pitchedAt?: string
 }
 
-/** Pick for the fallback: highest score, then the newest. */
+/** Service stories go ahead of ordinary ones of about the same score. */
+export const SERVICE_PITCH_BONUS = 0.15
+const pitchScore = (p: Pitch): number => (p.weightedScore ?? 0) + (isServiceTitle(p.headline, p.category) ? SERVICE_PITCH_BONUS : 0)
+
+/** Pick for the fallback: highest score (service stories get a bonus), then the newest. */
 export function bestPitch(pitches: Pitch[]): Pitch | undefined {
   return [...pitches].sort(
-    (a, b) => (b.weightedScore ?? 0) - (a.weightedScore ?? 0) || Date.parse(b.pitchedAt ?? '0') - Date.parse(a.pitchedAt ?? '0'),
+    (a, b) => pitchScore(b) - pitchScore(a) || Date.parse(b.pitchedAt ?? '0') - Date.parse(a.pitchedAt ?? '0'),
   )[0]
 }
 
@@ -109,7 +114,7 @@ export async function decidePitch(
     status: 'writing',
     triage: { ...triage, codeOutcome: 'publish', editorApproved: true, editorApprovedAt: new Date().toISOString(), editorNote: note, ...(index ? { editorIndex: true } : {}) },
   })
-  await deps.writeQueue.add('write', { clusterId }, { priority: triage.suggestedPriority === 'high' ? 2 : 3 })
+  await deps.writeQueue.add('write', { clusterId }, { priority: writePriority({ title: cluster.headline, category: triage.category, suggested: triage.suggestedPriority }) })
   await deps.redis.set(PITCH_APPROVED_KEY, String(Date.now()))
   logger.info({ clusterId }, 'editor approved the pitch: writing it now')
   return true
@@ -128,7 +133,7 @@ const STRONG_SCORE = 0.6
 /** The best pitch; when nothing is strong, the best one from the evergreen desks. */
 export function floorPitch(pitches: Pitch[]): Pitch | undefined {
   const best = bestPitch(pitches)
-  if (!best || (best.weightedScore ?? 0) >= STRONG_SCORE) return best
+  if (!best || pitchScore(best) >= STRONG_SCORE) return best
   return bestPitch(pitches.filter((p) => p.category && QUIET_CATEGORIES.includes(p.category))) ?? best
 }
 

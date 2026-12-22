@@ -1,4 +1,4 @@
-import { GeminiProvider } from './gemini.js'
+import { GeminiProvider, QuotaExhaustedError, isQuotaExhausted } from './gemini.js'
 import { GeminiBudget, type BudgetConfig, type BudgetStore } from './budget.js'
 import { OllamaProvider } from './ollama.js'
 import { Semaphore } from './semaphore.js'
@@ -75,6 +75,12 @@ export class LLMRouter {
   /** Which subscription engines are usable right now (for the control room and agents). */
   subscriptionStatus() {
     return this.subscriptionChain.map((e) => ({ ...e.provider.status(), model: e.model, tasks: e.tasks }))
+  }
+
+  /** When the first subscription engine for this task is usable again (now + 10 min for one that just failed without resting); null without engines. */
+  subscriptionAvailableAt(task: LLMTask, now = Date.now()): number | null {
+    const at = this.subscriptionChain.filter((e) => e.tasks.includes(task)).map((e) => e.provider.availableAt(now) || now + 10 * 60_000)
+    return at.length ? Math.min(...at) : null
   }
 
   updateSettings(settings: RouterSettings): void {
@@ -196,6 +202,12 @@ export class LLMRouter {
       // Gemini failed or its free quota is used up: the local model, but only if Ollama really answers (no paid fallback).
       if (primary.id === 'gemini' && this.localModel !== 'off' && (await this.providerHealth(this.ollama))) {
         return run(this.ollama, this.localModel)
+      }
+      // 22 Dec 2026: Gemini's reset is once a day (13:00 PKT), the Claude plan frees up within the hour. The caller waits for
+      // whichever comes first; it used to wait for Gemini, so every story that met the limit was put off to the next day.
+      if (isQuotaExhausted(err) && !opts.tools?.length) {
+        const sub = this.subscriptionAvailableAt(task)
+        if (sub !== null && sub < err.resetAt) throw new QuotaExhaustedError(sub, err.reasons)
       }
       throw err
     }

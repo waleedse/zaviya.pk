@@ -52,6 +52,14 @@ export class CliProvider implements LLMProvider {
     return now < this.coolUntil || (max > 0 && this.calls.length >= max)
   }
 
+  /** 0 when the engine can take a call now, else when it can again: the plan's own reset, or the oldest call leaving the 5 h window. */
+  availableAt(now = Date.now()): number {
+    if (!this.isResting(now)) return 0
+    const max = this.opts.maxCallsPer5h ?? 0
+    const slot = max > 0 && this.calls.length >= max ? this.calls[this.calls.length - max]! + FIVE_HOURS : 0
+    return Math.max(this.coolUntil > now ? this.coolUntil : 0, slot)
+  }
+
   status(): { kind: CliKind; restingUntil: number | null; callsLast5h: number } {
     const resting = this.isResting()
     return { kind: this.opts.kind, restingUntil: resting ? Math.max(this.coolUntil, Date.now()) : null, callsLast5h: this.calls.length }
