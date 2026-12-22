@@ -50,6 +50,23 @@ export function botReason(ua: string | null): BotReason | null {
   return null
 }
 
+/**
+ * A recorded view that is almost surely a scraper: a desktop browser outside Pakistan that opened the page with no
+ * referrer. On 22 Dec 2026 such views were 4,868 of the day's 4,915 (Tencent Cloud in Singapore and Malaysia, one page
+ * per "visitor", 4,000 different price pages) and the Control Room showed them as readers. Phones, Pakistan, and anyone
+ * coming from a search engine, a social app, ChatGPT or another site still count. A real reader abroad who types the
+ * address on a computer is lost with them; the dashboard shows the number left out.
+ */
+export function isLikelyBotView(v: { device?: string | null; source: string; country?: string | null }): boolean {
+  return v.device === 'desktop' && v.source === 'direct' && v.country !== 'PK'
+}
+
+/** The same rule in SQL, for a query on zaviya_pageviews (pass the table alias when it has one). Never NULL. */
+export function likelyBotSql(alias?: string) {
+  const c = alias ? `${alias}.` : ''
+  return sql.raw(`(coalesce(${c}device, '') = 'desktop' AND ${c}source = 'direct' AND ${c}country IS DISTINCT FROM 'PK')`)
+}
+
 /** Bot hits are kept apart from zaviya_pageviews so they never count as direct visitors; the report shows them separately. */
 export async function recordBotHit(row: { path: string; reason: BotReason; device: string }): Promise<void> {
   const payload = await getPayloadClient()

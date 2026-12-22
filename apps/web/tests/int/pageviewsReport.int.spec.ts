@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { botReason, isBot, isStaleDesktopUa } from '../../src/lib/analytics'
+import { botReason, isBot, isLikelyBotView, isStaleDesktopUa } from '../../src/lib/analytics'
 import { shapeReport } from '../../src/lib/pageviews-report'
 
 describe('pageviews report (ZAV-116)', () => {
@@ -53,5 +53,18 @@ describe('bot classification (ZAV-260)', () => {
     expect(botReason(win('Chrome/156.0.0.0 Safari/537.36'))).toBeNull()
     expect(botReason('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0')).toBeNull()
     expect(botReason('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/118.0.0.0 Mobile Safari/537.36')).toBeNull()
+  })
+})
+
+describe('likely bot views (22 Dec 2026: 4,868 of 4,915 views)', () => {
+  it('leaves out a desktop browser abroad with no referrer', () => {
+    for (const country of ['SG', 'MY', 'US', null, undefined]) expect(isLikelyBotView({ device: 'desktop', source: 'direct', country })).toBe(true)
+  })
+  it('keeps Pakistan, phones, and anyone sent by search, social, ChatGPT or our own pages', () => {
+    expect(isLikelyBotView({ device: 'desktop', source: 'direct', country: 'PK' })).toBe(false)
+    expect(isLikelyBotView({ device: 'mobile', source: 'direct', country: 'SG' })).toBe(false)
+    for (const source of ['google', 'bing', 'chatgpt', 'facebook', 'internal', 'other']) {
+      expect(isLikelyBotView({ device: 'desktop', source, country: 'US' })).toBe(false)
+    }
   })
 })

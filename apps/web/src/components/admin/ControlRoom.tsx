@@ -14,6 +14,9 @@ const SOURCE_LABELS: Record<string, string> = {
   x: 'X (Twitter)',
   youtube: 'YouTube',
   push: 'Push notifications',
+  chatgpt: 'ChatGPT',
+  ai: 'Other AI assistants',
+  embed: 'Our widget on other sites',
   direct: 'Direct / typed',
   other: 'Other sites',
 }
@@ -136,13 +139,17 @@ export async function ControlRoom({ payload }: { payload: Payload }) {
           <span className={styles.kpiLabel}>Today (PKT)</span>
           <strong className={styles.kpiValue}>{fmt(traffic.today.pageviews)}</strong>
           <span className={styles.muted}>
-            pageviews · {fmt(traffic.today.visitors)} visitors {delta(traffic.today.pageviews, traffic.yesterday.pageviews)}
+            pageviews · {fmt(traffic.today.visitors)} visitors {delta(traffic.today.pageviews, traffic.yesterday.pageviews)} vs yesterday, same time
+          </span>
+          <span className={styles.muted} title="Desktop browsers outside Pakistan that came with no referrer. Not counted in any number on this page.">
+            {fmt(traffic.bots.today)} likely bot views left out
           </span>
         </div>
         <div className={`${styles.card} ${styles.kpi}`}>
           <span className={styles.kpiLabel}>Last 7 days</span>
           <strong className={styles.kpiValue}>{fmt(traffic.last7.pageviews)}</strong>
           <span className={styles.muted}>pageviews · {fmt(traffic.last7.visitors)} visitors</span>
+          <span className={styles.muted}>{fmt(traffic.bots.last7)} likely bot views left out</span>
         </div>
         <div className={`${styles.card} ${styles.kpi}`}>
           <span className={styles.kpiLabel}>Published</span>

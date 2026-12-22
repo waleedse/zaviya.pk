@@ -4,6 +4,7 @@ import { APPLIANCE_BRANDS, APPLIANCE_CATEGORIES, ApplianceImportBodySchema, Pric
 import { json, parseJson, requireBotOrAdmin } from './helpers'
 import { mergeAppliance, mergeHistoryPoints, type AppliancePriceChange, type StoredAppliance } from '../../lib/appliances/importer'
 import { hotScores, matchSearch, type DemandItem } from '../../lib/appliances/demand'
+import { likelyBotSql } from '../../lib/analytics'
 import { revalidateAppliancePages } from '../../lib/revalidate'
 import { indexNowBatcher } from '../../hooks/indexNow'
 
@@ -187,7 +188,7 @@ export const applianceEndpoints: Endpoint[] = [
       if (denied) return denied
       const items = await allItems(req)
       const rows = ((await req.payload.db.drizzle.execute(
-        sql`SELECT path, count(DISTINCT visitor) AS uv FROM zaviya_pageviews WHERE ts >= now() - interval '7 days' AND path LIKE '/prices/%/%' GROUP BY path`,
+        sql`SELECT path, count(DISTINCT visitor) AS uv FROM zaviya_pageviews WHERE ts >= now() - interval '7 days' AND path LIKE '/prices/%/%' AND NOT ${likelyBotSql()} GROUP BY path`,
       )) as unknown as { rows?: { path: string; uv: string }[] }).rows ?? []
       const visitors = new Map<string, number>()
       for (const r of rows) {

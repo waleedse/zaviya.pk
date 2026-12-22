@@ -1,5 +1,6 @@
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
+import { likelyBotSql } from './analytics'
 
 export type PageviewRow = { day: string; source: string; pv: number; uv: number }
 
@@ -49,7 +50,7 @@ export async function pageviewsReport(payload: Payload, days: number): Promise<P
   const rows = await run<{ day: string; source: string; pv: string; uv: string }>(
     sql`SELECT (ts AT TIME ZONE 'Asia/Karachi')::date::text AS day, source, count(*) AS pv, count(DISTINCT visitor) AS uv
       FROM zaviya_pageviews
-      WHERE ts >= ((now() AT TIME ZONE 'Asia/Karachi')::date - ${n - 1}::int)::timestamp AT TIME ZONE 'Asia/Karachi'
+      WHERE ts >= ((now() AT TIME ZONE 'Asia/Karachi')::date - ${n - 1}::int)::timestamp AT TIME ZONE 'Asia/Karachi' AND NOT ${likelyBotSql()}
       GROUP BY 1, 2 ORDER BY 1, 2`,
   )
   const refs = await run<{ host: string; pv: string }>(
@@ -65,12 +66,17 @@ export async function pageviewsReport(payload: Payload, days: number): Promise<P
       WHERE ts >= ((now() AT TIME ZONE 'Asia/Karachi')::date - ${n - 1}::int)::timestamp AT TIME ZONE 'Asia/Karachi'
       GROUP BY 1`,
   ).catch(() => [])
+  const likelyBots = await run<{ day: string; n: string }>(
+    sql`SELECT (ts AT TIME ZONE 'Asia/Karachi')::date::text AS day, count(*) AS n FROM zaviya_pageviews
+      WHERE ts >= ((now() AT TIME ZONE 'Asia/Karachi')::date - ${n - 1}::int)::timestamp AT TIME ZONE 'Asia/Karachi' AND ${likelyBotSql()}
+      GROUP BY 1`,
+  )
   return shapeReport(
     n,
     dayRows.map((r) => r.day),
     rows.map((r) => ({ day: r.day, source: r.source, pv: Number(r.pv), uv: Number(r.uv) })),
     refs.map((r) => ({ host: r.host, pv: Number(r.pv) })),
     shares.map((r) => ({ source: r.source, n: Number(r.n) })),
-    botRows.map((r) => ({ day: r.day, n: Number(r.n) })),
+    [...botRows, ...likelyBots].map((r) => ({ day: r.day, n: Number(r.n) })),
   )
 }
