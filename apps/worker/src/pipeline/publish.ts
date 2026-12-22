@@ -14,7 +14,7 @@ import { publishRank, rankOffsetMs, staleLowDeskStory } from './triage-order.js'
 import { capSlotWaitMs, dailyArticleCap, effectiveIntervalMin, isLookupTitle, QUOTA_EXTRA_PER_DAY } from './triage-rules.js'
 import { editorApproved, freshForApproved } from './pitch.js'
 import { editorIndex, resolveIndexable } from './index-optin.js'
-import { countWords, isServiceStory } from './service-story.js'
+import { countWords, isServiceStory, isServiceTitle } from './service-story.js'
 import { isTrendGapCluster, isTrendMarked } from '../ingest/trend-gap-mark.js'
 import { CARD_VERSION } from './card-version.js'
 import { HERO_BACKFILL_JOB, type HeroBackfillData } from './hero-backfill.js'
@@ -409,7 +409,7 @@ async function publishJob(data: PublishJobData, deps: PublishDeps, slot: { token
   // ZG-22: the 40-a-day cap stays; what goes into it is chosen. Waiting stories wake best-first (trend hit, learned desk weight,
   // freshness), and a story that waited past 12 h on a 0.6 desk with no trend hit leaves the queue as an editor draft (nothing is deleted).
   const rankSettings: { categoryWeights?: Record<string, number> } = (await Promise.resolve().then(() => deps.payload.getSettings()).catch(() => null)) ?? {}
-  const rankInput = { category: triage?.category, trend: isTrendMarked(cluster.items) || Boolean((triage as { trendGap?: boolean } | undefined)?.trendGap), items: cluster.items }
+  const rankInput = { category: triage?.category, trend: isTrendMarked(cluster.items) || Boolean((triage as { trendGap?: boolean } | undefined)?.trendGap), service: isServiceTitle(cluster.headline, triage?.category), items: cluster.items }
   const rankOffset = rankOffsetMs(publishRank(rankInput, { weights: rankSettings.categoryWeights }))
   const droppedAsDraft =
     !gatedByRule && Boolean(deps.gate) && !data.articleId && data.priority !== 'breaking' && !triage?.isUpdateOfExisting &&

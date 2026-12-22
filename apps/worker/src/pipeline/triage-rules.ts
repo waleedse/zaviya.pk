@@ -18,6 +18,8 @@ export interface TriageContext {
   globalTopic?: GlobalTopic | null
   /** ZAV-301: a Google Trends PK item is in the cluster; a lone tier-3 trend hit on a major world story goes to review, not reject */
   trendsHit?: boolean
+  /** The headline reads like a service story (job, visa, scholarship, result, fee) */
+  service?: boolean
 }
 
 export interface TriageDecision {
@@ -191,6 +193,12 @@ export function applyTriageRules(rawTriage: TriageResult, ctx: TriageContext): T
         weightedScore,
         modelDecision: triage.decision,
       }
+    }
+    // 22 Dec 2026: 162 service stories a week were rejected, many only because one tier-3 feed carried them (passport rules,
+    // KP scholarships, NTS posts). One goes on when the model wants it and Pakistan is its subject; "unverified" stayed blocked
+    // above, it still needs readable source text to be pitched, and QA checks every fact.
+    if (ctx.service && triage.decision !== 'reject' && triage.pakistanRelevance >= 0.7 && weightedScore >= reviewThreshold) {
+      return { outcome: 'review', reason: 'Service story on a thin source (tier 3, single source)', weightedScore, modelDecision: triage.decision }
     }
     return {
       outcome: protectedFromReject ? 'review' : 'reject',

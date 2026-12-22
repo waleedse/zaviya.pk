@@ -29,4 +29,15 @@ describe('cli helpers', () => {
     const content = 'x'.repeat(2_000_000)
     await expect(p.chat({ model: 'haiku', messages: [{ role: 'user', content }] })).rejects.toThrow(/failed \(exit 1\)/)
   })
+
+  it('says when it can take a call again', () => {
+    const p = new CliProvider({ kind: 'claude', maxCallsPer5h: 2 })
+    const inner = p as unknown as { calls: number[]; coolUntil: number }
+    const now = Date.now()
+    expect(p.availableAt(now)).toBe(0)
+    inner.calls = [now - 4 * 3_600_000, now - 3_600_000]
+    expect(p.availableAt(now)).toBe(now + 3_600_000)
+    inner.coolUntil = now + 2 * 3_600_000
+    expect(p.availableAt(now)).toBe(now + 2 * 3_600_000)
+  })
 })

@@ -8,6 +8,7 @@ import { writeUrSystemPrompt, WRITE_UR_PROMPT_VERSION } from '../prompts/write_u
 import { parseModelJson } from './json-tolerant.js'
 import { extractUrls, dropUnsupportedFaqs } from './qa-checks.js'
 import { logger } from '../logger.js'
+import { freshForApproved } from './pitch.js'
 import type { WorkerEnv } from '../config.js'
 import type { Redis } from 'ioredis'
 import { researchSeo, seoBrief, type SeoPlan } from './seo.js'
@@ -197,6 +198,14 @@ export async function processWriteJob(
   },
 ): Promise<WriteResult | null> {
   let cluster = await deps.payload.getCluster(data.clusterId)
+  // 22 Dec 2026: 970 jobs waited for the writer, most of them for stories the publish step refuses as stale (no source from the
+  // last 18 h). Same rule, asked before the calls are spent instead of after.
+  const waiting = (cluster.triage ?? {}) as Record<string, unknown>
+  if (!cluster.article && !waiting.isUpdateOfExisting && cluster.items.length && !freshForApproved(cluster.items, waiting)) {
+    await deps.payload.patchCluster(data.clusterId, { status: 'rejected', triage: { ...waiting, codeOutcome: 'reject', deferReason: 'stale sources: went past 18 hours while waiting for the writer' } })
+    logger.info({ clusterId: data.clusterId }, 'write skipped: stale sources')
+    return null
+  }
   // Hybrid sourcing: when the sources carry only headlines (blocked outlets, Google News links),
   // the Chrome extension opens the pages in Waleed's browser and sends back the article text.
   if (sourceTextChars(cluster.items) < deps.env.MIN_SOURCE_CHARS && deps.bridge?.isOnline()) {

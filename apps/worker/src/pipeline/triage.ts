@@ -18,6 +18,7 @@ import { isTrendGapCluster, isTrendMarked } from '../ingest/trend-gap-mark.js'
 import type { TriageBatcher } from './triage-batch.js'
 import { prefilterReject } from './triage-prefilter.js'
 import { parseModelJson } from './json-tolerant.js'
+import { isServiceCluster, writePriority } from './service-story.js'
 import { BACKOFF_MIN_MS, SWEEP_TRIAGE_PRIORITY, loneLowDeskReject, triagePriority } from './triage-order.js'
 
 /** 0-50% extra (at most 10 min) so jobs told to come back at the same minute do not return as one wave */
@@ -241,6 +242,7 @@ export async function processTriageJob(
     quotaOverdue,
     globalTopic,
     trendsHit,
+    service: isServiceCluster(cluster),
   })
 
   if (decision.outcome === 'defer') {
@@ -377,6 +379,6 @@ export async function processTriageJob(
   await deps.writeQueue.add(
     'write',
     { clusterId: data.clusterId, triage: jobTriage, promptVersion: TRIAGE_PROMPT_VERSION },
-    { priority: triage.suggestedPriority === 'breaking' ? 1 : triage.suggestedPriority === 'high' ? 3 : 5 },
+    { priority: writePriority({ title: cluster.headline, category: triage.category, suggested: triage.suggestedPriority }) },
   )
 }

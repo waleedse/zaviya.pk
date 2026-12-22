@@ -104,7 +104,8 @@ export async function processQaJob(
       await deps.writeQueue.add(
         'write-retry',
         { clusterId: data.clusterId, attempt: attempt + 1, feedback: result.issues, priority: data.priority },
-        { priority: 3 },
+        // A draft that needs one more pass is closer to a published story than one not started yet
+        { priority: 1 },
       )
       return
     }

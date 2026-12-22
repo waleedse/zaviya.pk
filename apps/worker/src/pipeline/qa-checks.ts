@@ -34,12 +34,30 @@ export function ngramOverlapRatio(a: string, b: string, n = 5): number {
   return inter / A.size
 }
 
+/** The longest word runs of `body` that also stand in `source`, longest first: what the writer has to reword. */
+export function copiedRuns(body: string, source: string, max = 6, n = 5): string[] {
+  const S = ngrams(source, n)
+  const tokens = body.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean)
+  const runs: string[][] = []
+  for (let i = 0; i + n <= tokens.length; i++) {
+    if (!S.has(tokens.slice(i, i + n).join(' '))) continue
+    let end = i + n
+    while (end < tokens.length && S.has(tokens.slice(end - n + 1, end + 1).join(' '))) end++
+    runs.push(tokens.slice(i, end))
+    i = end - n
+  }
+  return runs
+    .sort((a, b) => b.length - a.length)
+    .slice(0, max)
+    .map((r) => r.slice(0, 25).join(' '))
+}
+
 export function checkOriginality(body: string, sources: string[], maxRatio = 0.2): string[] {
   const issues: string[] = []
   for (const src of sources) {
     const ratio = ngramOverlapRatio(stripQuotes(body), src)
     if (ratio >= maxRatio) {
-      issues.push(`5-gram overlap ${(ratio * 100).toFixed(1)}% with a source (max ${maxRatio * 100}%)`)
+      issues.push(`5-gram overlap ${(ratio * 100).toFixed(1)}% with a source (max ${maxRatio * 100}%). Say these parts in different words and another order: ${copiedRuns(stripQuotes(body), src).map((r) => `"${r}"`).join('; ')}`)
     }
   }
   return issues

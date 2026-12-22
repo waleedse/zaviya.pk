@@ -1,6 +1,7 @@
 import type { CategorySlug } from '@zaviya/shared'
 import { isTrendMarked } from '../ingest/trend-gap-mark.js'
 import { majorGlobalTopic } from './global-news.js'
+import { isServiceCluster } from './service-story.js'
 
 type Item = { title: string; summary?: string | null; publishedAt?: string; source?: { name?: string | null } | null }
 type Cluster = { headline?: string; distinctSources: number; items: Item[] }
@@ -41,13 +42,14 @@ function newestMs(items: { publishedAt?: string }[]): number {
 
 /**
  * BullMQ priority for a triage job (lower runs first), so the limited Gemini quota goes to the best clusters first:
- * trend hit, then two or more outlets, then the learned desk weight, then recency (fresher first). Jobs that other
+ * trend hit, then a service story (job, visa, scholarship, result, fee: the ones readers open), then two or more outlets, then the learned desk weight, then recency (fresher first). Jobs that other
  * flows add at priority 1-2 (editor, trend-gap nudge) stay ahead of all of these.
  */
 export function triagePriority(c: Cluster, o: { weights?: Record<string, number> | null; now?: number } = {}): number {
   const now = o.now ?? Date.now()
   let tier: number
-  if (isTrendMarked(c.items)) tier = 3
+  if (isTrendMarked(c.items)) tier = 2
+  else if (isServiceCluster(c)) tier = 3
   else {
     const w = deskWeight(guessDesk(c), o.weights)
     const outlets = c.distinctSources >= 2
@@ -67,7 +69,7 @@ export const SWEEP_TRIAGE_PRIORITY = 60
  * outlet are never closed here.
  */
 export function loneLowDeskReject(c: Cluster, o: { weights?: Record<string, number> | null; now?: number }): string | null {
-  if (c.distinctSources >= 2 || isTrendMarked(c.items)) return null
+  if (c.distinctSources >= 2 || isTrendMarked(c.items) || isServiceCluster(c)) return null
   const desk = guessDesk(c)
   if (deskWeight(desk, o.weights) > LOW_DESK_WEIGHT) return null
   const first = oldestMs(c.items)
@@ -91,12 +93,12 @@ export const LOW_DESK_QUEUE_MAX_AGE_MS = 12 * 3_600_000
  * (education-jobs 1.5 before pakistan 0.77 before world/ai/cricket 0.6), then freshness (newest source first).
  */
 export function publishRank(
-  s: { category?: string | null; trend: boolean; items: { publishedAt?: string }[] },
+  s: { category?: string | null; trend: boolean; service?: boolean; items: { publishedAt?: string }[] },
   o: { weights?: Record<string, number> | null; now?: number } = {},
 ): number {
   const now = o.now ?? Date.now()
   const w = deskWeight(s.category ?? 'pakistan', o.weights)
-  const tier = s.trend ? 0 : w >= 1 ? 1 : w > LOW_DESK_WEIGHT ? 2 : 3
+  const tier = s.trend || s.service ? 0 : w >= 1 ? 1 : w > LOW_DESK_WEIGHT ? 2 : 3
   const newest = newestMs(s.items)
   const ageH = newest ? Math.max(0, (now - newest) / 3_600_000) : 48
   return tier / 4 + Math.min(0.99, ageH / 48) * 0.24
