@@ -1,6 +1,7 @@
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { CATEGORIES } from '@zaviya/shared'
+import { likelyBotSql } from './analytics'
 import { gscConfigured, gscQuery, isoDay } from './gsc'
 import { siteUrl } from './seo'
 
@@ -159,7 +160,7 @@ async function rollupPageviews(payload: Payload): Promise<number> {
       FROM articles a JOIN categories c ON c.id = a.category_id
       JOIN articles_locales l ON l._parent_id = a.id
       JOIN zaviya_pageviews p ON p.path = (CASE WHEN l._locale = 'ur' THEN '/ur' ELSE '' END) || '/' || c.slug || '/' || l.slug
-      WHERE (p.ts AT TIME ZONE 'Asia/Karachi')::date = (now() AT TIME ZONE 'Asia/Karachi')::date - 1
+      WHERE (p.ts AT TIME ZONE 'Asia/Karachi')::date = (now() AT TIME ZONE 'Asia/Karachi')::date - 1 AND NOT ${likelyBotSql('p')}
       GROUP BY a.id`,
   )
   const day = isoDay(-1)

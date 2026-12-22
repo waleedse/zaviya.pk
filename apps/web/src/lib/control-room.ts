@@ -1,5 +1,6 @@
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
+import { likelyBotSql } from './analytics'
 
 /** Everything the admin Control Room shows, loaded in one pass on the server. */
 
@@ -10,7 +11,10 @@ export interface ControlRoomData {
   traffic: {
     liveVisitors: number
     today: { pageviews: number; visitors: number }
+    /** Yesterday up to the same time of day, so the change is like for like */
     yesterday: { pageviews: number; visitors: number }
+    /** Likely scraper views, left out of every other number here */
+    bots: { today: number; last7: number }
     last7: { pageviews: number; visitors: number }
     last30: { pageviews: number; visitors: number }
     daily: { day: string; pageviews: number; visitors: number; search: number }[]
@@ -63,20 +67,27 @@ export async function loadControlRoom(payload: Payload): Promise<ControlRoomData
   // Day boundaries follow Pakistan time, which is what the editors think in.
   const todayStart = sql`(date_trunc('day', now() AT TIME ZONE 'Asia/Karachi') AT TIME ZONE 'Asia/Karachi')`
 
-  const [live] = await q<{ n: string }>(payload, sql`SELECT count(DISTINCT visitor) AS n FROM zaviya_pageviews WHERE ts > now() - interval '5 minutes'`)
+  const human = sql`NOT ${likelyBotSql()}`
+
+  const [live] = await q<{ n: string }>(payload, sql`SELECT count(DISTINCT visitor) AS n FROM zaviya_pageviews WHERE ts > now() - interval '5 minutes' AND ${human}`)
   const [windows] = await q<Record<string, string>>(
     payload,
     sql`SELECT
       count(*) FILTER (WHERE ts >= ${todayStart}) AS pv_today,
       count(DISTINCT visitor) FILTER (WHERE ts >= ${todayStart}) AS uv_today,
-      count(*) FILTER (WHERE ts >= ${todayStart} - interval '1 day' AND ts < ${todayStart}) AS pv_yday,
-      count(DISTINCT visitor) FILTER (WHERE ts >= ${todayStart} - interval '1 day' AND ts < ${todayStart}) AS uv_yday,
+      count(*) FILTER (WHERE ts >= ${todayStart} - interval '1 day' AND ts < now() - interval '1 day') AS pv_yday,
+      count(DISTINCT visitor) FILTER (WHERE ts >= ${todayStart} - interval '1 day' AND ts < now() - interval '1 day') AS uv_yday,
       count(*) FILTER (WHERE ts >= now() - interval '7 days') AS pv_7,
       count(DISTINCT visitor) FILTER (WHERE ts >= now() - interval '7 days') AS uv_7,
       count(*) AS pv_30,
       count(DISTINCT visitor) AS uv_30,
       count(*) FILTER (WHERE ts >= now() - interval '7 days' AND source IN ('google','discover','google-news','bing')) AS search_7
-    FROM zaviya_pageviews WHERE ts >= now() - interval '30 days'`,
+    FROM zaviya_pageviews WHERE ts >= now() - interval '30 days' AND ${human}`,
+  )
+  const [bots] = await q<{ today: string; last7: string }>(
+    payload,
+    sql`SELECT count(*) FILTER (WHERE ts >= ${todayStart}) AS today, count(*) AS last7
+      FROM zaviya_pageviews WHERE ts >= now() - interval '7 days' AND ${likelyBotSql()}`,
   )
   const daily = await q<{ day: string; pv: string; uv: string; search: string }>(
     payload,
@@ -84,24 +95,24 @@ export async function loadControlRoom(payload: Payload): Promise<ControlRoomData
         count(p.id) AS pv, count(DISTINCT p.visitor) AS uv,
         count(p.id) FILTER (WHERE p.source IN ('google','discover','google-news','bing')) AS search
       FROM generate_series((now() AT TIME ZONE 'Asia/Karachi')::date - 13, (now() AT TIME ZONE 'Asia/Karachi')::date, interval '1 day') d
-      LEFT JOIN zaviya_pageviews p ON (p.ts AT TIME ZONE 'Asia/Karachi')::date = d::date
+      LEFT JOIN zaviya_pageviews p ON (p.ts AT TIME ZONE 'Asia/Karachi')::date = d::date AND NOT ${likelyBotSql('p')}
       GROUP BY d ORDER BY d`,
   )
   const sourcesToday = await q<{ source: string; pv: string }>(
     payload,
-    sql`SELECT source, count(*) AS pv FROM zaviya_pageviews WHERE ts >= ${todayStart} AND source <> 'internal' GROUP BY source ORDER BY pv DESC`,
+    sql`SELECT source, count(*) AS pv FROM zaviya_pageviews WHERE ts >= ${todayStart} AND source <> 'internal' AND ${human} GROUP BY source ORDER BY pv DESC`,
   )
   const sources7 = await q<{ source: string; pv: string }>(
     payload,
-    sql`SELECT source, count(*) AS pv FROM zaviya_pageviews WHERE ts >= now() - interval '7 days' AND source <> 'internal' GROUP BY source ORDER BY pv DESC`,
+    sql`SELECT source, count(*) AS pv FROM zaviya_pageviews WHERE ts >= now() - interval '7 days' AND source <> 'internal' AND ${human} GROUP BY source ORDER BY pv DESC`,
   )
   const devices7 = await q<{ device: string; pv: string }>(
     payload,
-    sql`SELECT coalesce(device,'unknown') AS device, count(*) AS pv FROM zaviya_pageviews WHERE ts >= now() - interval '7 days' GROUP BY 1 ORDER BY pv DESC`,
+    sql`SELECT coalesce(device,'unknown') AS device, count(*) AS pv FROM zaviya_pageviews WHERE ts >= now() - interval '7 days' AND ${human} GROUP BY 1 ORDER BY pv DESC`,
   )
   const topPages = await q<{ path: string; pv: string }>(
     payload,
-    sql`SELECT path, count(*) AS pv FROM zaviya_pageviews WHERE ts >= ${todayStart} GROUP BY path ORDER BY pv DESC LIMIT 10`,
+    sql`SELECT path, count(*) AS pv FROM zaviya_pageviews WHERE ts >= ${todayStart} AND ${human} GROUP BY path ORDER BY pv DESC LIMIT 10`,
   )
   const [firstSearch] = await q<{ ts: string | null }>(
     payload,
@@ -109,7 +120,7 @@ export async function loadControlRoom(payload: Payload): Promise<ControlRoomData
   )
   const views7 = await q<{ path: string; pv: string }>(
     payload,
-    sql`SELECT path, count(*) AS pv FROM zaviya_pageviews WHERE ts >= now() - interval '7 days' GROUP BY path`,
+    sql`SELECT path, count(*) AS pv FROM zaviya_pageviews WHERE ts >= now() - interval '7 days' AND ${human} GROUP BY path`,
   )
   const viewsByPath = new Map(views7.map((r) => [r.path, num(r.pv)]))
 
@@ -210,6 +221,7 @@ export async function loadControlRoom(payload: Payload): Promise<ControlRoomData
       liveVisitors: num(live?.n),
       today: { pageviews: num(windows?.pv_today), visitors: num(windows?.uv_today) },
       yesterday: { pageviews: num(windows?.pv_yday), visitors: num(windows?.uv_yday) },
+      bots: { today: num(bots?.today), last7: num(bots?.last7) },
       last7: { pageviews: num(windows?.pv_7), visitors: num(windows?.uv_7) },
       last30: { pageviews: num(windows?.pv_30), visitors: num(windows?.uv_30) },
       daily: daily.map((d) => ({ day: d.day, pageviews: num(d.pv), visitors: num(d.uv), search: num(d.search) })),
