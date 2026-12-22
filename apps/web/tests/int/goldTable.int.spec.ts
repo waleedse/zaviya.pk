@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { goldTableFromHeadline } from '@/lib/sarafa'
+import { goldTableFromHeadline, type GoldTableRow } from '@/lib/sarafa'
 
-const rows = [
+const rows: GoldTableRow[] = [
   { label: '24K', values: { tola: 374659, '10g': 321216, gram: 32122 } },
   { label: '22K', values: { tola: 343438, '10g': 294448, gram: 29445 } },
   { label: '18 قیراط', values: { tola: 280995, gram: 24091 } },
