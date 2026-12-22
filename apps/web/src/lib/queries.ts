@@ -20,7 +20,7 @@ import {
 } from '@zaviya/shared'
 import { categoryRef, mockArticle, mockCards, mockRates, articleHref } from './mock'
 import { getPayloadClient } from './payload'
-import { pickGoldTick, sarafaHeadlineLabel, sarafaSourceText } from './sarafa'
+import { goldTableFromHeadline, pickGoldTick, sarafaHeadlineLabel, sarafaSourceText } from './sarafa'
 import { findReplacementHref, type FindApi } from './duplicate-redirect'
 import { getLearning } from './learning'
 import { getDerivedUpcoming } from './results-data'
@@ -1020,6 +1020,7 @@ export const getDataPage = cache(async (locale: Locale, key: DataPageKey): Promi
         limit: 500,
       })
     : { docs: [] as DataPoint[] }
+  const table = Array.isArray(page?.latestSnapshot) ? (page!.latestSnapshot as DataPageFull['table']) : []
   return {
     key,
     slug: page?.slug ?? def.slug,
@@ -1029,7 +1030,7 @@ export const getDataPage = cache(async (locale: Locale, key: DataPageKey): Promi
     updatedAt: headline?.observedAt ?? page?.updatedAt ?? new Date().toISOString(),
     source: headline?.sarafa ? sarafaSourceText(headline.sarafa.outlet, locale) : DATA_SOURCES[key][locale],
     headline,
-    table: Array.isArray(page?.latestSnapshot) ? (page!.latestSnapshot as DataPageFull['table']) : [],
+    table: key === 'gold' && headline?.sarafa ? goldTableFromHeadline(table, headline.value) : table,
     history: headline ? [{ series: headline.series, points: historyPoints.docs.map((p) => ({ t: p.observedAt, v: p.value })) }] : [],
     cities: undefined,
     related: (await loadPublishedCards(locale, 12)).filter((a) => a.category.slug === 'business').slice(0, 4),

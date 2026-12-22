@@ -91,3 +91,24 @@ export function sarafaSourceText(outlet: string | undefined, locale: Locale): st
     ? `صرافہ ریٹ: آل پاکستان جیمز اینڈ جیولرز صرافہ ایسوسی ایشن (APGJSA)${outlet ? `، بحوالہ ${outlet}` : ''}۔ بین الاقوامی اسپاٹ تخمینہ: gold-api.com کی قیمت مارکیٹ ریٹ پر روپے میں۔`
     : `Sarafa rate: All Pakistan Gems and Jewellers Sarafa Association (APGJSA)${outlet ? `, as reported by ${outlet}` : ''}. International spot estimate: gold-api.com price converted to PKR at the market exchange rate.`
 }
+
+const TOLA_GRAMS = 11.6638
+
+export interface GoldTableRow {
+  label: string
+  values: Record<string, number | string>
+}
+
+/**
+ * The karat table worked out from the headline Sarafa rate, so the table, the calculator and the headline show one number.
+ * The stored rows come from the spot estimate (22 Dec 2026: headline Rs 381,636, table Rs 374,659). Rows without a karat stay as they are.
+ */
+export function goldTableFromHeadline(rows: GoldTableRow[], tola24k: number): GoldTableRow[] {
+  return rows.map((row) => {
+    const karat = Number(row.label.match(/\b(24|22|21|18)\s*(?:k|karat|carat|قیراط)/i)?.[1])
+    if (!karat || !(tola24k > 0)) return row
+    const tola = (tola24k * karat) / 24
+    const fresh: Record<string, number> = { tola: Math.round(tola), '10g': Math.round((tola / TOLA_GRAMS) * 10), gram: Math.round(tola / TOLA_GRAMS) }
+    return { ...row, values: Object.fromEntries(Object.entries(row.values).map(([k, v]) => [k, fresh[k] ?? v])) }
+  })
+}

@@ -43,6 +43,14 @@ export const RESULT_REPORT: NoticeLink = {
   label: 'Bloom Pakistan',
   url: 'https://bloompakistan.com/punjab-announces-matric-exam-schedule-for-2027/',
 }
+export const INTER_ORDER_REPORT: NoticeLink = {
+  label: 'TechJuice, 22 December 2026',
+  url: 'https://www.techjuice.pk/punjab-clarifies-class-12-examination-schedule/',
+}
+export const INTER_ORDER_REPORT_2: NoticeLink = {
+  label: 'ProPakistani, 22 December 2026',
+  url: 'https://propakistani.pk/2026/12/22/punjab-issues-clarification-about-class-12-exam-schedule/',
+}
 /** Last year's official sheet: shows the order of the papers and that class 9 sat after class 10 */
 export const SHEET_2026: NoticeLink = {
   label: 'BISE Gujranwala SSC first annual 2026 date sheet (PDF)',
