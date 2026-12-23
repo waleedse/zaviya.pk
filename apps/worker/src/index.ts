@@ -11,6 +11,7 @@ import {
   getQueueStats,
   type WorkerRuntime,
 } from './queues.js'
+import { crashGuard } from './lib/crash-guard.js'
 import { startHeartbeat } from './heartbeat.js'
 import { runEmbedBackfill } from './pipeline/embed-backfill.js'
 import { startMailCommands } from './mail/scheduler.js'
@@ -23,6 +24,16 @@ import { loadYoutubeConfig } from './youtube/config.js'
 import { createDebugHandler } from './youtube/debug.js'
 import { YtStore, type YtRedis } from './youtube/queue.js'
 import { startUploader } from './youtube/uploader.js'
+
+const survivable = crashGuard()
+process.on('uncaughtException', (err) => {
+  if (survivable(err)) {
+    logger.warn({ err }, 'fetch parser error from a closed connection: ignored')
+    return
+  }
+  logger.error({ err }, 'uncaught error: the worker stops and is started again')
+  process.exit(1)
+})
 
 async function main() {
   const env = loadConfig()

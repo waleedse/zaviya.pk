@@ -15,6 +15,7 @@ import { researchSeo, seoBrief, type SeoPlan } from './seo.js'
 import { scrubWriterCopy } from './seo-scrub.js'
 import { opinionCue, pageFromWrongOutlet, pageUnrelatedToHeadline } from './story-kind.js'
 import { globalTopicBrief } from './global-news.js'
+import { publishedMeanwhile } from './write-line.js'
 import { isTrendMarked } from '../ingest/trend-gap-mark.js'
 
 export interface WriteResult {
@@ -26,6 +27,8 @@ export interface WriteResult {
   seo?: SeoPlan
   /** Which model actually wrote each locale (after any rotation/fallback) */
   models?: { en: string; ur?: string }
+  /** When this story was last compared with our published ones (ms); the publish step looks only at newer articles */
+  twinCheckedAt?: number
 }
 
 function wrapSources(items: { id?: string; title: string; contentText?: string; summary?: string; url: string }[]) {
@@ -186,7 +189,7 @@ export function sourceTextChars(items: { title: string; summary?: string; conten
 }
 
 export async function processWriteJob(
-  data: { clusterId: string; feedback?: string[] },
+  data: { clusterId: string; feedback?: string[]; queuedAt?: number },
   deps: {
     router: LLMRouter
     payload: PayloadClient
@@ -205,6 +208,22 @@ export async function processWriteJob(
     await deps.payload.patchCluster(data.clusterId, { status: 'rejected', triage: { ...waiting, codeOutcome: 'reject', deferReason: 'stale sources: went past 18 hours while waiting for the writer' } })
     logger.info({ clusterId: data.clusterId }, 'write skipped: stale sources')
     return null
+  }
+  // Twins (23 Dec 2026): a second job for a story that is already live, or another outlet's report of one published while this waited
+  const twinCheckedAt = Date.now()
+  if (!waiting.isUpdateOfExisting) {
+    if (cluster.article && cluster.status === 'published') {
+      logger.info({ clusterId: data.clusterId, articleId: cluster.article }, 'write skipped: this story is already published')
+      return null
+    }
+    const approvedAt = Date.parse(String(waiting.editorApprovedAt ?? ''))
+    const since = Math.min(data.queuedAt ?? twinCheckedAt, Number.isFinite(approvedAt) ? approvedAt : Infinity)
+    const twin = cluster.article ? null : await publishedMeanwhile([cluster.headline ?? cluster.items[0]?.title], since, deps.payload, twinCheckedAt)
+    if (twin) {
+      await deps.payload.patchCluster(data.clusterId, { status: 'rejected', triage: { ...waiting, codeOutcome: 'reject', deferReason: `same story as article ${twin.id}, published while this one waited` } })
+      logger.info({ clusterId: data.clusterId, articleId: twin.id, title: twin.title }, 'write skipped: the same story was published meanwhile')
+      return null
+    }
   }
   // Hybrid sourcing: when the sources carry only headlines (blocked outlets, Google News links),
   // the Chrome extension opens the pages in Waleed's browser and sends back the article text.
@@ -313,5 +332,6 @@ export async function processWriteJob(
     promptVersions: { en: WRITE_EN_PROMPT_VERSION, ur: WRITE_UR_PROMPT_VERSION },
     seo: seo?.plan,
     models: { en: en.model, ur: ur?.model },
+    twinCheckedAt,
   }
 }

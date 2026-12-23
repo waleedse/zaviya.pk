@@ -15,6 +15,7 @@ import { capSlotWaitMs, dailyArticleCap, effectiveIntervalMin, isLookupTitle, QU
 import { editorApproved, freshForApproved } from './pitch.js'
 import { editorIndex, resolveIndexable } from './index-optin.js'
 import { countWords, isServiceStory, isServiceTitle } from './service-story.js'
+import { publishedMeanwhile } from './write-line.js'
 import { isTrendGapCluster, isTrendMarked } from '../ingest/trend-gap-mark.js'
 import { CARD_VERSION } from './card-version.js'
 import { HERO_BACKFILL_JOB, type HeroBackfillData } from './hero-backfill.js'
@@ -463,6 +464,21 @@ async function publishJob(data: PublishJobData, deps: PublishDeps, slot: { token
       if (!data.articleId) {
         await deps.payload.patchCluster(data.clusterId, { status: 'rejected', triage: { ...(triage ?? {}), deferReason: `daily publish cap ${maxPerDay} reached` } }).catch(() => undefined)
       }
+      return null
+    }
+  }
+
+  // Twins: the story, or another outlet's report of it, went live while this one was written or waited for its slot.
+  // An editor's own draft (articleId) was a person's choice and passes.
+  if (!triage?.isUpdateOfExisting && !data.articleId) {
+    if (cluster.article && cluster.status === 'published') {
+      logger.info({ clusterId: data.clusterId, articleId: cluster.article }, 'publish skipped: this story is already published')
+      return null
+    }
+    const twin = data.write.twinCheckedAt ? await publishedMeanwhile([cluster.headline, data.write.en.title], data.write.twinCheckedAt, deps.payload) : null
+    if (twin) {
+      logger.info({ clusterId: data.clusterId, articleId: twin.id, title: data.write.en.title, published: twin.title }, 'publish skipped: the same story was published meanwhile')
+      await deps.payload.patchCluster(data.clusterId, { status: 'rejected', triage: { ...(triage ?? {}), deferReason: `same story as article ${twin.id}, published meanwhile` } }).catch(() => undefined)
       return null
     }
   }
