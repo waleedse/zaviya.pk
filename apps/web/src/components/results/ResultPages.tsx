@@ -14,6 +14,7 @@ import {
   examsFor,
   examTitle,
   headlineExam,
+  INTER_DATE_SHEET_PATH,
   INTER_SUPPLEMENTARY_PATH,
   MATRIC_DATE_SHEET_PATH,
   MATRIC_SUPPLEMENTARY_PATH,
@@ -148,6 +149,11 @@ export function ResultsHub({ boards, exams, year, latest }: { boards: BoardView[
           <li>
             <Link href={MATRIC_DATE_SHEET_PATH} className="font-semibold text-accent underline">
               Matric date sheet 2027 Punjab board (9th and 10th class, mock exams)
+            </Link>
+          </li>
+          <li>
+            <Link href={INTER_DATE_SHEET_PATH} className="font-semibold text-accent underline">
+              2nd year and 1st year date sheet 2027 Punjab board (11th and 12th class)
             </Link>
           </li>
           <li>
@@ -480,9 +486,15 @@ export function ClassPage({ board, classLevel, exams, year, news, newLinks = [] 
           </Link>
           {' · '}
           {classLevel >= 11 ? (
-            <Link href={INTER_SUPPLEMENTARY_PATH} className="font-bold underline">
-              12th class 2nd annual result 2026 date
-            </Link>
+            <>
+              <Link href={INTER_SUPPLEMENTARY_PATH} className="font-bold underline">
+                12th class 2nd annual result 2026 date
+              </Link>
+              {' · '}
+              <Link href={INTER_DATE_SHEET_PATH} className="font-bold underline">
+                2nd year and 1st year date sheet 2027
+              </Link>
+            </>
           ) : (
             <>
               <Link href={MATRIC_SUPPLEMENTARY_PATH} className="font-bold underline">
