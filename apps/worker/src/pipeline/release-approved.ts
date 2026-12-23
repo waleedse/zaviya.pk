@@ -19,10 +19,13 @@ export const APPROVED_MAX_RELEASES = 3
 
 type JobQueue = Pick<Queue, 'getJobs'>
 
-/** True when any job of the write -> qa -> media -> publish chain still carries this cluster (so releasing it would make a twin article, ZAV-158). */
+/**
+ * True when any job of the write -> qa -> media -> publish chain still carries this cluster (so releasing it would make a twin article, ZAV-158).
+ * All jobs are read: with a limit of 500 and 1,056 in the line, stories further back were queued a second time (23 Dec 2026).
+ */
 export async function clusterHasJob(queues: JobQueue[], clusterId: string): Promise<boolean> {
   for (const q of queues) {
-    const jobs = await q.getJobs(['active', 'waiting', 'prioritized', 'delayed', 'waiting-children'], 0, 500)
+    const jobs = await q.getJobs(['active', 'waiting', 'prioritized', 'delayed', 'waiting-children'], 0, -1)
     if (jobs.some((j) => j && String((j.data as { clusterId?: unknown } | undefined)?.clusterId) === clusterId)) return true
   }
   return false

@@ -56,6 +56,7 @@ import type { WriteResult } from './pipeline/write.js'
 
 import { TRENDS_KEY } from './queues-keys.js'
 import { releaseStuckApproved } from './pipeline/release-approved.js'
+import { pruneWriteLine } from './pipeline/write-line.js'
 import { drainReviewQueue } from './pipeline/review-drain.js'
 import { recoverReadableText } from './pipeline/readable.js'
 /** How long the write queue rests when no model is free: until the first one is back, but asked again after 15 minutes at most. */
@@ -250,6 +251,8 @@ export async function createWorkerRuntime(
           ? (async () => {
               await releaseDeferredClusters({ payload, triageQueue: queues.triage })
               await releaseStuckNewClusters({ payload, triageQueue: queues.triage, minSources: env.TRIAGE_MIN_SOURCES })
+              // Before the sweep below, so a story whose old job is removed here is closed or queued again there
+              await pruneWriteLine(queues.write).catch((e) => logger.warn({ err: e instanceof Error ? e.message : e }, 'write line could not be cleaned'))
               // ZAV-107: approved clusters that never reached the writer
               await releaseStuckApproved({ payload, writeQueue: queues.write, chain: [queues.write, queues.qa, queues.media, queues.publish] })
               // ZAV-301: nobody answers the review queue (no Telegram): decide what has waited 30 min by plain rules
@@ -292,7 +295,7 @@ export async function createWorkerRuntime(
         }
         let result: WriteResult | null
         try {
-          result = await processWriteJob({ clusterId, feedback }, { router, payload, env, redis, bridge, recoverText: (c) => recoverReadableText(c, { payload }) })
+          result = await processWriteJob({ clusterId, feedback, queuedAt: job.timestamp }, { router, payload, env, redis, bridge, recoverText: (c) => recoverReadableText(c, { payload }) })
         } catch (e) {
           // Every model (cloud and local) unavailable: try again when the quota resets.
           if (isQuotaExhausted(e)) {
