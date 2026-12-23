@@ -27,7 +27,7 @@ import {
 } from '@/lib/date-sheet-2027'
 import { englishOnly } from '@/lib/english-only'
 import { parseLocale } from '@/lib/locale'
-import { boardPath, dateLabel, MATRIC_DATE_SHEET_PATH, MATRIC_SUPPLEMENTARY_PATH, RESULT_BOARDS, resultsPath } from '@/lib/result-boards'
+import { boardPath, dateLabel, INTER_DATE_SHEET_PATH, MATRIC_DATE_SHEET_PATH, MATRIC_SUPPLEMENTARY_PATH, RESULT_BOARDS, resultsPath } from '@/lib/result-boards'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { vacationRegionPath } from '@/lib/vacations'
 
@@ -231,7 +231,8 @@ export default async function Page({ params }: Props) {
         <section>
           <h2 className="font-display text-xl font-bold">12th class exams 2027: no early start, says BISE Lahore</h2>
           <p className="mt-2">
-            On 22 December 2026 BISE Lahore called reports that the 2nd year exams will be held right after the matric exams false. The intermediate exams follow the usual order of past years and will not be held earlier than usual. We found no 2027 start date from a Punjab board for class 11 or class 12.
+            On 22 December 2026 BISE Lahore called reports that the 2nd year exams will be held right after the matric exams false. The intermediate exams follow the usual order of past years and will not be held earlier than usual. We found no 2027 start date from a Punjab board for class 11 or class 12. Last year&apos;s papers and the other boards are on the{' '}
+            <Link href={INTER_DATE_SHEET_PATH} className="underline">2nd year and 1st year date sheet 2027</Link> page.
           </p>
           <p className="mt-3 text-sm text-fg-muted">
             Source: news reports, <Source n={INTER_ORDER_REPORT} /> and <Source n={INTER_ORDER_REPORT_2} />.

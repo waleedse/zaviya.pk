@@ -16,6 +16,7 @@ const DEFAULT_PATHS = [
   '/results/matric-supplementary-result-2026',
   '/results/inter-supplementary-result-2026',
   '/results/matric-date-sheet-2027',
+  '/results/inter-date-sheet-2027',
   '/winter-vacations-2026-27/punjab',
 ]
 const LIMIT = 60

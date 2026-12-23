@@ -97,6 +97,8 @@ export const MATRIC_SUPPLEMENTARY_PATH = '/results/matric-supplementary-result-2
 export const INTER_SUPPLEMENTARY_PATH = '/results/inter-supplementary-result-2026'
 /** Exam start, mock exams and form dates for matric 2027 */
 export const MATRIC_DATE_SHEET_PATH = '/results/matric-date-sheet-2027'
+/** 11th and 12th class exams 2027: what the boards have said, and last year's sheet */
+export const INTER_DATE_SHEET_PATH = '/results/inter-date-sheet-2027'
 export const boardPath = (slug: string): string => `/results/${slug}`
 export const classPath = (slug: string, c: ResultClass): string => `/results/${slug}/class-${c}`
 

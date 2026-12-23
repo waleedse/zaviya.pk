@@ -2,8 +2,9 @@ import type { MetadataRoute } from 'next'
 import { CATEGORIES, DATA_PAGES } from '@zaviya/shared'
 import { PK_CITIES } from './prayer-times'
 import { vacationRegionPath, vacationsHubPath, VACATION_REGIONS } from './vacations'
-import { INTER_SUPPLEMENTARY_PATH, MATRIC_DATE_SHEET_PATH, MATRIC_SUPPLEMENTARY_PATH, resultsPath } from './result-boards'
+import { INTER_DATE_SHEET_PATH, INTER_SUPPLEMENTARY_PATH, MATRIC_DATE_SHEET_PATH, MATRIC_SUPPLEMENTARY_PATH, resultsPath } from './result-boards'
 import { DATE_SHEET_UPDATED } from './date-sheet-2027'
+import { INTER_DATE_SHEET_UPDATED } from './inter-date-sheet-2027'
 import { REDIRECT_SOURCES } from './redirects'
 import { CORE_TOOL_LASTMOD, CORE_TOOL_PATHS, NAMAZ_SITEMAP_CITY_COUNT, URDU_SITEMAP_PATHS, urduIndexable } from './index-scope'
 
@@ -33,6 +34,7 @@ export function staticCoreEntries(siteUrl: string): SitemapEntry[] {
   out.push(at(MATRIC_SUPPLEMENTARY_PATH, 'hourly', 0.9))
   out.push(at(INTER_SUPPLEMENTARY_PATH, 'hourly', 0.9))
   out.push({ ...at(MATRIC_DATE_SHEET_PATH, 'daily', 0.9), lastModified: DATE_SHEET_UPDATED })
+  out.push({ ...at(INTER_DATE_SHEET_PATH, 'daily', 0.9), lastModified: INTER_DATE_SHEET_UPDATED })
   return out
 }
 
