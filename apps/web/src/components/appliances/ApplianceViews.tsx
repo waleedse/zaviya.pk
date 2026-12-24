@@ -23,6 +23,7 @@ import {
   compareVerdict,
   discountText,
   fullName,
+  priceDay,
   priceText,
   sourceText,
   type ApplianceView,
@@ -488,7 +489,7 @@ export function ApplianceListView({
   cityLists?: { city: string; href: string }[]
 }) {
   const priced = items.filter((a) => a.pricePkr)
-  const latest = priced.map((a) => a.priceUpdatedAt).filter((d): d is string => !!d).sort().pop()
+  const latest = priced.map(priceDay).filter((d): d is string => !!d).sort().pop()
   return (
     <div className="pb-10">
       <JsonLd
@@ -562,7 +563,7 @@ export function ApplianceListView({
                       ) : null}
                     </td>
                     <td className="py-2 font-semibold tabular-nums">{formatPkr(a.pricePkr!)}</td>
-                    <td className="py-2 text-fg-muted">{dateText(a.priceUpdatedAt)}</td>
+                    <td className="py-2 text-fg-muted">{dateText(priceDay(a))}</td>
                   </tr>
                 ))}
               </tbody>

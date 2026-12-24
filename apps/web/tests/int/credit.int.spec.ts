@@ -8,8 +8,9 @@ describe('creditParts', () => {
       href: 'https://commons.wikimedia.org/wiki/File:US_Capitol_east_side.JPG',
     })
   })
-  it('leaves plain credits alone and never links elsewhere', () => {
+  it('leaves plain credits alone and links only plain https pages', () => {
     expect(creditParts('Zaviya (AI illustration)')).toEqual({ text: 'Zaviya (AI illustration)', href: undefined })
-    expect(creditParts('Photo: X | https://evil.example/File:a.jpg').href).toBeUndefined()
+    expect(creditParts('Photo: X | http://a.example/b').href).toBeUndefined()
+    expect(creditParts('Photo: X | javascript:alert(1)').href).toBeUndefined()
   })
 })

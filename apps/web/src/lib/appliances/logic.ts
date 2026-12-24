@@ -59,6 +59,14 @@ export function dataDay(iso?: string | null): { date: string; today: boolean } {
   return { date, today: date === now }
 }
 
+/**
+ * The day a price belongs to: the survey's own collection day when the source prints one, otherwise our last reading.
+ * (25 Dec 2026: the milk page said "24 Dec" for the PBS survey of 17 Dec, because it showed the day we read it.)
+ */
+export function priceDay(a: Pick<ApplianceView, 'specs' | 'priceUpdatedAt'>): string | undefined {
+  return a.specs?.find((s) => /collected on/i.test(s.label))?.value ?? a.priceUpdatedAt
+}
+
 /** Where the price comes from, in words, for the page and the FAQs */
 export function sourceText(a: Pick<ApplianceView, 'brand' | 'category'>): string {
   if (a.brand.kind === 'source') return "the Pakistan Bureau of Statistics' weekly price survey (17 cities)"

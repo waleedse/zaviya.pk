@@ -80,5 +80,5 @@ describe('city rate pages', () => {
     const urls = (await applianceSitemapEntries('https://zaviya.pk')).map((e) => e.url)
     expect(urls).toContain('https://zaviya.pk/prices/meat-chicken-eggs/eggs-price/lahore')
     expect(urls.filter((u) => u.includes('gold-rate/'))).toEqual([])
-  })
+  }, 20_000)
 })

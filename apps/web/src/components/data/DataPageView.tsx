@@ -144,7 +144,7 @@ export default function DataPageView({ locale, page, slug, pastDays = [], change
           {nextReview && !isUr && (
             <p className="mb-4 rounded-2xl bg-surface-2 p-3 font-semibold">
               <Link href={nextReview.href} className="underline">
-                Next review: petrol price on {nextReview.label}
+                Petrol price on {nextReview.label}: what we know
               </Link>
             </p>
           )}

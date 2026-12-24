@@ -4,6 +4,7 @@ import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { WhatsAppCTA } from '@/components/marketing/WhatsAppCTA'
 import { getAppliances } from '@/lib/appliances/queries'
+import { priceDay } from '@/lib/appliances/logic'
 import { MONTHLY_BASKET, cityBaskets, itemSpreads } from '@/lib/appliances/basket'
 import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
@@ -20,7 +21,7 @@ async function data() {
   const all = await getAppliances()
   const pbs = all.filter((a) => a.brand.kind === 'source' && a.cityPrices.length)
   const baskets = cityBaskets(pbs)
-  const updated = pbs.map((a) => a.priceUpdatedAt ?? a.updatedAt).filter(Boolean).sort().at(-1)
+  const updated = pbs.map((a) => priceDay(a) ?? a.updatedAt).filter(Boolean).sort().at(-1)
   return { pbs, baskets, spreads: itemSpreads(pbs), updated, source: pbs[0]?.officialUrl }
 }
 
