@@ -31,6 +31,11 @@ describe('price pages in the sitemap', () => {
     expect(pricePagesForSitemap(all).find((p) => p.path === '/prices/rate-list/karachi')!.lastmod).toBe('2026-12-14T06:00:00.000Z')
     expect(pricePagesForSitemap(many('atta-rice', 'groceries', 4)).some((p) => p.path.includes('rate-list'))).toBe(false)
   })
+  it('lists only the hand-picked city pages', () => {
+    const milk = [{ ...item('milk-dairy', 'groceries', 1), slug: 'fresh-milk-price', cityPrices: ['Karachi', 'Lahore', 'Quetta'].map((city) => ({ city, avg: 240 })) } as unknown as ApplianceView]
+    const got = pricePagesForSitemap(milk).map((p) => p.path)
+    expect(got.sort()).toEqual(['/prices/milk-dairy/fresh-milk-price/karachi', '/prices/milk-dairy/fresh-milk-price/lahore'])
+  })
   it('names each category once', () => {
     expect(new Set(PRICES_SITEMAP_CATEGORIES).size).toBe(PRICES_SITEMAP_CATEGORIES.length)
   })

@@ -16,6 +16,15 @@ export const PERMANENT_REDIRECTS: { source: string; destination: string }[] = [
   // 12 Oct articles whose URL is the tool query itself, with October numbers (petrol Rs398, gold $4,206); noindexed, now 301.
   { source: '/pakistan/petrol-price-in-pakistan-today', destination: '/petrol-price-today-pakistan' },
   { source: '/business/gold-rate-in-pakistan-today-spot-gold-4206', destination: '/gold-rate-today-pakistan' },
+  // 25 Dec 2026: removed on 13 Dec but still in Google's list, and a live page answers the same question.
+  { source: '/trending/petrol-price-in-pakistan-today-cut-rs2-71-october-14', destination: '/petrol-price-today-pakistan' },
+  { source: '/business/petrol-price-hike-in-pakistan-today', destination: '/petrol-price-today-pakistan' },
+  { source: '/business/gold-rates-in-pakistan-rise-to-rs440836-per-tola', destination: '/gold-rate-today-pakistan' },
+  { source: '/business/gold-price-pakistan-today-falls-rs3000-per-tola', destination: '/gold-rate-today-pakistan' },
+  { source: '/business/sbp-interest-rate-pakistan-policy-meeting-october-26', destination: '/sbp-policy-rate' },
+  { source: '/education-jobs/bise-sargodha-1st-year-result-2026-first-punjab-boards', destination: '/results/bise-sargodha/class-11' },
+  { source: '/education-jobs/cm-it-internship-registration-punjab', destination: '/education-jobs/punjab-opens-pre-registration-cm-it-internship-program' },
+  { source: '/pakistan/punjab-e-bike-scheme-1-3-million-registrations', destination: '/pakistan/punjab-e-bike-scheme-100000-bikes-distribution' },
 ]
 
 export const REDIRECT_SOURCES = new Set(PERMANENT_REDIRECTS.map((r) => r.source))

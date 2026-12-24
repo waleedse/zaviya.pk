@@ -4,7 +4,8 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
-import { KIBOR, MPC_DATES_FY27, nextMpc, POLICY } from '@/lib/policy-rate'
+import { DeskLine } from '@/components/seo/DeskLine'
+import { DECISIONS, KIBOR, MPC_DATES_FY27, nextMpc, POLICY } from '@/lib/policy-rate'
 import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 1800
@@ -71,6 +72,12 @@ export default async function SbpPolicyRatePage({ params }: { params: Promise<{ 
           <h1 className="font-display text-[clamp(1.9rem,1.4rem+2vw,3rem)] font-extrabold leading-tight">
             {isUr ? 'ایس بی پی پالیسی ریٹ آج' : 'SBP policy rate today'}
           </h1>
+          {!isUr && (
+            <p className="max-w-[720px] text-lg">
+              The State Bank kept its policy rate at {pct(POLICY.rate)} on {dateLabel(POLICY.asOf, false)}.{next ? ` The next Monetary Policy Committee meeting is on ${dateLabel(next, false)}.` : ''}
+            </p>
+          )}
+          <DeskLine date="2026-12-25" source={isUr ? '14 دسمبر 2026 کے فیصلے' : 'reports of the 14 December 2026 decision'} locale={locale} />
           <div className="rounded-2xl border border-border bg-bg p-5">
             <p className="text-sm font-semibold uppercase tracking-wide text-fg-muted">{isUr ? 'موجودہ پالیسی ریٹ' : 'Current policy rate'}</p>
             <p className="mt-1 font-display text-5xl font-extrabold">{pct(POLICY.rate)}</p>
@@ -101,6 +108,42 @@ export default async function SbpPolicyRatePage({ params }: { params: Promise<{ 
       </section>
 
       <div className="container-wide mt-8 max-w-[860px] space-y-8">
+        <section>
+          <h2 className="font-display text-xl font-bold">{isUr ? 'اسٹیٹ بینک کے تازہ فیصلے' : 'Latest SBP policy rate decisions'}</h2>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-[0.95rem]">
+              <thead>
+                <tr className="border-b border-border text-fg-muted">
+                  <th className="py-2 pe-4 text-start">{isUr ? 'تاریخ' : 'Meeting'}</th>
+                  <th className="py-2 pe-4 text-start">{isUr ? 'ریٹ' : 'Rate'}</th>
+                  <th className="py-2 text-start">{isUr ? 'تبدیلی' : 'Change'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {DECISIONS.map((d) => (
+                  <tr key={d.date} className="border-b border-border">
+                    <td className="py-2 pe-4">{dateLabel(d.date, isUr)}</td>
+                    <td className="py-2 pe-4 font-bold">{pct(d.rate)}</td>
+                    <td className="py-2">
+                      {isUr ? d.changeUr : d.change}
+                      {d.url && (
+                        <a href={d.url} rel="noopener nofollow" className="ms-2 text-sm underline">
+                          {d.source}
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3">
+            {isUr
+              ? 'نومبر 2026 میں مہنگائی 9.7 فیصد تھی، جبکہ اسٹیٹ بینک کا درمیانی مدت کا ہدف 5 سے 7 فیصد ہے۔'
+              : 'Inflation was 9.7% in November 2026, against the State Bank’s medium-term target of 5% to 7%.'}
+          </p>
+        </section>
+
         <section>
           <h2 className="font-display text-xl font-bold">{isUr ? 'KIBOR آج' : 'KIBOR today'}</h2>
           {KIBOR ? (

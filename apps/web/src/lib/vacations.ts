@@ -1,3 +1,4 @@
+import { publicHolidayOn, weekday } from './pk-dates-2027'
 import { dateLabel } from './result-boards'
 
 /**
@@ -92,6 +93,58 @@ export const closureTomorrow = (list: ClosureView[], today: string): (ClosureVie
 
 export function closureRange(c: Pick<ClosureView, 'date' | 'endDate'>): string {
   return c.endDate && c.endDate > c.date ? `${dateLabel(c.date)} to ${dateLabel(c.endDate)}` : dateLabel(c.date)
+}
+
+/**
+ * Provinces with two calendars. The record in Payload holds one pair of dates per region, so the second zone is kept here,
+ * copied from the same notifications (KP: kpese.gov.pk, 11 Dec 2026; Balochistan: 3 Dec 2026).
+ */
+export const VACATION_ZONES: Partial<Record<VacationRegion, { zone: string; startDate: string; endDate: string }[]>> = {
+  kp: [
+    { zone: 'plains (Peshawar, Mardan, Swabi, Kohat, D.I. Khan, Bannu)', startDate: '2027-01-01', endDate: '2027-01-15' },
+    { zone: 'hilly and snowy districts (Swat, Dir, Chitral, Buner, Malakand)', startDate: '2026-12-16', endDate: '2027-02-28' },
+  ],
+  balochistan: [
+    { zone: 'winter zone (Quetta and other cold districts)', startDate: '2026-12-16', endDate: '2027-02-28' },
+    { zone: 'summer zone (warm districts)', startDate: '2026-12-22', endDate: '2026-12-31' },
+  ],
+}
+
+/** First school day after a break: the next day that is not Saturday or Sunday */
+export function reopensOn(endDate: string): string {
+  let d = addDays(endDate, 1)
+  while (/^S/.test(weekday(d))) d = addDays(d, 1)
+  return d
+}
+
+export interface SchoolDay {
+  region: VacationRegionDef
+  state: 'closed' | 'partly' | 'open'
+  why: string
+}
+
+/**
+ * Is school closed on `day`, per region: a closure on record, the winter break (by zone), a national holiday or Sunday.
+ * 24 Dec 2026: the page said "no closure on record" while four regions were on winter break, because it read only the
+ * closures table.
+ */
+export function schoolDay(day: string, vacations: VacationView[], closures: ClosureView[]): SchoolDay[] {
+  const holiday = publicHolidayOn(day)
+  return VACATION_REGIONS.map((region) => {
+    const v = vacations.find((x) => x.region === region.slug)
+    const known = v && v.status !== 'not_announced'
+    const zones = known ? (VACATION_ZONES[region.slug] ?? (v.startDate ? [{ zone: '', startDate: v.startDate, endDate: v.endDate ?? v.startDate }] : [])) : []
+    const off = zones.filter((z) => z.startDate <= day && day < reopensOn(z.endDate))
+    const label = (z: (typeof zones)[number]) => `${z.zone ? `${z.zone}: ` : ''}winter vacation until ${dateLabel(z.endDate)}, schools reopen on ${dateLabel(reopensOn(z.endDate))}`
+    if (off.length && off.length === zones.length) return { region, state: 'closed', why: off.map(label).join('; ') }
+    if (holiday) return { region, state: 'closed', why: `${holiday}, a public holiday${off.length ? `. Also ${off.map(label).join('; ')}` : ''}` }
+    if (weekday(day) === 'Sunday') return { region, state: 'closed', why: `Sunday${off.length ? `. Also ${off.map(label).join('; ')}` : ''}` }
+    const mine = closures.filter((c) => c.region === region.slug && c.status !== 'cancelled' && c.date <= day && day <= (c.endDate && c.endDate >= c.date ? c.endDate : c.date))
+    const parts = [...off.map(label), ...mine.map((c) => `${c.scope}: closed for ${REASON_LABEL[c.reason].toLowerCase()} (${closureRange(c)})`)]
+    if (parts.length) return { region, state: 'partly', why: `${parts.join('; ')}. Elsewhere no closure is on record` }
+    const next = zones.filter((z) => z.startDate > day).sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
+    return { region, state: 'open', why: `no closure on record${next ? `; the winter vacation starts on ${dateLabel(next.startDate)}` : ''}` }
+  })
 }
 
 export const REASON_LABEL: Record<ClosureReason, string> = { smog: 'Smog', rain: 'Rain', weather: 'Weather', security: 'Security', other: 'Other' }

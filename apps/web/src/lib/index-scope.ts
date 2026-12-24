@@ -50,6 +50,7 @@ export const PRICES_SITEMAP_CATEGORIES: readonly string[] = [
   'vegetables-fruits',
   'meat-chicken-eggs',
   'atta-rice',
+  'milk-dairy',
   'cooking-oil-ghee',
   'motorcycles',
   'cars',
@@ -65,6 +66,10 @@ export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
   '/hec-degree-attestation-fee': '2026-12-13',
   '/police-character-certificate-fee-punjab': '2026-12-14',
   '/token-tax-punjab': '2026-12-15',
+  '/prize-bond-schedule': '2026-12-25',
+  '/sbp-policy-rate': '2026-12-25',
+  '/shab-e-meraj-shab-e-barat-2027': '2026-12-25',
+  '/public-holidays-2027-pakistan': '2026-12-25',
 }
 
 /** Daily tools and data pages that are listed in sitemap.xml (English), in addition to DATA_PAGES, the hubs and the articles. */
@@ -82,6 +87,8 @@ export const CORE_TOOL_PATHS: readonly string[] = [
   '/sbp-policy-rate',
   '/income-tax-return-deadline-pakistan',
   '/loan-emi-calculator-pakistan',
+  '/shab-e-meraj-shab-e-barat-2027',
+  '/public-holidays-2027-pakistan',
   '/prize-bond-schedule',
   '/prize-bond-list/rs-100',
   '/prize-bond-list/rs-200',

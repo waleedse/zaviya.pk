@@ -20,6 +20,7 @@ export const SEARCH_NAMES: Record<string, SearchName> = {
   'ghee-1kg-price': { search: 'Ghee Price', qualifier: '1 kg' },
   'ghee-2-5kg-price': { search: 'Ghee Price', qualifier: '2.5 kg' },
   'fresh-milk-price': { search: 'Milk Price', qualifier: 'per litre' },
+  'dahi-price': { search: 'Dahi Price', qualifier: '1 kg' },
   'tomato-price': { search: 'Tomato Price' },
   'onion-price': { search: 'Onion Price' },
   'potato-price': { search: 'Potato Price' },

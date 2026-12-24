@@ -1189,6 +1189,43 @@ export interface SchoolClosure {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "youtube-videos".
+ */
+export interface YoutubeVideo {
+  id: number;
+  /**
+   * The 11-character id after watch?v=
+   */
+  videoId: string;
+  /**
+   * Optional: replaces the YouTube title on the site
+   */
+  title?: string | null;
+  /**
+   * Untick to hide this video on the site
+   */
+  active?: boolean | null;
+  /**
+   * Pinned videos are picked first
+   */
+  pinned?: boolean | null;
+  /**
+   * Force-hide: this is a Short
+   */
+  isShort?: boolean | null;
+  /**
+   * Show even if the automatic check calls it a Short
+   */
+  notShort?: boolean | null;
+  /**
+   * Comma separated topic tags, e.g. saudi, middle-east, pakistan, history
+   */
+  tags?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "official-rates".
  */
 export interface OfficialRate {
@@ -1223,43 +1260,6 @@ export interface OfficialRate {
     | number
     | boolean
     | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "youtube-videos".
- */
-export interface YoutubeVideo {
-  id: number;
-  /**
-   * The 11-character id after watch?v=
-   */
-  videoId: string;
-  /**
-   * Optional: replaces the YouTube title on the site
-   */
-  title?: string | null;
-  /**
-   * Untick to hide this video on the site
-   */
-  active?: boolean | null;
-  /**
-   * Pinned videos are picked first
-   */
-  pinned?: boolean | null;
-  /**
-   * Force-hide: this is a Short
-   */
-  isShort?: boolean | null;
-  /**
-   * Show even if the automatic check calls it a Short
-   */
-  notShort?: boolean | null;
-  /**
-   * Comma separated topic tags, e.g. saudi, middle-east, pakistan, history
-   */
-  tags?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2159,21 +2159,6 @@ export interface SchoolClosuresSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "official-rates_select".
- */
-export interface OfficialRatesSelect<T extends boolean = true> {
-  label?: T;
-  city?: T;
-  list?: T;
-  listDate?: T;
-  issuer?: T;
-  sourceUrl?: T;
-  items?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "youtube-videos_select".
  */
 export interface YoutubeVideosSelect<T extends boolean = true> {
@@ -2184,6 +2169,21 @@ export interface YoutubeVideosSelect<T extends boolean = true> {
   isShort?: T;
   notShort?: T;
   tags?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "official-rates_select".
+ */
+export interface OfficialRatesSelect<T extends boolean = true> {
+  label?: T;
+  city?: T;
+  list?: T;
+  listDate?: T;
+  issuer?: T;
+  sourceUrl?: T;
+  items?: T;
   updatedAt?: T;
   createdAt?: T;
 }
