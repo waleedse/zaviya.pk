@@ -29,6 +29,7 @@ describe('crawl cache (ZAV-229)', () => {
     expect(sitemapArticleCutoff(new Date('2026-10-27T12:00:00Z'))).toBe('2026-10-20T12:00:00.000Z')
   })
   it('event pages: the last matching header rule keeps them about a minute, other prices pages keep 30 min', async () => {
+    // @ts-expect-error -- Next's own matcher ships without types
     const { pathToRegexp } = await import('next/dist/compiled/path-to-regexp')
     const rules = await nextConfig.headers!()
     const cacheFor = (path: string) =>
