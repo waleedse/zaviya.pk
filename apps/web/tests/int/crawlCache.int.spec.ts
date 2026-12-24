@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import nextConfig from '../../next.config'
 import { EVENT_CACHE_CONTROL, HTML_CACHE_CONTROL, HTML_HEADER_SOURCE, PRICES_CACHE_CONTROL, PRICES_HEADER_SOURCES, sitemapArticleCutoff } from '../../src/lib/crawl-cache'
-import { OFFICIAL_RATES_TAG, RESULTS_TAG, revalidateOfficialRatesTag, revalidateResultsTag } from '../../src/lib/revalidate'
+import { OFFICIAL_RATES_TAG, RESULTS_TAG, revalidateDataTag, revalidateOfficialRatesTag, revalidateResultsTag } from '../../src/lib/revalidate'
 
 const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }))
 vi.mock('next/cache', () => ({ revalidateTag, revalidatePath: vi.fn() }))
@@ -34,7 +34,7 @@ describe('crawl cache (ZAV-229)', () => {
     const rules = await nextConfig.headers!()
     const cacheFor = (path: string) =>
       rules.filter((r) => pathToRegexp(r.source).test(path)).flatMap((r) => r.headers).filter((h) => h.key === 'Cache-Control').pop()?.value
-    for (const p of ['/results', '/results/bise-sukkur/class-9', '/ur/results/bise-sukkur', '/winter-vacations-2026-27/punjab', '/prices/rate-list/lahore', '/ur/prices/rate-list/karachi']) {
+    for (const p of ['/results', '/results/bise-sukkur/class-9', '/ur/results/bise-sukkur', '/winter-vacations-2026-27/punjab', '/prices/rate-list/lahore', '/ur/prices/rate-list/karachi', '/petrol-price-today-pakistan']) {
       expect(cacheFor(p), p).toBe(EVENT_CACHE_CONTROL)
     }
     expect(cacheFor('/prices')).toBe(PRICES_CACHE_CONTROL)
@@ -44,7 +44,11 @@ describe('crawl cache (ZAV-229)', () => {
   it('a saved result or rate list expires the old copy instead of serving it once more', async () => {
     await revalidateResultsTag()
     await revalidateOfficialRatesTag()
+    await revalidateDataTag('petrol')
+    await revalidateDataTag('gold')
     expect(revalidateTag).toHaveBeenCalledWith(RESULTS_TAG, { expire: 0 })
     expect(revalidateTag).toHaveBeenCalledWith(OFFICIAL_RATES_TAG, { expire: 0 })
+    expect(revalidateTag).toHaveBeenCalledWith('data:petrol', { expire: 0 })
+    expect(revalidateTag).toHaveBeenCalledWith('data:gold', 'max')
   })
 })

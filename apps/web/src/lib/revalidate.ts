@@ -27,7 +27,7 @@ export async function revalidateArticle(id: string) {
 }
 
 export async function revalidateDataTag(key: string) {
-  safeRevalidate(() => revalidateTag(`data:${key}`, 'max'))
+  safeRevalidate(() => revalidateTag(`data:${key}`, key === 'petrol' ? EXPIRE_NOW : 'max'))
 }
 
 export async function revalidatePathSafe(path: string) {
