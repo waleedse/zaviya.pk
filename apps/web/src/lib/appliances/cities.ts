@@ -13,10 +13,20 @@ export const CITY_PAGE_ITEMS = [
   'sugar-price',
   'ghee-1kg-price',
   'fresh-milk-price',
+  'dahi-price',
   'tomato-price',
   'onion-price',
   'lpg-cylinder-price',
 ] as const
+
+/**
+ * City pages Google may index (25 Dec 2026). SEO reset 3 hid every one of them, also the ones Bing shows at #2 for
+ * "fresh milk price karachi today" while Google's first page is shops. A short hand-picked list, not every city:
+ * widen it only when these get into Google's index.
+ */
+export const INDEXABLE_CITY_ITEMS: readonly string[] = ['fresh-milk-price', 'dahi-price', 'eggs-price', 'atta-20kg-price']
+export const INDEXABLE_CITIES: readonly string[] = ['karachi', 'lahore']
+export const cityPageIndexable = (slug: string, city: string): boolean => INDEXABLE_CITY_ITEMS.includes(slug) && INDEXABLE_CITIES.includes(citySlug(city))
 
 export const citySlug = (city: string): string =>
   city

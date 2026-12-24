@@ -76,6 +76,19 @@ export const karachiMarginProblems = (items: OfficialRateItem[]): string[] =>
     .filter((i) => i.mandi && i.bachat && (Math.abs(i.mandi * 1.15 - i.bachat) > 1 || Math.abs(i.mandi * 1.175 - i.market) > 1))
     .map((i) => `${i.name}: ${i.mandi}/${i.bachat}/${i.market}`)
 
+/** Our price item -> the row for it on a city's official list (the eggs are printed on the chicken list) */
+const OFFICIAL_ROW: Record<string, { list: OfficialList; re: RegExp }> = {
+  'eggs-price': { list: 'chicken', re: /^farm eggs/i },
+  'fresh-milk-price': { list: 'milk', re: /milk/i },
+  'dahi-price': { list: 'milk', re: /curd|dahi|yog/i },
+}
+export function officialRowFor(slug: string, lists: OfficialRateList[]): { list: OfficialRateList; item: OfficialRateItem } | null {
+  const want = OFFICIAL_ROW[slug]
+  const list = want && lists.find((l) => l.list === want.list)
+  const item = list && list.items.find((i) => want.re.test(i.name))
+  return list && item ? { list, item } : null
+}
+
 /** The newest list of each kind for one city, vegetables first; a list older than `maxAgeDays` is left out */
 export function newestLists(all: OfficialRateList[], city: string, today: string, maxAgeDays = 45): OfficialRateList[] {
   const best = new Map<OfficialList, OfficialRateList>()

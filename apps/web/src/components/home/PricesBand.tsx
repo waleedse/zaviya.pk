@@ -18,6 +18,10 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
       { path: '/gold-rate-today-pakistan', en: 'Gold rate today in Pakistan', ur: 'آج سونے کا ریٹ' },
       { path: '/dollar-rate-today-pakistan', en: 'Dollar rate today (USD to PKR)', ur: 'آج ڈالر کا ریٹ' },
       { path: '/petrol-price-today-pakistan', en: 'Petrol price today', ur: 'آج پیٹرول کی قیمت' },
+      { path: '/prize-bond-schedule', en: 'Prize bond schedule 2027', ur: 'پرائز بانڈ شیڈول 2027' },
+      { path: '/sbp-policy-rate', en: 'SBP policy rate and next meeting', ur: 'اسٹیٹ بینک پالیسی ریٹ' },
+      { path: '/aqi-pakistan', en: 'AQI in Lahore and Pakistan today', ur: 'آج لاہور کا AQI' },
+      { path: '/fuel-relief-9771-pakistan', en: '9771 petrol relief', ur: '9771 پیٹرول ریلیف' },
     ],
   },
   {
@@ -26,6 +30,9 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     items: [
       { path: '/prices/vegetables-fruits', en: 'Sabzi and fruit rate list today', ur: 'آج سبزی اور پھل کے ریٹ' },
       { path: '/prices/meat-chicken-eggs', en: 'Chicken, meat and egg rates', ur: 'مرغی، گوشت اور انڈے کے ریٹ' },
+      { path: '/prices/milk-dairy', en: 'Milk and dahi prices', ur: 'دودھ اور دہی کی قیمتیں' },
+      { path: '/prices/milk-dairy/fresh-milk-price/karachi', en: 'Milk price in Karachi today', ur: 'کراچی میں دودھ کی قیمت' },
+      { path: '/prices/meat-chicken-eggs/eggs-price/karachi', en: 'Egg rate in Karachi today', ur: 'کراچی میں انڈے کا ریٹ' },
       { path: '/prices/motorcycles', en: 'Motorcycle prices', ur: 'موٹر سائیکل کی قیمتیں' },
       { path: '/prices/cars', en: 'Car prices', ur: 'گاڑیوں کی قیمتیں' },
       { path: '/prices/atta-rice', en: 'Atta and rice prices', ur: 'آٹا اور چاول کی قیمتیں' },
@@ -67,9 +74,12 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     ],
   },
   {
-    en: 'Winter vacations 2026',
-    ur: 'سردیوں کی چھٹیاں 2026',
+    en: 'Holidays and dates',
+    ur: 'چھٹیاں اور تاریخیں',
     items: [
+      { path: '/school-closed-tomorrow-pakistan', en: 'Is school closed tomorrow?', ur: 'کیا کل اسکول بند ہے؟' },
+      { path: '/shab-e-meraj-shab-e-barat-2027', en: 'Shab e Meraj and Shab e Barat 2027', ur: 'شب معراج اور شب برات 2027' },
+      { path: '/public-holidays-2027-pakistan', en: 'Public holidays 2027 Pakistan', ur: 'سرکاری چھٹیاں 2027' },
       { path: '/winter-vacations-2026-27/punjab', en: 'Winter vacation Punjab 2026', ur: 'پنجاب سردیوں کی چھٹیاں' },
       { path: '/winter-vacations-2026-27/sindh', en: 'Sindh winter vacation 2026', ur: 'سندھ سردیوں کی چھٹیاں' },
       { path: '/winter-vacations-2026-27/islamabad', en: 'Winter vacation Islamabad 2026', ur: 'اسلام آباد سردیوں کی چھٹیاں' },

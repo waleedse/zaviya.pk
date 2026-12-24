@@ -3,7 +3,7 @@ import { PRICES_SITEMAP_CATEGORIES } from '../index-scope'
 import { lastPriceChange, newestOf } from '../lastmod'
 import { getAppliances } from './queries'
 import { getOfficialRates } from '../official-rates-data'
-import { cityHref, cityPages, citySlug, rateListCities, rateListHref } from './cities'
+import { cityHref, cityPageIndexable, cityPages, citySlug, rateListCities, rateListHref } from './cities'
 import { MIN_INDEXABLE_APPLIANCE_LIST, applianceIndexable, categorySummaries, comparePairs, sitemapItems } from './logic'
 import type { ApplianceView } from './logic'
 
@@ -70,7 +70,8 @@ export function pricePagesForSitemap(all: ApplianceView[]): { path: string; last
     lastmod: listLastmod(all.filter((a) => a.category.slug === slug)),
   }))
   const groceries = listLastmod(all.filter((a) => a.category.group === 'groceries'))
-  return [...categories, ...rateListCities(all).map((city) => ({ path: rateListHref(city), lastmod: groceries }))]
+  const cities = cityPages(all).filter(({ item, city }) => cityPageIndexable(item.slug, city)).map(({ item, city }) => ({ path: cityHref(item, city), lastmod: itemLastmod(item) }))
+  return [...categories, ...cities, ...rateListCities(all).map((city) => ({ path: rateListHref(city), lastmod: groceries }))]
 }
 
 export const applianceSitemapPages = async (): Promise<{ path: string; lastmod?: string }[]> => {

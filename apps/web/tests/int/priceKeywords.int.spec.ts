@@ -58,7 +58,7 @@ describe('city rate pages', () => {
     expect(hasCityPages(pbs('gold-rate', 'Gold'))).toBe(false)
     expect(hasCityPages(pbs('eggs-price', 'Eggs', { cityPrices: [] }))).toBe(false)
     expect(hasCityPages(bike('honda-cd-70', 'CD 70'))).toBe(false)
-    expect(CITY_PAGE_ITEMS).toHaveLength(9)
+    expect(CITY_PAGE_ITEMS).toHaveLength(10)
   })
   it('gives the city numbers, the national average and the cheapest city', () => {
     const v = cityView(egg, citySlug('Lahore'))!

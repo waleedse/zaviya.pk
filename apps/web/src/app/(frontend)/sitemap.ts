@@ -4,7 +4,7 @@ import { siteUrl as getSiteUrl } from '@/lib/seo'
 import { urduEnabled } from '@/lib/i18n'
 import { applianceSitemapPages } from '@/lib/appliances/sitemap'
 import { boardPath, classPath } from '@/lib/result-boards'
-import { getBoards, getClosures, getExams, getNewOfficialLinks } from '@/lib/results-data'
+import { getBoards, getExams, getNewOfficialLinks } from '@/lib/results-data'
 import { closuresPath } from '@/lib/vacations'
 import { PRICES_SITEMAP_STORE_CATEGORIES } from '@/lib/index-scope'
 import { enforceSitemapPolicy, staticCoreEntries, urduCoreEntries, type SitemapEntry } from '@/lib/sitemap-core'
@@ -59,8 +59,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // School closures: only when there is a real closure on record
-  if ((await getClosures()).length > 0) entries.push({ url: `${siteUrl}${closuresPath()}`, changeFrequency: 'hourly', priority: 0.8 })
+  // Answers for every region from the vacation notices and holidays, so it is listed even without a smog closure
+  entries.push({ url: `${siteUrl}${closuresPath()}`, changeFrequency: 'hourly', priority: 0.8 })
 
   // Stories we chose to index: not noindex, not gone, not canonicalised away, any age. English URLs only: Urdu stories are noindex.
   const articles = await payload.find({

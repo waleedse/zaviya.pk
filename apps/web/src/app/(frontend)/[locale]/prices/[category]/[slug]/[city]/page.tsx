@@ -9,7 +9,9 @@ import { PageHero } from '@/components/layout/PageHero'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { applianceHref, PRICES_HUB, categoryHref } from '@/components/appliances/ApplianceViews'
 import { getAppliances } from '@/lib/appliances/queries'
-import { cityHref, cityTitle, cityView } from '@/lib/appliances/cities'
+import { cityHref, cityPageIndexable, cityTitle, cityView } from '@/lib/appliances/cities'
+import { officialRowFor } from '@/lib/official-rates'
+import { getOfficialRates } from '@/lib/official-rates-data'
 import { monthYear } from '@/lib/appliances/logic'
 import { searchName } from '@/lib/appliances/searchNames'
 import { parseLocale } from '@/lib/locale'
@@ -23,23 +25,24 @@ const rs = (n: number | null | undefined) => (n ? formatPkr(Math.round(n)) : 'â€
 const dateText = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Karachi' }) : '')
 
 async function load(category: string, slug: string, city: string) {
-  const all = await getAppliances()
+  const [all, lists] = await Promise.all([getAppliances(), getOfficialRates(city)])
   const a = all.find((x) => x.slug === slug && x.category.slug === category)
   const v = a ? cityView(a, city) : null
-  return a && v ? { a, v } : null
+  return a && v ? { a, v, official: officialRowFor(slug, lists) } : null
 }
 
 export async function generateMetadata({ params }: Params) {
   const { locale: raw, category, slug, city } = await params
   const d = await load(category, slug, city)
   if (!d) return { title: 'Not found', robots: { index: false } }
-  const { a, v } = d
+  const { a, v, official } = d
   const name = searchName(a)
+  const listed = official ? ` ${official.list.issuer} list of ${dateText(official.list.listDate)}: ${rs(official.item.market)}.` : ''
   return buildPageMetadata({
-    noindex: true, // SEO reset 3: product, compare, mobile and price-item pages stay live for readers but are not indexed
+    noindex: !cityPageIndexable(slug, city), // only the hand-picked city pages are indexed (lib/appliances/cities.ts)
     locale: parseLocale(raw),
     title: cityTitle(a, v.row.city, monthYear()),
-    description: `${name} in ${v.row.city} today: ${rs(v.row.avg)} on average (${a.unit ?? a.name}), lowest ${rs(v.row.min)}, highest ${rs(v.row.max)}. National average ${rs(v.national)}. Official PBS weekly survey.`.slice(0, 300),
+    description: `${name} in ${v.row.city} today: ${rs(v.row.avg)} on average (${a.unit ?? a.name}), lowest ${rs(v.row.min)}, highest ${rs(v.row.max)}. National average ${rs(v.national)}.${listed || ' Official PBS weekly survey.'}`.slice(0, 300),
     enPath: cityHref(a, v.row.city),
     absoluteTitle: true,
   })
@@ -50,7 +53,7 @@ export default async function CityRatePage({ params }: Params) {
   if (parseLocale(raw) === 'ur') notFound()
   const d = await load(category, slug, city)
   if (!d) notFound()
-  const { a, v } = d
+  const { a, v, official } = d
   const name = searchName(a)
   const place = v.row.city
   const collected = a.specs.find((s) => /collected on/i.test(s.label))?.value
@@ -58,6 +61,7 @@ export default async function CityRatePage({ params }: Params) {
   const unit = a.unit ? ` (${a.unit})` : ''
   const vs = v.vsNationalPct === 0 ? 'the same as the national average' : `${Math.abs(v.vsNationalPct)}% ${v.vsNationalPct < 0 ? 'below' : 'above'} the national average`
   const faqs = [
+    ...(official ? [{ q: `What is the official ${name.toLowerCase()} in ${place}?`, a: `${rs(official.item.market)} ${official.item.unit ?? ''} in shops, on the ${official.list.issuer} list of ${dateText(official.list.listDate)}.`.replace(/\s+/g, ' ') }] : []),
     { q: `What is the ${name.toLowerCase()} in ${place} today?`, a: `${rs(v.row.avg)} on average${unit}, from ${rs(v.row.min)} to ${rs(v.row.max)} in different markets${when ? `, in the PBS survey of ${when}` : ''}.` },
     { q: `Is ${a.name.toLowerCase()} cheaper in ${place} than the rest of Pakistan?`, a: `The ${place} average is ${vs} (${rs(v.national)}). The cheapest city is ${v.cheapest.city} at ${rs(v.cheapest.avg)}; the costliest is ${v.costliest.city} at ${rs(v.costliest.avg)}.` },
     { q: 'Where does this price come from?', a: "The Pakistan Bureau of Statistics' Weekly Sensitive Price Indicator, collected in 50 markets of 17 cities. We update this page when PBS publishes, usually on Fridays." },
@@ -98,6 +102,20 @@ export default async function CityRatePage({ params }: Params) {
         ]}
       />
       <div className="container-wide mt-8 max-w-[960px] space-y-8">
+        {official && (
+          <section className="card-surface p-5">
+            <h2 className="font-display text-xl font-bold">
+              Official {name.toLowerCase()} in {place}: {rs(official.item.market)} {official.item.unit ?? ''}
+            </h2>
+            <p className="mt-1 text-sm text-fg-muted">
+              Shop rate on the{' '}
+              <a href={official.list.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline">
+                {official.list.issuer} list
+              </a>{' '}
+              of {dateText(official.list.listDate)}.{official.item.mandi ? ` Mandi (wholesale): ${rs(official.item.mandi)}.` : ''} The market survey below can differ because shops do not always follow the list.
+            </p>
+          </section>
+        )}
         <section className="card-surface space-y-2 p-5 text-sm">
           <p>
             <span className="font-semibold">Cheapest city this week:</span> {v.isCheapest ? `${place} itself` : v.cheapest.city} at {rs(v.cheapest.avg)}.{' '}

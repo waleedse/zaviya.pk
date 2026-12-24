@@ -13,15 +13,18 @@ import {
   closuresPath,
   closureTomorrow,
   REASON_LABEL,
+  schoolDay,
   SEASON,
   vacationRegionPath,
   vacationsHubPath,
   vacationText,
   VACATION_REGIONS,
   type ClosureView,
+  type SchoolDay,
   type VacationRegionDef,
   type VacationView,
 } from '@/lib/vacations'
+import { addDays, longDay } from '@/lib/pk-dates-2027'
 
 const COLOR = '#0369a1'
 
@@ -145,10 +148,11 @@ export function VacationsHub({ vacations, closures, today }: { vacations: Vacati
 
 export function VacationRegionPage({ region, v, closures, today }: { region: VacationRegionDef; v: VacationView; closures: ClosureView[]; today: string }) {
   const mine = activeClosures(closures.filter((c) => c.region === region.slug), today)
+  const day = schoolDay(addDays(today, 1), [v], closures).find((d) => d.region.slug === region.slug)!
   const path = vacationRegionPath(region.slug)
   const faqs = [
     { q: `${region.romanUrdu} (When are the winter vacations in ${region.name}?)`, a: v.status === 'not_announced' || !v.startDate ? `${region.name} has not announced the ${SEASON} winter vacations yet. We do not guess a date: this page changes when ${region.authority} notifies them or a named report gives the dates.` : `${vacationText(v)}.${v.sourceNote ? ` Source: ${v.sourceNote}.` : ''}` },
-    { q: `Are schools closed tomorrow in ${region.name}?`, a: mine.length ? `Yes, a closure is on record: ${mine[0]!.scope}, ${closureRange(mine[0]!)}.` : `No closure notification for ${region.name} is on record for tomorrow. Check the schools-closed-tomorrow tracker for updates.` },
+    { q: `Are schools closed tomorrow in ${region.name}?`, a: `${STATE_WORD[day.state]}, ${longDay(addDays(today, 1))}: ${day.why}.` },
     { q: 'Who announces the winter vacations?', a: `${region.name[0]!.toUpperCase()}${region.name.slice(1)}'s break is notified by ${region.authority}.` },
   ]
   const updated = latestDay(v.updatedAt?.slice(0, 10), ...mine.map((c) => c.updatedAt?.slice(0, 10)))
@@ -220,42 +224,81 @@ export function VacationRegionPage({ region, v, closures, today }: { region: Vac
   )
 }
 
-export function ClosuresPage({ closures, today }: { closures: ClosureView[]; today: string }) {
+const STATE_WORD: Record<SchoolDay['state'], string> = { closed: 'Closed', partly: 'Closed in some districts', open: 'Not closed' }
+
+function DayTable({ rows }: { rows: SchoolDay[] }) {
+  return (
+    <div className="mt-3 overflow-x-auto">
+      <table className="w-full text-[0.95rem]">
+        <thead>
+          <tr className="border-b border-border text-fg-muted">
+            <th className="py-2 pe-4 text-start">Region</th>
+            <th className="py-2 pe-4 text-start">Schools</th>
+            <th className="py-2 text-start">Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.region.slug} className="border-b border-border align-top">
+              <td className="py-2 pe-4 font-semibold">
+                <Link href={vacationRegionPath(r.region.slug)} className="underline">
+                  {r.region.name}
+                </Link>
+              </td>
+              <td className="py-2 pe-4 font-bold">{STATE_WORD[r.state]}</td>
+              <td className="py-2">{r.why[0]!.toUpperCase() + r.why.slice(1)}.</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export function ClosuresPage({ closures, vacations, today }: { closures: ClosureView[]; vacations: VacationView[]; today: string }) {
   const active = activeClosures(closures, today)
-  const tomorrow = closureTomorrow(closures, today)
+  const nextDay = addDays(today, 1)
+  const rows = schoolDay(nextDay, vacations, closures)
+  const names = (state: SchoolDay['state']) => rows.filter((r) => r.state === state).map((r) => r.region.name)
+  const answer = [
+    names('closed').length ? `Closed: ${names('closed').join(', ')}` : '',
+    names('partly').length ? `closed in some districts: ${names('partly').join(', ')}` : '',
+    names('open').length ? `no closure on record: ${names('open').join(', ')}` : '',
+  ].filter(Boolean).join('; ')
+  const lead = answer[0]!.toUpperCase() + answer.slice(1)
   const faqs = [
-    { q: 'Kal school band hain? (Are schools closed tomorrow?)', a: tomorrow.length ? `Yes, a closure for tomorrow is on record: ${tomorrow.map((c) => `${c.scope} (${closureRange(c)})`).join('; ')}.` : 'No closure for tomorrow is on record. We list a closure only when there is an official notification or a named news report, with its source.' },
+    { q: 'Kal school band hain? (Are schools closed tomorrow?)', a: `${longDay(nextDay)}. ${lead}.` },
+    ...rows.map((r) => ({ q: `Is there a school holiday tomorrow in ${r.region.name}?`, a: `${STATE_WORD[r.state]}: ${r.why}.` })),
     { q: 'Why are schools closed for smog?', a: 'Provincial governments close schools when the air quality index stays in the hazardous range. See the live AQI page for the current readings.' },
-    { q: 'Where is the official notice?', a: 'Each entry links to the notification or report it comes from. Provincial education departments publish the notices on their own channels.' },
+    { q: 'Where is the official notice?', a: 'Each province page names the notification its dates come from. Private schools can set their own dates in Punjab this year, so check your own school too.' },
   ]
-  const updated = latestDay(...closures.map((c) => c.updatedAt?.slice(0, 10)))
+  const updated = latestDay(...closures.map((c) => c.updatedAt?.slice(0, 10)), ...vacations.map((v) => v.updatedAt?.slice(0, 10)))
   return (
     <div className="pb-10">
-      <JsonLd data={[breadcrumbJsonLd([{ name: 'Home', url: '/' }, { name: 'Schools closed tomorrow', url: closuresPath() }]), faqJsonLd(faqs)]} />
+      <JsonLd data={[breadcrumbJsonLd([{ name: 'Home', url: '/' }, { name: 'School closed tomorrow', url: closuresPath() }]), faqJsonLd(faqs)]} />
       <PageHero
-        title="Schools Closed Tomorrow in Pakistan: Smog and Weather Closures"
-        description="School closures announced for smog, rain and other reasons in Punjab, Sindh, KP, Balochistan and Islamabad, with the source of each."
-        crumbs={[{ label: 'Home', href: '/' }, { label: 'Schools closed tomorrow' }]}
+        title="Is School Closed Tomorrow? Punjab, Sindh, KP, Balochistan, Islamabad"
+        description={`${longDay(nextDay)}. ${lead}.`}
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'School closed tomorrow' }]}
         icon={CalendarDays}
         color={COLOR}
-        eyebrow={`Checked for ${dateLabel(today)}`}
-      />
+        eyebrow={`Answer for ${dateLabel(nextDay)}`}
+      >
+        <WhatsAppShare fact={`Kal school band hai? ${dateLabel(nextDay)}: ${lead}`} path={closuresPath()} />
+      </PageHero>
       <div className="container-wide mt-8 max-w-[860px] space-y-8">
         <section>
-          <h2 className="font-display text-xl font-bold">Closed tomorrow</h2>
+          <h2 className="font-display text-xl font-bold">Schools tomorrow, {longDay(nextDay)}</h2>
+          <DayTable rows={rows} />
+          <p className="mt-3 text-sm text-fg-muted">Built from the provincial winter vacation notifications, closures on record and national holidays. Punjab lets private schools set their own dates this year.</p>
+        </section>
+        <section>
+          <h2 className="font-display text-xl font-bold">Smog, rain and weather closures</h2>
           <div className="mt-3">
-            <ClosureList items={tomorrow} empty="No school closure for tomorrow is on record. Closures appear here as soon as an official notice or a named report is available." />
+            <ClosureList items={active} empty="No smog, rain or weather closure is on record right now. They appear here with their source." />
           </div>
         </section>
-        {active.filter((c) => !tomorrow.includes(c)).length > 0 && (
-          <section>
-            <h2 className="font-display text-xl font-bold">Other current and upcoming closures</h2>
-            <div className="mt-3">
-              <ClosureList items={active.filter((c) => !tomorrow.includes(c))} empty="" />
-            </div>
-          </section>
-        )}
-        {updated && <p className="text-sm text-fg-muted">Last updated: {dateLabel(updated)}</p>}
+        {updated && <p className="text-sm text-fg-muted">Last change: {dateLabel(updated)}</p>}
         <p className="rounded-2xl bg-surface-2 p-4">
           <Link href="/aqi-pakistan" className="font-bold underline">
             Air quality (AQI) in Pakistan today
@@ -263,6 +306,10 @@ export function ClosuresPage({ closures, today }: { closures: ClosureView[]; tod
           {' · '}
           <Link href={vacationsHubPath()} className="font-bold underline">
             {`Winter vacations ${SEASON}`}
+          </Link>
+          {' · '}
+          <Link href="/public-holidays-2027-pakistan" className="font-bold underline">
+            Public holidays 2027
           </Link>
         </p>
         <FAQAccordion faqs={faqs} locale="en" />
