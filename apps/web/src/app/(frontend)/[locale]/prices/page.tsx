@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation'
 import { ApplianceHubView } from '@/components/appliances/ApplianceViews'
 import { getAppliances } from '@/lib/appliances/queries'
 import { getPhones } from '@/lib/phones/queries'
-import { categorySummaries, hubFaqs, monthYear, trendingItems } from '@/lib/appliances/logic'
+import { categorySummaries, hubFaqs, monthYear, priceDay, trendingItems } from '@/lib/appliances/logic'
 import { cityBaskets } from '@/lib/appliances/basket'
 import { topMovers } from '@/lib/appliances/movers'
 import Link from 'next/link'
@@ -50,7 +50,7 @@ export default async function PricesHub({ params }: { params: Promise<{ locale: 
   const pbs = all.filter((a) => a.brand.kind === 'source' && a.cityPrices.length)
   const popular = trendingItems(all, 10)
   const fallback = [...all].filter((a) => a.pricePkr).sort((a, b) => b.popularity - a.popularity).slice(0, 10)
-  const basketUpdated = pbs.map((a) => a.priceUpdatedAt).filter(Boolean).sort().at(-1)
+  const basketUpdated = pbs.map(priceDay).filter(Boolean).sort().at(-1)
   const summaries = categorySummaries(all)
   const count = (g: string) => summaries.filter((s) => s.category.group === g).reduce((n, s) => n + s.count, 0)
 
