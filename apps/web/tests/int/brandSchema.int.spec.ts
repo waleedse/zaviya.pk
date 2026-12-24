@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { openSearchXml, aboutPageJsonLd, organizationId, organizationJsonLd, SECTION_SEO, socialProfileUrls, websiteJsonLd } from '../../src/lib/seo'
 
 describe('brand entity (ZAV-100)', () => {
-  it('titles the homepage "Zaviya: ..." within 50-65 characters', () => {
+  it('titles the homepage "Zaviya News (zaviya.pk): ..." within 50-65 characters', () => {
     const t = SECTION_SEO.home!.en.title
-    expect(t.startsWith("Zaviya: ")).toBe(true)
+    expect(t.startsWith("Zaviya News (zaviya.pk): ")).toBe(true)
     expect(t.length).toBeGreaterThanOrEqual(50)
     expect(t.length).toBeLessThanOrEqual(65)
   })

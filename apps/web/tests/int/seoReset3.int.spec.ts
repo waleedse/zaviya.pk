@@ -97,8 +97,8 @@ describe('sitemap.xml core list', () => {
 })
 
 describe('robots.txt and product sitemap', () => {
-  it('lists sitemap.xml and removed-sitemap.xml only', () => {
-    expect(robots().sitemap).toEqual([`${SITE}/sitemap.xml`, `${SITE}/removed-sitemap.xml`])
+  it('lists the main, news and removed sitemaps only', () => {
+    expect(robots().sitemap).toEqual([`${SITE}/sitemap.xml`, `${SITE}/news-sitemap.xml`, `${SITE}/removed-sitemap.xml`])
   })
   it('product-sitemap.xml answers 410', async () => {
     for (const fn of [productSitemapGET, productSitemapHEAD]) expect((await fn()).status).toBe(410)
@@ -107,10 +107,13 @@ describe('robots.txt and product sitemap', () => {
 
 describe('noindex on product, compare, mobile and price-item pages', () => {
   const base = 'src/app/(frontend)/[locale]'
-  it.each(['product/[id]', 'products', 'compare/[pair]', 'mobile/[slug]', 'mobile-prices', 'mobile-prices/[slug]', 'prices/item/[slug]', 'prices/compare/[pair]', 'prices/on-sale', 'prices/shop/[group]', 'prices/[category]/[slug]', 'prices/[category]/[slug]/[city]'])('%s', (dir) => {
+  it.each(['product/[id]', 'products', 'compare/[pair]', 'mobile/[slug]', 'mobile-prices', 'mobile-prices/[slug]', 'prices/item/[slug]', 'prices/compare/[pair]', 'prices/on-sale', 'prices/shop/[group]', 'prices/[category]/[slug]'])('%s', (dir) => {
     const src = readFileSync(`${base}/${dir}/page.tsx`, 'utf8')
     const calls = src.match(/buildPageMetadata\(\{/g)!.length
     expect(src.match(/noindex: true,/g)!.length).toBeGreaterThanOrEqual(calls)
+  })
+  it('city price pages: only the hand-picked ones are indexed', () => {
+    expect(readFileSync(`${base}/prices/[category]/[slug]/[city]/page.tsx`, 'utf8')).toContain('noindex: !cityPageIndexable(slug, city),')
   })
   it('keeps the /prices hub and category hubs on their own rules', () => {
     for (const dir of ['prices', 'prices/[category]', 'prices/c/[...path]']) {
