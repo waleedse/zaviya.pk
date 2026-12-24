@@ -243,6 +243,9 @@ export default async function Page({ params }: Props) {
           <p className="mt-2">
             In the first annual exam 2027 all HSSC-I students on the 2024 scheme of studies get the new Federal Board pattern: 50% multiple choice and 50% descriptive questions in Mathematics, Biology, Chemistry, Physics and Computer Science. HSSC-II students get it in 2027 only if they already sat the second annual exam 2026 under the new pattern.
           </p>
+          <p className="mt-2">
+            To practise filling one in, you can print a <a href="https://campusportal.pk/tools/bubble-sheet-maker" rel="noopener" className="underline">free MCQ bubble sheet</a> from Campus Portal, our sister site.
+          </p>
           <p className="mt-3 text-sm text-fg-muted">Source: <Source n={FBISE_PATTERN} />.</p>
         </section>
 

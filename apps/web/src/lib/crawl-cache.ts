@@ -20,6 +20,16 @@ export const PRICES_CACHE_CONTROL = 'public, max-age=0, s-maxage=1800, stale-whi
 /** Prices paths that get PRICES_CACHE_CONTROL; listed after the HTML rule in next.config so they win. */
 export const PRICES_HEADER_SOURCES = ['/prices', '/prices/:path*', '/ur/prices', '/ur/prices/:path*']
 
+/**
+ * Pages that change on an event (a result, a vacation notice, a new city rate list). 22-23 Dec 2026: the origin had the new
+ * facts within minutes, but the public copy stayed old for up to 30 min. There is no Cloudflare purge token on the server,
+ * so the edge keeps these pages one minute and may serve a stale copy for one more, never for a day.
+ */
+export const EVENT_CACHE_CONTROL = 'public, max-age=0, s-maxage=60, stale-while-revalidate=60'
+
+/** Event paths that get EVENT_CACHE_CONTROL; listed after the prices rule in next.config so they win. */
+export const EVENT_HEADER_SOURCES = ['/results', '/results/:path*', '/winter-vacations-2026-27', '/winter-vacations-2026-27/:path*', '/prices/rate-list/:path*'].flatMap((p) => [p, `/ur${p}`])
+
 /** Paths that must not get the HTML header: API, admin, build assets, embeds, share cards and anything with a file extension. */
 export const HTML_HEADER_SOURCE = '/((?!api|admin|_next|embed|card|.*\\..*).*)'
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel, isFuelRoundup, dieselChange, applyChanges } from './rates.js'
+import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel, isFuelRoundup, dieselChange, jointChange, applyChanges } from './rates.js'
 
 describe('rates', () => {
   it('parses forex.pk rows', () => {
@@ -200,5 +200,40 @@ describe('diesel changes without a level (22 Dec 2026: Re1 cut, page stayed on R
   it('one outlet is not enough, and a newer reported level wins', () => {
     expect(applyChanges(level, cut.slice(0, 1), z('2026-12-22T05:00:00Z'))?.value).toBe(314)
     expect(applyChanges({ value: 313, from: '2026-12-22' }, cut, z('2026-12-22T05:00:00Z'))?.value).toBe(313)
+  })
+})
+
+describe('one amount for both fuels (24 Dec 2026: diesel Rs314, page stayed on Rs313)', () => {
+  const z = (s: string) => Date.parse(s)
+  it('reads the amount and direction of real headlines', () => {
+    for (const t of [
+      'Govt raises petrol, diesel prices by Re1 per litre - Dawn',
+      'Govt raises petrol, high-speed diesel prices by Re1 per litre - Geo News',
+      'Petrol, diesel prices raised by Re1 per litre each - Business Recorder',
+      'Petrol, HSD prices up by Re1 each - Business Recorder',
+      'Pakistan hikes petrol and diesel prices by Rs1 per litre for Dec. 24 - ARYnews.tv',
+    ]) expect(jointChange(t), t).toBe(1)
+    expect(jointChange('Petrol, diesel prices cut by Rs5 per litre')).toBe(-5)
+  })
+  it('stays out when the amount is not for both fuels', () => {
+    for (const t of [
+      'Petrol price cut by Rs 5, diesel by Rs 4 per litre',
+      'Govt cuts diesel price by Re1, keeps petrol rate unchanged',
+      'Petrol and diesel prices cut by up to Rs5',
+      'Petrol, diesel prices raised to Rs303, Rs314',
+      'Petrol and diesel prices rise after last cut by Rs5',
+    ]) expect(jointChange(t), t).toBeNull()
+  })
+  const level = { value: 313, from: '2026-12-22' }
+  const joint = ['Dawn', 'Geo News', 'Business Recorder'].map((outlet) => ({ value: 1, outlet, at: z('2026-12-23T17:00:00Z'), joint: true }))
+  it('moves diesel from midnight, once', () => {
+    expect(applyChanges(level, joint, z('2026-12-23T18:00:00Z'))?.value).toBe(313)
+    expect(applyChanges(level, joint, z('2026-12-24T05:00:00Z'))).toEqual({ value: 314, from: '2026-12-24' })
+    expect(applyChanges({ value: 314, from: '2026-12-24' }, joint, z('2026-12-24T05:00:00Z'))?.value).toBe(314)
+    expect(applyChanges(level, joint.slice(0, 1), z('2026-12-24T05:00:00Z'))?.value).toBe(313)
+  })
+  it('a diesel-only headline for the same day wins', () => {
+    const own = ['A', 'B'].map((outlet) => ({ value: 2, outlet, at: z('2026-12-23T17:00:00Z') }))
+    expect(applyChanges(level, [...joint, ...own], z('2026-12-24T05:00:00Z'))?.value).toBe(315)
   })
 })

@@ -230,14 +230,15 @@ export function agreedWithDay(values: { value: number; outlet: string; at: numbe
   return { value, from }
 }
 
+const DOWN = /\b(cuts?|reduc\w+|slash\w*|down|lower\w*|decreas\w+|drops?|dropped|falls?|cheaper)\b/i
+const UP = /\b(hikes?|hiked|increas\w+|rais\w+|up|rises?|rose|jumps?|surges?)\b/i
+
 /**
  * "Govt cuts diesel price by Re1, keeps petrol rate unchanged" -> -1. Only a clause that names diesel alone counts.
  * 22 Dec 2026: diesel went from Rs314 to Rs313, 10+ outlets headlined the Re1 cut, none of them the new level, and the
  * page stayed on Rs314 for half a day.
  */
 export function dieselChange(title: string): number | null {
-  const DOWN = /\b(cuts?|reduc\w+|slash\w*|down|lower\w*|decreas\w+|drops?|dropped|falls?|cheaper)\b/i
-  const UP = /\b(hikes?|hiked|increas\w+|rais\w+|up|rises?|rose|jumps?|surges?)\b/i
   const clauses = title.split(/,|;|\bwhile\b|\bbut\b|\band\b/i)
   let sign = 0
   for (const [i, c] of clauses.entries()) {
@@ -253,29 +254,46 @@ export function dieselChange(title: string): number | null {
 }
 
 /**
+ * "Govt raises petrol, diesel prices by Re1 per litre" -> +1: one amount for both fuels.
+ * 24 Dec 2026: diesel went from Rs313 to Rs314, the headlines gave the level of petrol only, and the page stayed on Rs313
+ * for half a day. Weaker than a diesel-only headline: applyChanges uses it only for a day that has none.
+ */
+export function jointChange(title: string): number | null {
+  const m = /\bpetrol\s*(?:,|&|\band\b)\s*(?:high[- ]speed\s+)?(?:diesel|hsd)\b([^,;|\d]*?)\bby\s+(?:Rs|Re|PKR)\.?\s?(\d{1,2}(?:\.\d{1,2})?)(?![\d.])/i.exec(title)
+  if (!m) return null
+  // the direction is in the words up to the amount ("raises petrol, diesel prices by"); both or none = unclear
+  const lead = title.slice(0, m.index + m[0].length)
+  if (DOWN.test(lead) === UP.test(lead)) return null
+  return DOWN.test(lead) ? -Number(m[2]) : Number(m[2])
+}
+
+/**
  * Moves a known level by the changes announced after it. A change needs 2+ outlets with the same amount for the same day.
  * Reports from 18:00 PKT are the evening announcement (next day), before noon they restate today's; the afternoon is
  * ambiguous and ignored, so yesterday's cut is never applied twice.
  */
 export function applyChanges(
   level: { value: number; from: string } | undefined,
-  changes: { value: number; outlet: string; at: number; from?: string | null }[],
+  changes: { value: number; outlet: string; at: number; from?: string | null; joint?: boolean }[],
   nowMs: number,
 ): { value: number; from: string } | undefined {
   if (!level) return level
   const today = pktDay(nowMs)
-  const byDay = new Map<string, Map<number, Set<string>>>()
+  type Amounts = Map<number, Set<string>>
+  const byDay = new Map<string, { own: Amounts; joint: Amounts }>()
   for (const c of changes) {
     const hour = new Date(c.at + 5 * 3_600_000).getUTCHours()
     const from = c.from ?? (hour >= 18 ? pktDay(c.at + 86_400_000) : hour < 12 ? pktDay(c.at) : null)
     if (!from || from <= level.from || from > today) continue
-    const day = byDay.get(from) ?? new Map<number, Set<string>>()
+    const kinds = byDay.get(from) ?? { own: new Map(), joint: new Map() }
+    const day = c.joint ? kinds.joint : kinds.own
     day.set(c.value, (day.get(c.value) ?? new Set<string>()).add(c.outlet))
-    byDay.set(from, day)
+    byDay.set(from, kinds)
   }
   let out = level
   for (const from of [...byDay.keys()].sort()) {
-    const [value, outlets] = [...byDay.get(from)!.entries()].sort((a, b) => b[1].size - a[1].size)[0]!
+    const { own, joint } = byDay.get(from)!
+    const [value, outlets] = [...(own.size ? own : joint).entries()].sort((a, b) => b[1].size - a[1].size)[0]!
     if (outlets.size >= 2) out = { value: Math.round((out.value + value) * 100) / 100, from }
   }
   return out
@@ -359,7 +377,7 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
     const hsd: { value: number; outlet: string; at: number }[] = []
     const datedPetrol: { value: number; from: string; outlet: string; at: number }[] = []
     const datedHsd: { value: number; from: string; outlet: string; at: number }[] = []
-    const hsdChanges: { value: number; outlet: string; at: number; from: string | null }[] = []
+    const hsdChanges: { value: number; outlet: string; at: number; from: string | null; joint?: boolean }[] = []
     for (const i of items) {
       if (isFuelRoundup(i.title ?? '')) continue
       const outlet = (i.title ?? '').split(' - ').pop() ?? 'unknown'
@@ -367,7 +385,9 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
       const at = new Date(i.isoDate!).getTime()
       const from = effectiveDate(i.title ?? '', at)
       const change = dieselChange(i.title ?? '')
+      const joint = change ? null : jointChange(i.title ?? '')
       if (change) hsdChanges.push({ value: change, outlet, at, from })
+      else if (joint) hsdChanges.push({ value: joint, outlet, at, from, joint: true })
       if (found.petrol && from) datedPetrol.push({ value: found.petrol, from, outlet, at })
       else if (found.petrol) petrol.push({ value: found.petrol, outlet, at })
       if (found.hsd && from) datedHsd.push({ value: found.hsd, from, outlet, at })

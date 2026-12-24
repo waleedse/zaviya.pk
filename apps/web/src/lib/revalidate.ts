@@ -8,6 +8,12 @@ function safeRevalidate(fn: () => void) {
   }
 }
 
+/**
+ * 'max' only marks a page stale: the next visitor still gets the old copy, and Cloudflare then keeps that old copy.
+ * For event facts the old copy expires, so the next request renders the new one.
+ */
+const EXPIRE_NOW = { expire: 0 }
+
 export async function revalidateHome() {
   safeRevalidate(() => revalidateTag('home', 'max'))
 }
@@ -44,12 +50,12 @@ export const OFFICIAL_RATES_TAG = 'official-rates'
 
 /** A new official city list: the city page and the sitemap read it */
 export async function revalidateOfficialRatesTag() {
-  safeRevalidate(() => revalidateTag(OFFICIAL_RATES_TAG, 'max'))
+  safeRevalidate(() => revalidateTag(OFFICIAL_RATES_TAG, EXPIRE_NOW))
   safeRevalidate(() => revalidatePath('/[locale]/prices/rate-list/[city]', 'page'))
 }
 
 export const RESULTS_TAG = 'results-data'
 
 export async function revalidateResultsTag() {
-  safeRevalidate(() => revalidateTag(RESULTS_TAG, 'max'))
+  safeRevalidate(() => revalidateTag(RESULTS_TAG, EXPIRE_NOW))
 }

@@ -3,7 +3,7 @@ import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { PERMANENT_REDIRECTS } from './src/lib/redirects'
-import { HTML_CACHE_CONTROL, HTML_HEADER_SOURCE, PRICES_CACHE_CONTROL, PRICES_HEADER_SOURCES } from './src/lib/crawl-cache'
+import { EVENT_CACHE_CONTROL, EVENT_HEADER_SOURCES, HTML_CACHE_CONTROL, HTML_HEADER_SOURCE, PRICES_CACHE_CONTROL, PRICES_HEADER_SOURCES } from './src/lib/crawl-cache'
 
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
       { source: HTML_HEADER_SOURCE, headers: [{ key: 'Cache-Control', value: HTML_CACHE_CONTROL }] },
       // Prices: longer edge cache (last matching rule wins in Next)
       ...PRICES_HEADER_SOURCES.map((source) => ({ source, headers: [{ key: 'Cache-Control', value: PRICES_CACHE_CONTROL }] })),
+      // Results, vacations, city rate lists: one minute, so a saved fact is public at once
+      ...EVENT_HEADER_SOURCES.map((source) => ({ source, headers: [{ key: 'Cache-Control', value: EVENT_CACHE_CONTROL }] })),
     ]
   },
   async redirects() {
