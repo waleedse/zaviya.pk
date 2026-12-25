@@ -320,7 +320,7 @@ export default function DataPageView({ locale, page, slug, pastDays = [], change
                 ))}
                 <li>
                   <Link href={`/${slug}/history`} className="chip font-bold">
-                    All days
+                    {page.key === 'petrol' ? 'Petrol price history since 2016' : 'All days'}
                   </Link>
                 </li>
               </ul>

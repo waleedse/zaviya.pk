@@ -75,6 +75,7 @@ export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
 /** Daily tools and data pages that are listed in sitemap.xml (English), in addition to DATA_PAGES, the hubs and the articles. */
 export const CORE_TOOL_PATHS: readonly string[] = [
   '/riyal-dirham-rate-pakistan',
+  '/petrol-price-today-pakistan/history',
   '/passport-fee-pakistan',
   '/cnic-fee-pakistan',
   '/hec-degree-attestation-fee',

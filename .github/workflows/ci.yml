@@ -16,6 +16,17 @@ jobs:
   check:
     # GitHub-hosted only: pull requests must never reach the self-hosted server runner.
     runs-on: ubuntu-latest
+    services:
+      # Empty database for the two web tests that start Payload; `payload migrate` builds the schema
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: zaviya
+          POSTGRES_PASSWORD: zaviya
+          POSTGRES_DB: zaviya_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U zaviya" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -28,5 +39,13 @@ jobs:
         run: pnpm --filter @zaviya/shared --filter @zaviya/llm --filter @zaviya/worker --filter @zaviya/web run typecheck
       - name: Unit tests
         run: pnpm --filter @zaviya/llm --filter @zaviya/worker --filter @zaviya/extension run test
+      - name: Web tests
+        working-directory: apps/web
+        env:
+          DATABASE_URL: postgres://zaviya:zaviya@localhost:5432/zaviya_test
+          PAYLOAD_SECRET: ci-only-not-a-real-secret
+        run: |
+          npx payload migrate
+          npx vitest run --config ./vitest.config.mts
       - name: Ops scripts
         run: node --test ops/bin/uptime-check.test.mjs
