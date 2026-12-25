@@ -23,6 +23,7 @@ import { getPayloadClient } from './payload'
 import { goldTableFromHeadline, pickGoldTick, sarafaHeadlineLabel, sarafaSourceText } from './sarafa'
 import { findReplacementHref, type FindApi } from './duplicate-redirect'
 import { getLearning } from './learning'
+import { psoPriceOn } from './petrol-history'
 import { getDerivedUpcoming } from './results-data'
 import { LATEST_PAGE_SIZE } from './tag-rules'
 import { groupStoryDigests, pktDate, type StoryDigest } from './web-stories'
@@ -1031,7 +1032,7 @@ export const getDataPage = cache(async (locale: Locale, key: DataPageKey): Promi
     source: headline?.sarafa ? sarafaSourceText(headline.sarafa.outlet, locale) : DATA_SOURCES[key][locale],
     headline,
     table: key === 'gold' && headline?.sarafa ? goldTableFromHeadline(table, headline.value) : table,
-    history: headline ? [{ series: headline.series, points: historyPoints.docs.map((p) => ({ t: p.observedAt, v: p.value })) }] : [],
+    history: headline ? [{ series: headline.series, points: historyPoints.docs.map((p) => ({ t: p.observedAt, v: key === 'petrol' ? (psoPriceOn(pktDate(p.observedAt))?.petrol ?? p.value) : p.value })) }] : [],
     cities: undefined,
     related: (await loadPublishedCards(locale, 12)).filter((a) => a.category.slug === 'business').slice(0, 4),
   }

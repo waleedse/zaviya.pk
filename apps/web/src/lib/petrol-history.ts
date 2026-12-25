@@ -1,4 +1,5 @@
 import { PSO_FUEL_CHANGES, PSO_READ_ON } from './petrol-history-data'
+import { rateFamilyByKey, type SeriesDay } from './rate-history'
 
 /** Every change of the petrol or diesel price since 2016: the PSO archive, then our own record for the days after it was read. */
 
@@ -25,6 +26,30 @@ export function psoPriceOn(date: string): { petrol: number; diesel: number } | n
     hit = row
   }
   return { petrol: hit[1], diesel: hit[2] }
+}
+
+const psoValue = (date: string, series: string): number | null => {
+  const p = psoPriceOn(date)
+  if (!p) return null
+  return series === 'petrol_super' ? p.petrol : series === 'hsd' ? p.diesel : null
+}
+
+/** Our record took some notices a day early or missed one (about 20 days, Oct to Dec 2026): the state company's figure wins. */
+export function psoDayHeadline<T extends FuelDay>(day: T, series: string): T {
+  const v = psoValue(day.date, series)
+  return v === null ? day : { ...day, headline: v }
+}
+
+/** Same for a day page: petrol and diesel from the archive, other fuels as recorded. A day without any record stays empty. */
+export function psoDayRows(date: string, rows: SeriesDay[]): SeriesDay[] {
+  if (!rows.length || !psoPriceOn(date)) return rows
+  return rateFamilyByKey('petrol').series.flatMap((s) => {
+    const own = rows.find((r) => r.series === s.series)
+    const v = psoValue(date, s.series)
+    if (v === null) return own ? [own] : []
+    const base = own ?? { ...rows[0]!, series: s.series, label: s.label, suffix: s.suffix }
+    return [{ ...base, open: v, close: v, low: v, high: v, source: 'Pakistan State Oil price archive' }]
+  })
 }
 
 /** Oldest first. A later day of our record becomes a row only when one of the two prices moved. */

@@ -2,7 +2,8 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 import { unstable_cache } from 'next/cache'
 import { getPayloadClient } from './payload'
-import { RATE_FAMILIES, rateDayRange, summariseDay, type DayPoint, type RateFamily, type SeriesDay } from './rate-history'
+import { fuelChanges, psoDayHeadline, psoDayRows, type FuelChange } from './petrol-history'
+import { RATE_FAMILIES, rateFamilyByKey, rateDayRange, summariseDay, type DayPoint, type RateFamily, type SeriesDay } from './rate-history'
 
 export interface RateDayRow {
   date: string
@@ -39,7 +40,8 @@ const cachedDays = unstable_cache(loadRateDays, ['rate-days'], { revalidate: 600
 export async function getSeriesDays(family: RateFamily, series: string, limit = 400): Promise<RateDayRow[]> {
   if (!family.series.some((s) => s.series === series)) return []
   try {
-    return (await cachedDays(family.key, limit, series)).filter((d) => d.headline !== null)
+    const days = await cachedDays(family.key, limit, series)
+    return (family.key === 'petrol' ? days.map((d) => psoDayHeadline(d, series)) : days).filter((d) => d.headline !== null)
   } catch {
     return []
   }
@@ -48,7 +50,8 @@ export async function getSeriesDays(family: RateFamily, series: string, limit = 
 /** Never throws: a failed read is an empty history, so a page never 500s because of it. */
 export async function getRateDays(family: RateFamily, limit = 400): Promise<RateDayRow[]> {
   try {
-    return await cachedDays(family.key, limit)
+    const days = await cachedDays(family.key, limit)
+    return family.key === 'petrol' ? days.map((d) => psoDayHeadline(d, family.headline)) : days
   } catch {
     return []
   }
@@ -83,8 +86,16 @@ const cachedDay = unstable_cache(loadRateDay, ['rate-day'], { revalidate: 600, t
 /** Figures of one Pakistan day; empty when we hold no data for it (the page then 404s). */
 export async function getRateDay(family: RateFamily, date: string): Promise<SeriesDay[]> {
   try {
-    return await cachedDay(family.key, date)
+    const rows = await cachedDay(family.key, date)
+    return family.key === 'petrol' ? psoDayRows(date, rows) : rows
   } catch {
     return []
   }
+}
+
+/** Every petrol and diesel change since 2016, oldest first. Falls back to the archive alone when the database read fails. */
+export async function getFuelChanges(): Promise<FuelChange[]> {
+  const family = rateFamilyByKey('petrol')
+  const [petrol, diesel] = await Promise.all([getSeriesDays(family, 'petrol_super'), getSeriesDays(family, 'hsd')])
+  return fuelChanges(petrol, diesel)
 }
