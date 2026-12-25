@@ -10,7 +10,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { applianceHref, PRICES_HUB, categoryHref } from '@/components/appliances/ApplianceViews'
 import { getAppliances } from '@/lib/appliances/queries'
 import { cityHref, cityPageIndexable, cityTitle, cityView } from '@/lib/appliances/cities'
-import { officialRowFor } from '@/lib/official-rates'
+import { officialPriceText, officialRowFor } from '@/lib/official-rates'
 import { getOfficialRates } from '@/lib/official-rates-data'
 import { monthYear } from '@/lib/appliances/logic'
 import { searchName } from '@/lib/appliances/searchNames'
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Params) {
   if (!d) return { title: 'Not found', robots: { index: false } }
   const { a, v, official } = d
   const name = searchName(a)
-  const listed = official ? ` ${official.list.issuer} list of ${dateText(official.list.listDate)}: ${rs(official.item.market)}.` : ''
+  const listed = official ? ` ${official.list.issuer} list of ${dateText(official.list.listDate)}: ${officialPriceText(official)}.` : ''
   return buildPageMetadata({
     noindex: !cityPageIndexable(slug, city), // only the hand-picked city pages are indexed (lib/appliances/cities.ts)
     locale: parseLocale(raw),
@@ -61,7 +61,7 @@ export default async function CityRatePage({ params }: Params) {
   const unit = a.unit ? ` (${a.unit})` : ''
   const vs = v.vsNationalPct === 0 ? 'the same as the national average' : `${Math.abs(v.vsNationalPct)}% ${v.vsNationalPct < 0 ? 'below' : 'above'} the national average`
   const faqs = [
-    ...(official ? [{ q: `What is the official ${name.toLowerCase()} in ${place}?`, a: `${rs(official.item.market)} ${official.item.unit ?? ''} in shops, on the ${official.list.issuer} list of ${dateText(official.list.listDate)}.`.replace(/\s+/g, ' ') }] : []),
+    ...(official ? [{ q: `What is the official ${name.toLowerCase()} in ${place}?`, a: `${officialPriceText(official)} in shops, on the ${official.list.issuer} list of ${dateText(official.list.listDate)}.`.replace(/\s+/g, ' ') }] : []),
     { q: `What is the ${name.toLowerCase()} in ${place} today?`, a: `${rs(v.row.avg)} on average${unit}, from ${rs(v.row.min)} to ${rs(v.row.max)} in different markets${when ? `, in the PBS survey of ${when}` : ''}.` },
     { q: `Is ${a.name.toLowerCase()} cheaper in ${place} than the rest of Pakistan?`, a: `The ${place} average is ${vs} (${rs(v.national)}). The cheapest city is ${v.cheapest.city} at ${rs(v.cheapest.avg)}; the costliest is ${v.costliest.city} at ${rs(v.costliest.avg)}.` },
     { q: 'Where does this price come from?', a: "The Pakistan Bureau of Statistics' Weekly Sensitive Price Indicator, collected in 50 markets of 17 cities. We update this page when PBS publishes, usually on Fridays." },
@@ -105,7 +105,7 @@ export default async function CityRatePage({ params }: Params) {
         {official && (
           <section className="card-surface p-5">
             <h2 className="font-display text-xl font-bold">
-              Official {name.toLowerCase()} in {place}: {rs(official.item.market)} {official.item.unit ?? ''}
+              Official {name.toLowerCase()} in {place}: {officialPriceText(official)}
             </h2>
             <p className="mt-1 text-sm text-fg-muted">
               Shop rate on the{' '}
