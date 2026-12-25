@@ -18,6 +18,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
       { path: '/gold-rate-today-pakistan', en: 'Gold rate today in Pakistan', ur: 'آج سونے کا ریٹ' },
       { path: '/dollar-rate-today-pakistan', en: 'Dollar rate today (USD to PKR)', ur: 'آج ڈالر کا ریٹ' },
       { path: '/petrol-price-today-pakistan', en: 'Petrol price today', ur: 'آج پیٹرول کی قیمت' },
+      { path: '/lpg-price-today-pakistan', en: 'LPG price today, per kg and cylinder', ur: 'آج ایل پی جی کی قیمت' },
       { path: '/prize-bond-schedule', en: 'Prize bond schedule 2027', ur: 'پرائز بانڈ شیڈول 2027' },
       { path: '/sbp-policy-rate', en: 'SBP policy rate and next meeting', ur: 'اسٹیٹ بینک پالیسی ریٹ' },
       { path: '/aqi-pakistan', en: 'AQI in Lahore and Pakistan today', ur: 'آج لاہور کا AQI' },

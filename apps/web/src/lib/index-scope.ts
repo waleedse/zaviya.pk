@@ -70,12 +70,14 @@ export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
   '/sbp-policy-rate': '2026-12-25',
   '/shab-e-meraj-shab-e-barat-2027': '2026-12-25',
   '/public-holidays-2027-pakistan': '2026-12-25',
+  '/lpg-price-today-pakistan': '2026-12-25',
 }
 
 /** Daily tools and data pages that are listed in sitemap.xml (English), in addition to DATA_PAGES, the hubs and the articles. */
 export const CORE_TOOL_PATHS: readonly string[] = [
   '/riyal-dirham-rate-pakistan',
   '/petrol-price-today-pakistan/history',
+  '/lpg-price-today-pakistan',
   '/passport-fee-pakistan',
   '/cnic-fee-pakistan',
   '/hec-degree-attestation-fee',

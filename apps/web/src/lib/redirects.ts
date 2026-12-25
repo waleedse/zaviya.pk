@@ -4,6 +4,8 @@
  */
 export const PERMANENT_REDIRECTS: { source: string; destination: string }[] = [
   { source: '/sbp-policy-rate-pakistan', destination: '/sbp-policy-rate' },
+  { source: '/lpg-price-pakistan', destination: '/lpg-price-today-pakistan' },
+  { source: '/prices/lpg', destination: '/lpg-price-today-pakistan' },
   { source: '/aqi-today-pakistan', destination: '/aqi-pakistan' },
   { source: '/ur/aqi-today-pakistan', destination: '/ur/aqi-pakistan' },
   { source: '/zaviya-news', destination: '/about' },
