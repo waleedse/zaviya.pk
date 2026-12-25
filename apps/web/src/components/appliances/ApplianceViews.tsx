@@ -626,7 +626,7 @@ function CityPricesTable({ a }: { a: ApplianceView }) {
   )
 }
 
-export function AppliancePageView({ a, similar, faqs, offers = [] }: { a: ApplianceView; similar: ApplianceView[]; faqs: FAQ[]; offers?: OfferView[] }) {
+export function AppliancePageView({ a, similar, faqs, offers = [], extra }: { a: ApplianceView; similar: ApplianceView[]; faqs: FAQ[]; offers?: OfferView[]; extra?: React.ReactNode }) {
   const full = fullName(a)
   const grocery = a.brand.kind === 'source'
   const maker = a.brand.kind === 'maker'
@@ -718,6 +718,7 @@ export function AppliancePageView({ a, similar, faqs, offers = [] }: { a: Applia
       </section>
       <div className="container-wide mt-6 max-w-[960px] space-y-6">
         <StoreOffersTable offers={offers} name={full} />
+        {extra}
         <PriceTrendSection a={a} />
         {a.cityPrices.length ? <CityPricesTable a={a} /> : null}
         {a.specs.length ? (

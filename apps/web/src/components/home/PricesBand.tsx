@@ -34,6 +34,8 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
       { path: '/prices/milk-dairy', en: 'Milk and dahi prices', ur: 'دودھ اور دہی کی قیمتیں' },
       { path: '/prices/milk-dairy/fresh-milk-price/karachi', en: 'Milk price in Karachi today', ur: 'کراچی میں دودھ کی قیمت' },
       { path: '/prices/meat-chicken-eggs/eggs-price/karachi', en: 'Egg rate in Karachi today', ur: 'کراچی میں انڈے کا ریٹ' },
+      { path: '/prices/motorcycles/honda-cg-125', en: 'Honda 125 price in Pakistan 2027', ur: 'ہونڈا 125 کی قیمت' },
+      { path: '/prices/motorcycles/honda-cd-70', en: 'Honda 70 price in Pakistan 2027', ur: 'ہونڈا 70 کی قیمت' },
       { path: '/prices/motorcycles', en: 'Motorcycle prices', ur: 'موٹر سائیکل کی قیمتیں' },
       { path: '/prices/cars', en: 'Car prices', ur: 'گاڑیوں کی قیمتیں' },
       { path: '/prices/atta-rice', en: 'Atta and rice prices', ur: 'آٹا اور چاول کی قیمتیں' },
