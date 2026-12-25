@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { headlineRates, karachiMarginProblems, newestLists, officialRateProblems, officialRateTitle, priceKinds, type OfficialRateList } from '@/lib/official-rates'
+import { headlineRates, karachiMarginProblems, newestLists, officialPriceText, officialRateProblems, officialRateTitle, officialRowFor, priceKinds, type OfficialRateList } from '@/lib/official-rates'
 
 const list = (listDate: string, over: Partial<OfficialRateList> = {}): OfficialRateList => ({
   city: 'karachi',
@@ -48,5 +48,12 @@ describe('official rate lists', () => {
     expect(officialRateProblems([{ name: 'Onion', market: 70, second: 75 }])).toEqual(['Onion: grade 2 above grade 1'])
     expect(priceKinds({ items })).toBe('shop rates for grade 1 and grade 2')
     expect(priceKinds(list('2026-12-21'))).toBe('shop, bachat bazaar and mandi rates')
+  })
+  it('says the unit and the kind of atta next to the official price', () => {
+    const atta = list('2026-12-15', { list: 'atta', items: [{ name: 'Regular atta (No. 2.5)', market: 145, mandi: 140 }, { name: 'Chakki atta', market: 165 }] })
+    const milk = list('2026-12-17', { list: 'milk', items: [{ name: 'Fresh milk, shops', market: 250, unit: 'per litre' }] })
+    expect(officialPriceText(officialRowFor('atta-20kg-price', [milk, atta])!)).toBe('Rs 145 per kg for regular atta (No. 2.5)')
+    expect(officialPriceText(officialRowFor('fresh-milk-price', [atta, milk])!)).toBe('Rs 250 per litre')
+    expect(officialRowFor('atta-20kg-price', [milk])).toBeNull()
   })
 })
