@@ -38,7 +38,7 @@ const signed = (n: number) => {
 function StepChart({ changes }: { changes: FuelChange[] }) {
   const w = 720
   const h = 300
-  const box = { l: 44, r: 62, t: 14, b: 26 }
+  const box = { l: 46, r: 104, t: 14, b: 26 }
   const day = (d: string) => Date.parse(`${d}T00:00:00Z`)
   const { first, last } = facts(changes)
   const t0 = day(first.date)
@@ -49,13 +49,13 @@ function StepChart({ changes }: { changes: FuelChange[] }) {
   const path = (key: 'petrol' | 'diesel') =>
     changes.map((c, i) => (i ? `H${x(c.date)}V${y(c[key])}` : `M${x(c.date)} ${y(c[key])}`)).join('') + `H${w - box.r}`
   const years = [...new Set(changes.map((c) => c.date.slice(0, 4)))]
-  // Keep the two end labels at least 14 units apart
+  // Keep the two end labels at least 22 units apart
   const ends = { petrol: y(last.petrol), diesel: y(last.diesel) }
   const mid = (ends.petrol + ends.diesel) / 2
-  if (Math.abs(ends.petrol - ends.diesel) < 14) {
+  if (Math.abs(ends.petrol - ends.diesel) < 22) {
     const petrolLower = last.petrol <= last.diesel
-    ends.petrol = mid + (petrolLower ? 7 : -7)
-    ends.diesel = mid + (petrolLower ? -7 : 7)
+    ends.petrol = mid + (petrolLower ? 11 : -11)
+    ends.diesel = mid + (petrolLower ? -11 : 11)
   }
   return (
     <figure>
@@ -71,16 +71,16 @@ function StepChart({ changes }: { changes: FuelChange[] }) {
         {Array.from({ length: top / 100 + 1 }, (_, i) => i * 100).map((v) => (
           <g key={v}>
             <line x1={box.l} x2={w - box.r} y1={y(v)} y2={y(v)} className="stroke-border" strokeWidth="1" />
-            <text x={box.l - 6} y={y(v) + 4} textAnchor="end" className="fill-fg-muted text-[11px]">{v}</text>
+            <text x={box.l - 6} y={y(v) + 4} textAnchor="end" className="fill-fg-muted text-[20px] sm:text-[12px]">{v}</text>
           </g>
         ))}
         {years.filter((_, i) => i % 2 === 0).map((yr) => (
-          <text key={yr} x={x(`${yr}-01-01`)} y={h - 8} className="fill-fg-muted text-[11px]">{yr}</text>
+          <text key={yr} x={x(`${yr}-01-01`)} y={h - 8} className="fill-fg-muted text-[20px] sm:text-[12px]">{yr}</text>
         ))}
         <path d={path('diesel')} fill="none" stroke={DIESEL} strokeWidth="2" strokeLinejoin="round" />
         <path d={path('petrol')} fill="none" stroke={PETROL} strokeWidth="2" strokeLinejoin="round" />
-        <text x={w - box.r + 6} y={ends.petrol + 4} className="fill-fg text-[11px]">Petrol {Math.round(last.petrol)}</text>
-        <text x={w - box.r + 6} y={ends.diesel + 4} className="fill-fg text-[11px]">Diesel {Math.round(last.diesel)}</text>
+        <text x={w - box.r + 6} y={ends.petrol + 4} className="fill-fg text-[20px] sm:text-[12px]">Petrol {Math.round(last.petrol)}</text>
+        <text x={w - box.r + 6} y={ends.diesel + 4} className="fill-fg text-[20px] sm:text-[12px]">Diesel {Math.round(last.diesel)}</text>
       </svg>
       <figcaption className="mt-1 text-sm text-fg-muted">Rupees per litre.</figcaption>
     </figure>
@@ -131,6 +131,7 @@ export function PetrolHistoryPage({ changes, days }: { changes: FuelChange[]; da
       <div className="container-wide max-w-[860px] space-y-8 pt-8">
         <section>
           <h2 className="font-display text-h2 font-extrabold">Petrol price by year</h2>
+          <p className="mt-1 text-fg-muted">Rupees per litre.</p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
@@ -147,10 +148,10 @@ export function PetrolHistoryPage({ changes, days }: { changes: FuelChange[]; da
                 {years.map((y) => (
                   <tr key={y.year} className="border-b border-border tabular-nums">
                     <td className="py-2 pr-4 font-semibold"><a href={`#y${y.year}`} className="underline">{y.year}</a></td>
-                    <td className="py-2 pr-4">{formatRs(y.start)}</td>
-                    <td className="py-2 pr-4">{formatRs(y.low)}</td>
-                    <td className="py-2 pr-4">{formatRs(y.high)}</td>
-                    <td className="py-2 pr-4">{y.year === lastYear ? `${formatRs(y.end)} (now)` : formatRs(y.end)}</td>
+                    <td className="py-2 pr-4">{y.start.toFixed(2)}</td>
+                    <td className="py-2 pr-4">{y.low.toFixed(2)}</td>
+                    <td className="py-2 pr-4">{y.high.toFixed(2)}</td>
+                    <td className="py-2 pr-4">{y.end.toFixed(2)}{y.year === lastYear ? ' now' : ''}</td>
                     <td className="py-2">{y.moves}</td>
                   </tr>
                 ))}
