@@ -1,6 +1,8 @@
 import { offersFor } from '@/lib/offers/queries'
 import { notFound } from 'next/navigation'
+import { HondaBikeSections } from '@/components/appliances/HondaBikeSections'
 import { ApplianceListView, AppliancePageView } from '@/components/appliances/ApplianceViews'
+import { INDEXABLE_BIKES, bikeFaqs, bikePageIndexable, onRoadPunjab } from '@/lib/appliances/honda-bikes'
 import { getAppliances } from '@/lib/appliances/queries'
 import {
   categoryBySlug,
@@ -50,7 +52,10 @@ export async function generateMetadata({ params }: Params) {
   const grocery = a.brand.kind === 'source'
   const rs = a.pricePkr ? `Rs ${a.pricePkr.toLocaleString('en-US')}` : null
   const title = itemTitle(a, when)
-  const description = grocery
+  const road = bikePageIndexable(a.slug) ? onRoadPunjab(a.slug, a.pricePkr) : null
+  const description = road
+    ? `${searchName(a)} price in Pakistan: ${rs} on the official Honda store, about Rs ${road.total.toLocaleString('en-US')} with registration, token and smart card in Punjab. Versions compared, price changes since 2025.`
+    : grocery
     ? `${searchName(a)} today (${a.name}): ${rs ? `${rs} average this week` : 'no average this week'}, with the lowest and highest price in ${a.cityPrices.length || 17} cities from the PBS weekly survey, and the price history.`
     : `${full} price in Pakistan: ${rs ? `${rs} on ${sourceText(a)}` : 'not shown by the maker yet'}. ${a.category.group === 'vehicles' ? 'Variants, ex-factory price, price history and comparisons.' : `Specs, price history, similar ${cat.name.toLowerCase()} and where to buy.`}`
   return buildPageMetadata({
@@ -60,7 +65,7 @@ export async function generateMetadata({ params }: Params) {
     enPath: `/prices/${category}/${slug}`,
     ogImage: a.imageUrl,
     absoluteTitle: false,
-    noindex: true,
+    noindex: !road, // SEO reset 3 hid item pages; the hand-picked bikes (INDEXABLE_BIKES) are open while they have a price
   })
 }
 
@@ -93,5 +98,14 @@ export default async function ApplianceOrBrandPage({ params }: Params) {
   const a = all.find((x) => x.slug === slug && x.category.slug === category)
   if (!a) notFound()
   const offers = await offersFor('appliance', a.slug)
-  return <AppliancePageView a={a} similar={similarAppliances(a, all, 6)} faqs={productFaqs(a)} offers={offers} />
+  const models = (INDEXABLE_BIKES[a.slug] ?? []).map((s) => all.find((x) => x.slug === s)).filter((x) => !!x)
+  return (
+    <AppliancePageView
+      a={a}
+      similar={similarAppliances(a, all, 6)}
+      faqs={[...productFaqs(a), ...bikeFaqs(a, models)]}
+      offers={offers}
+      extra={models.length ? <HondaBikeSections a={a} models={models} /> : undefined}
+    />
+  )
 }

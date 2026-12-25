@@ -107,10 +107,16 @@ describe('robots.txt and product sitemap', () => {
 
 describe('noindex on product, compare, mobile and price-item pages', () => {
   const base = 'src/app/(frontend)/[locale]'
-  it.each(['product/[id]', 'products', 'compare/[pair]', 'mobile/[slug]', 'mobile-prices', 'mobile-prices/[slug]', 'prices/item/[slug]', 'prices/compare/[pair]', 'prices/on-sale', 'prices/shop/[group]', 'prices/[category]/[slug]'])('%s', (dir) => {
+  it.each(['product/[id]', 'products', 'compare/[pair]', 'mobile/[slug]', 'mobile-prices', 'mobile-prices/[slug]', 'prices/item/[slug]', 'prices/compare/[pair]', 'prices/on-sale', 'prices/shop/[group]'])('%s', (dir) => {
     const src = readFileSync(`${base}/${dir}/page.tsx`, 'utf8')
     const calls = src.match(/buildPageMetadata\(\{/g)!.length
     expect(src.match(/noindex: true,/g)!.length).toBeGreaterThanOrEqual(calls)
+  })
+  it('price item pages: brand lists stay hidden, only the hand-picked bikes are indexed', () => {
+    const src = readFileSync(`${base}/prices/[category]/[slug]/page.tsx`, 'utf8')
+    expect(src.match(/noindex: true,/g)).toHaveLength(1)
+    expect(src).toContain('const road = bikePageIndexable(a.slug) ?')
+    expect(src).toContain('noindex: !road,')
   })
   it('city price pages: only the hand-picked ones are indexed', () => {
     expect(readFileSync(`${base}/prices/[category]/[slug]/[city]/page.tsx`, 'utf8')).toContain('noindex: !cityPageIndexable(slug, city),')
