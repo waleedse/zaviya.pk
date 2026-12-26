@@ -54,7 +54,7 @@ export default async function Page({ params }: Props) {
   const gap = fastTimes(city, one.date).iftar - fastTimes(other, one.date).iftar
   const gapText = gap === 0 ? `at the same minute as in ${other.en}` : `${Math.abs(gap)} minutes ${gap < 0 ? 'before' : 'after'} ${other.en}`
   const faqs = [
-    { q: `${name} mein pehla roza kab hai?`, a: RAMADAN_START ? `${longDay(RAMADAN_START)} ko.` : `${firstShort} 2027 ko. Faisla ${shortDay(RAMADAN_MOON_EVENING)} ki shaam chand dekh kar hoga.` },
+    { q: `${name} mein pehla roza kab hai?`, a: RAMADAN_START ? `${longDay(RAMADAN_START)} ko.` : `${starts.map(shortDay).join(' ya ')} 2027 ko. Faisla ${shortDay(RAMADAN_MOON_EVENING)} ki shaam chand dekh kar hoga.` },
     { q: `What is the first iftar time in ${name} in 2027?`, a: `${formatClock(one.iftar)} on ${longDay(one.date)}. That is ${gapText}.` },
     { q: `How long is the fast in ${name}?`, a: `${lengthOf(one)} on ${shortDay(one.date)}, growing to ${lengthOf(last)} on ${shortDay(last.date)}.` },
   ]

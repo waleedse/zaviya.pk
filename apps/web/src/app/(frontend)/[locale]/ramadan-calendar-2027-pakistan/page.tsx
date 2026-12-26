@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     ? `The first fast of Ramadan 2027 in Pakistan is ${longDay(RAMADAN_START)}.`
     : `The first fast of Ramadan 2027 in Pakistan will be ${longDay(first)} if the moon is seen on the evening of ${shortDay(RAMADAN_MOON_EVENING)}, otherwise ${longDay(starts[1]!)}.`
   const faqs = [
-    { q: 'Pehla roza kab hai 2027 mein?', a: RAMADAN_START ? `Pakistan mein pehla roza ${longDay(RAMADAN_START)} ko hai.` : `Pakistan mein pehla roza ${firstShort} 2027 ko hoga. Faisla ${shortDay(RAMADAN_MOON_EVENING)} ki shaam chand dekh kar Ruet-e-Hilal Committee karegi.` },
+    { q: 'Pehla roza kab hai 2027 mein?', a: RAMADAN_START ? `Pakistan mein pehla roza ${longDay(RAMADAN_START)} ko hai.` : `Pakistan mein pehla roza ${starts.map(shortDay).join(' ya ')} 2027 ko hoga. Faisla ${shortDay(RAMADAN_MOON_EVENING)} ki shaam chand dekh kar Ruet-e-Hilal Committee karegi.` },
     { q: 'When is Eid ul-Fitr 2027 in Pakistan?', a: `Between ${shortDay(eidDays()[0]!)} and ${shortDay(eidDays().at(-1)!)} 2027. It depends on the first fast and on whether the month has 29 or 30 days.` },
     { q: 'Which night is Shab e Qadr in 2027?', a: `The 27th night, which many people in Pakistan keep, begins at sunset on ${either(night27())}. The odd nights of the last ten days are all looked for.` },
     { q: 'Why do sehri and iftar times differ between cities?', a: 'Sunrise and sunset move from east to west, and the length of the day changes from south to north. Lahore opens its fast well before Karachi.' },
@@ -47,7 +47,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           <h1 className="font-display text-[clamp(1.9rem,1.4rem+2vw,3rem)] font-extrabold leading-tight">Ramadan calendar 2027 Pakistan: sehri and iftar times</h1>
           <p className="max-w-[720px] text-lg">{answer} Pick your city for the full 30-day table.</p>
           <DeskLine date={RAMADAN_UPDATED} source="a second calculation by AlAdhan with the same Karachi method" />
-          <WhatsAppShare fact={`Ramzan 2027: pehla roza ${firstShort}. Har shehar ke sehri aur iftar ke auqaat`} path={RAMADAN_PATH} />
+          <WhatsAppShare fact={`Ramzan 2027: pehla roza ${starts.map(shortDay).join(' ya ')}. Har shehar ke sehri aur iftar ke auqaat`} path={RAMADAN_PATH} />
         </div>
       </section>
       <div className="container-wide mt-8 max-w-[860px] space-y-8">
@@ -104,7 +104,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
                   <a href={RAMADAN_SOURCE.url} rel="noopener nofollow" className="underline">
                     {RAMADAN_SOURCE.name}
                   </a>
-                  , citing Met Office data). The Ruet-e-Hilal Committee makes the announcement.
+                  , citing Pakistan Meteorological Department data). The Ruet-e-Hilal Committee makes the announcement.
                 </>
               )}
             </li>
