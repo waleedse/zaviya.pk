@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
+import { DeskLine } from '@/components/seo/DeskLine'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { englishOnly } from '@/lib/english-only'
 import { localePath } from '@/lib/i18n'
 import { parseLocale } from '@/lib/locale'
 import { search } from '@/lib/queries'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
-import { BISP, OFFICIAL_LINKS, PROGRAMMES, REGISTRATION_GUIDES } from '@/lib/bisp-8171'
+import { BISP, OFFICIAL_LINKS, PAYMENT_NEWS, PROGRAMMES, REGISTRATION_GUIDES } from '@/lib/bisp-8171'
 import { ZaviyaTvSlot } from '@/components/marketing/ZaviyaTvSlot'
 
 export const revalidate = 1800
@@ -16,14 +17,16 @@ const PATH = '/bisp-8171-pakistan'
 export async function generateMetadata() {
   return buildPageMetadata({
     locale: 'en',
-    title: 'BISP 8171 Online Check: Web Portal, Registration and Balance (Official Links)',
-    description: `Check your BISP eligibility on the official 8171 web portal, find registration centres and guides, and the helpline ${BISP.helpline}. Official links only: Zaviya never asks for your CNIC.`,
+    title: 'BISP 8171 Online Check: January 2027 Payment and Survey Pause',
+    description: `BISP quarterly payment is to rise from Rs 14,500 to Rs 18,000 from January 2027, the minister told the Senate. New surveys are paused until 15 January. Official 8171 check, links and helpline ${BISP.helpline}.`,
     enPath: PATH,
     absoluteTitle: true,
   })
 }
 
 const FAQS = [
+  { q: 'BISP ki January 2027 ki qist kitni hogi?', a: 'Wazir Syed Imran Ahmed Shah ne 15 December 2026 ko Senate mein bataya ke sah-mahi qist January 2027 se Rs 18,000 ho jayegi. Abhi yeh Rs 14,500 hai. 26 December tak humein BISP ka apna notice ya paise milne ki tareekh nahi mili.' },
+  { q: 'Is BISP registration open now?', a: 'New surveys and application processing are reported suspended across Pakistan from 21 December 2026 to 15 January 2027, and until further orders. Registration centre staff still help with SIM cards. The 8171 web check is a separate page.' },
   { q: 'How do I do a BISP 8171 online check?', a: `Open ${BISP.portalHost} (type it yourself or use the link on this page), enter your CNIC and the captcha shown on the portal, and it shows your household eligibility. Enter your CNIC only on a ${BISP.portalHost} address.` },
   { q: 'Is there a BISP 8171 check balance option?', a: `The 8171 portal we checked is an eligibility check, not a balance page. bisp.gov.pk lists a Kafaalat Portal and a Beneficiaries Portal for beneficiaries; we have no official wording on what balance information they show. For payment questions call the BISP helpline ${BISP.helpline}.` },
   { q: 'What is the BISP 8171 web portal?', a: `It is BISP's own eligibility page at ${BISP.portalHost}: you enter a CNIC and a captcha, and it tells you about your household's eligibility. It is run by BISP, not by Zaviya.` },
@@ -60,8 +63,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </nav>
           <h1 className="font-display text-[clamp(1.9rem,1.4rem+2vw,3rem)] font-extrabold leading-tight">BISP 8171: online check, web portal and registration</h1>
           <p className="max-w-[720px] text-fg-muted">
-            The official 8171 web portal checks your household&apos;s BISP eligibility with your CNIC. This page links to the official BISP sites only and explains what each one does. Checked against bisp.gov.pk on 12 November 2026.
+            The official 8171 web portal checks your household&apos;s BISP eligibility with your CNIC. The quarterly payment is due to rise from Rs 14,500 to Rs 18,000 from January 2027, and new surveys are paused until 15 January.
           </p>
+          <DeskLine date={BISP.newsReadOn} source="the minister's Senate statement (APP) and bisp.gov.pk" locale="en" />
           <div className="max-w-[720px] rounded-xl bg-accent-soft p-4">
             <a href={L.portal.url} rel="noopener" className="font-display text-lg font-bold underline">
               Open the official 8171 portal ({BISP.portalHost})
@@ -72,6 +76,41 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       </section>
 
       <div className="container-wide mt-8 max-w-[860px] space-y-8">
+        <section>
+          <h2 className="font-display text-xl font-bold">January 2027 payment: what is known</h2>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-start">
+              <tbody>
+                {[
+                  ['Quarterly payment now', `Rs ${PAYMENT_NEWS.now.toLocaleString('en-US')}`],
+                  ['From January 2027', `Rs ${PAYMENT_NEWS.next.toLocaleString('en-US')}, Rs ${(PAYMENT_NEWS.next - PAYMENT_NEWS.now).toLocaleString('en-US')} more`],
+                  ['Who said it', 'Minister Syed Imran Ahmed Shah, in the Senate on 15 December 2026'],
+                  ['How it will be paid', 'Into digital wallets, the minister said'],
+                  ['Payment date', 'Not found in any BISP notice as of 26 December 2026'],
+                ].map(([a, b]) => (
+                  <tr key={a} className="border-b border-border align-top">
+                    <td className="py-2 pe-4">{a}</td>
+                    <td className="py-2 font-semibold">{b}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-sm text-fg-muted">
+            Source: <a href={PAYMENT_NEWS.raise.url} rel="noopener" className="underline">{PAYMENT_NEWS.raise.label}</a>. Nobody has to pay a fee to get the higher amount.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-display text-xl font-bold">New surveys are paused until 15 January 2027</h2>
+          <p className="mt-2">
+            BISP stopped household surveys and application processing across Pakistan from 21 December 2026 to 15 January 2027, and until further orders. Registration centre staff still help with SIM cards, so do not travel for a new survey before BISP says it has restarted.
+          </p>
+          <p className="mt-2 text-sm text-fg-muted">
+            Source: <a href={PAYMENT_NEWS.survey.url} rel="noopener" className="underline">{PAYMENT_NEWS.survey.label}</a>. Our report: <Link href="/pakistan/bisp-nser-surveys-paused-across-pakistan" className="underline">BISP suspends NSER surveys</Link>.
+          </p>
+        </section>
+
         <section>
           <h2 className="font-display text-xl font-bold">8171 online check, step by step</h2>
           <ol className="mt-3 list-decimal space-y-1 ps-5">
@@ -91,12 +130,12 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             <li><a href={L.kafaalat.url} rel="noopener" className="underline">{L.kafaalat.label}</a></li>
             <li><a href={L.beneficiaries.url} rel="noopener" className="underline">{L.beneficiaries.label}</a></li>
           </ul>
-          <p className="mt-2 text-sm text-fg-muted">We do not state payment amounts or instalment dates here because the official pages we read do not publish them. Payment news we report is below.</p>
+          <p className="mt-2 text-sm text-fg-muted">BISP does not show payment dates on the pages we read. The January amount above comes from the minister, not from a BISP notice.</p>
         </section>
 
         <section>
           <h2 className="font-display text-xl font-bold">Online registration</h2>
-          <p className="mt-2">BISP registers households through the National Socio-Economic Registry (NSER). The official routes:</p>
+          <p className="mt-2">BISP registers households through the National Socio-Economic Registry (NSER). The official routes, once surveys restart:</p>
           <ul className="mt-2 list-disc space-y-1 ps-5">
             <li><a href={L.nser.url} rel="noopener" className="underline">{L.nser.label}</a>: find a registration centre.</li>
             {REGISTRATION_GUIDES.map((g) => (
