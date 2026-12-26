@@ -6,6 +6,8 @@
 export const BISP = {
   checkedOn: '2026-11-12',
   helpline: '0800-26477',
+  /** day the payment and survey facts below were last read */
+  newsReadOn: '2026-12-26',
   portalHost: '8171.bisp.gov.pk',
 } as const
 
@@ -34,3 +36,14 @@ export const REGISTRATION_GUIDES: OfficialLink[] = [
 
 /** The programmes bisp.gov.pk lists. */
 export const PROGRAMMES = ['Benazir Kafaalat', 'Benazir Nashonuma', 'Benazir Taleemi Wazaif', 'Benazir Hunarmand', 'Benazir National Socio-Economic Registry (NSER)'] as const
+
+/**
+ * Payment and survey facts that bisp.gov.pk itself does not carry (read 26 Dec 2026), each with who said it. When BISP
+ * notifies the January instalment, or surveys restart, change these with BISP.newsReadOn and CORE_TOOL_LASTMOD.
+ */
+export const PAYMENT_NEWS = {
+  now: 14500,
+  next: 18000,
+  raise: { label: 'APP: minister tells the Senate, 15 December 2026', url: 'https://app.com.pk/national/bisp-payments-to-rise-to-rs18000-through-digital-wallets-imran-shah' },
+  survey: { label: 'ProPakistani: surveys suspended, 22 December 2026', url: 'https://propakistani.pk/2026/12/22/bisp-temporarily-suspends-registration-surveys-across-pakistan/' },
+} as const

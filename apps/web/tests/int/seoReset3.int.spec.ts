@@ -112,11 +112,11 @@ describe('noindex on product, compare, mobile and price-item pages', () => {
     const calls = src.match(/buildPageMetadata\(\{/g)!.length
     expect(src.match(/noindex: true,/g)!.length).toBeGreaterThanOrEqual(calls)
   })
-  it('price item pages: brand lists stay hidden, only the hand-picked bikes are indexed', () => {
+  it('price item pages: brand lists stay hidden, only the hand-picked bikes and the weekly chicken page are indexed', () => {
     const src = readFileSync(`${base}/prices/[category]/[slug]/page.tsx`, 'utf8')
     expect(src.match(/noindex: true,/g)).toHaveLength(1)
     expect(src).toContain('const road = bikePageIndexable(a.slug) ?')
-    expect(src).toContain('noindex: !road,')
+    expect(src).toContain('noindex: !road && !(INDEXABLE_GROCERY_ITEMS.includes(a.slug) && a.pricePkr),')
   })
   it('city price pages: only the hand-picked ones are indexed', () => {
     expect(readFileSync(`${base}/prices/[category]/[slug]/[city]/page.tsx`, 'utf8')).toContain('noindex: !cityPageIndexable(slug, city),')

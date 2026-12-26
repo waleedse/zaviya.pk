@@ -2,6 +2,7 @@ import { offersFor } from '@/lib/offers/queries'
 import { notFound } from 'next/navigation'
 import { HondaBikeSections } from '@/components/appliances/HondaBikeSections'
 import { ApplianceListView, AppliancePageView } from '@/components/appliances/ApplianceViews'
+import { INDEXABLE_GROCERY_ITEMS } from '@/lib/appliances/cities'
 import { INDEXABLE_BIKES, bikeFaqs, bikePageIndexable, onRoadPunjab } from '@/lib/appliances/honda-bikes'
 import { getAppliances } from '@/lib/appliances/queries'
 import {
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: Params) {
     enPath: `/prices/${category}/${slug}`,
     ogImage: a.imageUrl,
     absoluteTitle: false,
-    noindex: !road, // SEO reset 3 hid item pages; the hand-picked bikes (INDEXABLE_BIKES) are open while they have a price
+    noindex: !road && !(INDEXABLE_GROCERY_ITEMS.includes(a.slug) && a.pricePkr), // SEO reset 3 hid item pages; the hand-picked bikes (INDEXABLE_BIKES) are open while they have a price
   })
 }
 

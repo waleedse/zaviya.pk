@@ -234,7 +234,7 @@ export const RATE_PAGES: { href: string; name: string; words: Set<string> }[] = 
   { href: '/gold-rate-today-pakistan', name: 'Gold rate today', w: 'gold sona sonay tola سونا' },
   { href: '/dollar-rate-today-pakistan', name: 'Dollar rate today', w: 'dollar usd ڈالر' },
   { href: '/riyal-dirham-rate-pakistan', name: 'Riyal and dirham rate', w: 'riyal dirham saudi uae ریال' },
-  { href: '/chicken-price-pakistan', name: 'Chicken price today', w: 'chicken murghi broiler مرغی' },
+  { href: '/prices/meat-chicken-eggs/live-chicken-price', name: 'Chicken price today', w: 'chicken murghi broiler مرغی' },
   { href: '/mobile-prices', name: 'Mobile phone prices', w: 'mobile phone phones samsung vivo oppo realme iphone موبائل' },
 ].map((p) => ({ href: p.href, name: p.name, words: new Set(words(p.w)) }))
 

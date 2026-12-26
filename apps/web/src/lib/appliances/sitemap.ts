@@ -3,7 +3,7 @@ import { PRICES_SITEMAP_CATEGORIES } from '../index-scope'
 import { lastPriceChange, newestOf } from '../lastmod'
 import { getAppliances } from './queries'
 import { getOfficialRates } from '../official-rates-data'
-import { cityHref, cityPageIndexable, cityPages, citySlug, rateListCities, rateListHref } from './cities'
+import { INDEXABLE_GROCERY_ITEMS, cityHref, cityPageIndexable, cityPages, citySlug, rateListCities, rateListHref } from './cities'
 import { SPECS_READ_ON, bikePageIndexable } from './honda-bikes'
 import { MIN_INDEXABLE_APPLIANCE_LIST, applianceIndexable, categorySummaries, comparePairs, sitemapItems } from './logic'
 import type { ApplianceView } from './logic'
@@ -76,7 +76,8 @@ export function pricePagesForSitemap(all: ApplianceView[]): { path: string; last
   const bikes = all
     .filter((a) => bikePageIndexable(a.slug) && applianceIndexable(a))
     .map((a) => ({ path: `/prices/${a.category.slug}/${a.slug}`, lastmod: newestOf([`${SPECS_READ_ON}T00:00:00.000Z`, itemLastmod(a)]) }))
-  return [...categories, ...bikes, ...cities, ...rateListCities(all).map((city) => ({ path: rateListHref(city), lastmod: groceries }))]
+  const items = all.filter((a) => INDEXABLE_GROCERY_ITEMS.includes(a.slug) && applianceIndexable(a)).map((a) => ({ path: `/prices/${a.category.slug}/${a.slug}`, lastmod: itemLastmod(a) }))
+  return [...categories, ...bikes, ...items, ...cities, ...rateListCities(all).map((city) => ({ path: rateListHref(city), lastmod: groceries }))]
 }
 
 export const applianceSitemapPages = async (): Promise<{ path: string; lastmod?: string }[]> => {

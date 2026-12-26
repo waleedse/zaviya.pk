@@ -73,6 +73,7 @@ export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
   '/lpg-price-today-pakistan': '2026-12-25',
   '/basant-2027-lahore': '2026-12-26',
   '/fuel-relief-9771-pakistan': '2026-12-26',
+  '/bisp-8171-pakistan': '2026-12-26',
 }
 
 /** Daily tools and data pages that are listed in sitemap.xml (English), in addition to DATA_PAGES, the hubs and the articles. */
@@ -86,7 +87,6 @@ export const CORE_TOOL_PATHS: readonly string[] = [
   '/police-character-certificate-fee-punjab',
   '/driving-licence-fee-punjab',
   '/token-tax-punjab',
-  '/chicken-price-pakistan',
   '/bisp-8171-pakistan',
   '/fuel-relief-9771-pakistan',
   '/sbp-policy-rate',

@@ -8,6 +8,9 @@ export const PERMANENT_REDIRECTS: { source: string; destination: string }[] = [
   { source: '/prices/lpg', destination: '/lpg-price-today-pakistan' },
   { source: '/aqi-today-pakistan', destination: '/aqi-pakistan' },
   { source: '/ur/aqi-today-pakistan', destination: '/ur/aqi-pakistan' },
+  // 26 Dec 2026: the hand-edited chicken page stood still at 22 October; the PBS page updates itself every week
+  { source: '/chicken-price-pakistan', destination: '/prices/meat-chicken-eggs/live-chicken-price' },
+  { source: '/ur/chicken-price-pakistan', destination: '/prices/meat-chicken-eggs/live-chicken-price' },
   { source: '/zaviya-news', destination: '/about' },
   { source: '/ur/zaviya-news', destination: '/ur/about' },
   // One URL per query (11 Dec 2026): the two e-passport fee articles split 'e passport fee pakistan' with the fee tool page
