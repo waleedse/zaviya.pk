@@ -71,6 +71,8 @@ export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
   '/shab-e-meraj-shab-e-barat-2027': '2026-12-25',
   '/public-holidays-2027-pakistan': '2026-12-25',
   '/lpg-price-today-pakistan': '2026-12-25',
+  '/basant-2027-lahore': '2026-12-26',
+  '/fuel-relief-9771-pakistan': '2026-12-26',
 }
 
 /** Daily tools and data pages that are listed in sitemap.xml (English), in addition to DATA_PAGES, the hubs and the articles. */
@@ -92,6 +94,7 @@ export const CORE_TOOL_PATHS: readonly string[] = [
   '/loan-emi-calculator-pakistan',
   '/shab-e-meraj-shab-e-barat-2027',
   '/public-holidays-2027-pakistan',
+  '/basant-2027-lahore',
   '/prize-bond-schedule',
   '/prize-bond-list/rs-100',
   '/prize-bond-list/rs-200',

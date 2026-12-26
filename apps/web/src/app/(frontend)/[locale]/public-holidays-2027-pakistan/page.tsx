@@ -105,6 +105,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             Is school closed tomorrow?
           </Link>
           {' · '}
+          <Link href="/basant-2027-lahore" className="font-bold underline">
+            Basant 2027 Lahore date and rules
+          </Link>
+          {' · '}
           <Link href="/shab-e-meraj-shab-e-barat-2027" className="font-bold underline">
             Shab e Meraj and Shab e Barat 2027
           </Link>

@@ -27,6 +27,10 @@ export const PERMANENT_REDIRECTS: { source: string; destination: string }[] = [
   { source: '/education-jobs/bise-sargodha-1st-year-result-2026-first-punjab-boards', destination: '/results/bise-sargodha/class-11' },
   { source: '/education-jobs/cm-it-internship-registration-punjab', destination: '/education-jobs/punjab-opens-pre-registration-cm-it-internship-program' },
   { source: '/pakistan/punjab-e-bike-scheme-1-3-million-registrations', destination: '/pakistan/punjab-e-bike-scheme-100000-bikes-distribution' },
+  // 26 Dec 2026: three Basant stories, one page for the question. Two were removed on 13 Dec, the third left Google's list.
+  { source: '/pakistan/lhc-dismisses-basant-plea-premature-10-day-celebrations', destination: '/basant-2027-lahore' },
+  { source: '/pakistan/basant-2027-lahore-safety-rules-march-12-14', destination: '/basant-2027-lahore' },
+  { source: '/pakistan/lahore-basant-2027-date-revised-march-12-14', destination: '/basant-2027-lahore' },
 ]
 
 export const REDIRECT_SOURCES = new Set(PERMANENT_REDIRECTS.map((r) => r.source))
