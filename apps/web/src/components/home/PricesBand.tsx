@@ -82,6 +82,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     items: [
       { path: '/school-closed-tomorrow-pakistan', en: 'Is school closed tomorrow?', ur: 'کیا کل اسکول بند ہے؟' },
       { path: '/shab-e-meraj-shab-e-barat-2027', en: 'Shab e Meraj and Shab e Barat 2027', ur: 'شب معراج اور شب برات 2027' },
+      { path: '/basant-2027-lahore', en: 'Basant 2027 Lahore: date and registration', ur: 'بسنت 2027 لاہور: تاریخ اور رجسٹریشن' },
       { path: '/public-holidays-2027-pakistan', en: 'Public holidays 2027 Pakistan', ur: 'سرکاری چھٹیاں 2027' },
       { path: '/winter-vacations-2026-27/punjab', en: 'Winter vacation Punjab 2026', ur: 'پنجاب سردیوں کی چھٹیاں' },
       { path: '/winter-vacations-2026-27/sindh', en: 'Sindh winter vacation 2026', ur: 'سندھ سردیوں کی چھٹیاں' },
