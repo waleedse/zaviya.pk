@@ -22,7 +22,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
       { path: '/prize-bond-schedule', en: 'Prize bond schedule 2027', ur: 'پرائز بانڈ شیڈول 2027' },
       { path: '/sbp-policy-rate', en: 'SBP policy rate and next meeting', ur: 'اسٹیٹ بینک پالیسی ریٹ' },
       { path: '/aqi-pakistan', en: 'AQI in Lahore and Pakistan today', ur: 'آج لاہور کا AQI' },
-      { path: '/fuel-relief-9771-pakistan', en: '9771 petrol relief', ur: '9771 پیٹرول ریلیف' },
+      { path: '/fuel-relief-9771-pakistan', en: '9771 petrol subsidy: last token dates', ur: '9771 پیٹرول ریلیف ختم' },
     ],
   },
   {
