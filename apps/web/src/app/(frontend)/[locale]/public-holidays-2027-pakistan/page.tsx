@@ -109,6 +109,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             Basant 2027 Lahore date and rules
           </Link>
           {' · '}
+          <Link href="/ramadan-calendar-2027-pakistan" className="font-bold underline">
+            Ramadan calendar 2027 Pakistan
+          </Link>
+          {' · '}
           <Link href="/shab-e-meraj-shab-e-barat-2027" className="font-bold underline">
             Shab e Meraj and Shab e Barat 2027
           </Link>

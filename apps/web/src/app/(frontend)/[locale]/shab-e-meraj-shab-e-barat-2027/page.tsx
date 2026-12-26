@@ -116,6 +116,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </p>
         </section>
         <p className="rounded-2xl bg-surface-2 p-4">
+          <Link href="/ramadan-calendar-2027-pakistan" className="font-bold underline">
+            Ramadan calendar 2027 Pakistan
+          </Link>
+          {' · '}
           <Link href="/public-holidays-2027-pakistan" className="font-bold underline">
             Public holidays 2027 in Pakistan
           </Link>

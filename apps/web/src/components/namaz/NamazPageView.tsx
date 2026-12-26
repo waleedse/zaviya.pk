@@ -10,6 +10,7 @@ import { breadcrumbJsonLd, faqJsonLd } from '@/lib/seo'
 import { localePath } from '@/lib/i18n'
 import { pkHijriDate, upcomingIslamicEvents } from '@/lib/islamic-calendar'
 import { addDays, formatClock, PK_CITIES, pktNow, prayerTimes, qiblaBearing, type PkCity } from '@/lib/prayer-times'
+import { RAMADAN_PATH, ramadanCityName, ramadanCityPath } from '@/lib/ramadan-2027'
 
 export function namazPath(city?: PkCity) {
   return city && city.slug !== PK_CITIES[0]!.slug ? `/namaz-timings/${city.slug}` : '/namaz-timings'
@@ -181,6 +182,17 @@ export function NamazPageView({ locale, city }: { locale: Locale; city: PkCity }
               )
             })}
           </ul>
+          {isUr ? null : (
+            <p className="mt-4">
+              <Link href={ramadanCityPath(city.slug)} className="font-bold underline">
+                Ramadan calendar 2027 {ramadanCityName(city)}
+              </Link>
+              {': sehri and iftar for all 30 days. '}
+              <Link href={RAMADAN_PATH} className="underline">
+                All cities
+              </Link>
+            </p>
+          )}
         </section>
 
         <div className="max-w-[860px]">
