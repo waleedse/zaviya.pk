@@ -82,20 +82,32 @@ function sunPosition(jd: number) {
 /** Minutes after local (PKT) midnight for each prayer. */
 export function prayerTimes(city: Pick<PkCity, 'lat' | 'lng'>, date: { y: number; m: number; d: number }, asr: AsrMethod = 'hanafi'): Record<PrayerKey, number> {
   const { lat, lng } = city
-  const { decl, eqt } = sunPosition(julianDay(date.y, date.m, date.d))
-  const noon = 12 + PKT_OFFSET_HOURS - lng / 15 - eqt
-  const hourAngle = (angle: number) =>
+  const day = julianDay(date.y, date.m, date.d)
+  /**
+   * The sun moves during the day, so each time is worked out from the sun's place at that hour, not at midnight. Using
+   * midnight put Maghrib up to a minute early in spring, the wrong side for a fast (26 Dec 2026).
+   */
+  const at = (guess: number, offset: (decl: number) => number): number => {
+    let h = guess
+    for (let i = 0; i < 2; i++) {
+      const { decl, eqt } = sunPosition(day + (h - PKT_OFFSET_HOURS) / 24)
+      h = 12 + PKT_OFFSET_HOURS - lng / 15 - eqt + offset(decl)
+    }
+    return h
+  }
+  const hourAngle = (angle: number) => (decl: number) =>
     deg(Math.acos((-Math.sin(rad(angle)) - Math.sin(rad(decl)) * Math.sin(rad(lat))) / (Math.cos(rad(decl)) * Math.cos(rad(lat))))) / 15
+  const before = (angle: number) => (decl: number) => -hourAngle(angle)(decl)
   const factor = asr === 'shafi' ? 1 : 2
-  const asrAlt = -deg(Math.atan(1 / (factor + Math.tan(rad(Math.abs(lat - decl))))))
+  const asrAngle = (decl: number) => hourAngle(-deg(Math.atan(1 / (factor + Math.tan(rad(Math.abs(lat - decl)))))))(decl)
   const toMin = (h: number) => Math.round(h * 60)
   return {
-    fajr: toMin(noon - hourAngle(18)),
-    sunrise: toMin(noon - hourAngle(0.833)),
-    dhuhr: toMin(noon) + 1,
-    asr: toMin(noon + hourAngle(asrAlt)),
-    maghrib: toMin(noon + hourAngle(0.833)),
-    isha: toMin(noon + hourAngle(18)),
+    fajr: toMin(at(5, before(18))),
+    sunrise: toMin(at(6, before(0.833))),
+    dhuhr: toMin(at(12, () => 0)) + 1,
+    asr: toMin(at(16, asrAngle)),
+    maghrib: toMin(at(18, hourAngle(0.833))),
+    isha: toMin(at(19, hourAngle(18))),
   }
 }
 
