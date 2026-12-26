@@ -25,6 +25,8 @@ export const CITY_PAGE_ITEMS = [
  * widen it only when these get into Google's index.
  */
 export const INDEXABLE_CITY_ITEMS: readonly string[] = ['fresh-milk-price', 'dahi-price', 'eggs-price', 'atta-20kg-price']
+/** Grocery pages (all cities on one page) that are indexed: the weekly PBS figure arrives by itself, unlike the hand-edited page it replaced. */
+export const INDEXABLE_GROCERY_ITEMS: readonly string[] = ['live-chicken-price']
 export const INDEXABLE_CITIES: readonly string[] = ['karachi', 'lahore']
 export const cityPageIndexable = (slug: string, city: string): boolean => INDEXABLE_CITY_ITEMS.includes(slug) && INDEXABLE_CITIES.includes(citySlug(city))
 

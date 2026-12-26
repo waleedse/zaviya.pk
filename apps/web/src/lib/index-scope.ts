@@ -86,7 +86,6 @@ export const CORE_TOOL_PATHS: readonly string[] = [
   '/police-character-certificate-fee-punjab',
   '/driving-licence-fee-punjab',
   '/token-tax-punjab',
-  '/chicken-price-pakistan',
   '/bisp-8171-pakistan',
   '/fuel-relief-9771-pakistan',
   '/sbp-policy-rate',
