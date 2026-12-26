@@ -36,19 +36,19 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
   const faqs = isUr
     ? [
         { q: 'ارجنٹ پاسپورٹ کتنے دن میں ملتا ہے؟', a: `DGIP کے مطابق ارجنٹ پاسپورٹ ${DELIVERY.urgentDays} ورکنگ دن اور عام ${DELIVERY.normalDays} ورکنگ دن میں تیار ہوتا ہے۔ کورئیر کا وقت الگ ہے۔` },
-        { q: 'ای پاسپورٹ کی فیس کتنی ہے؟', a: `رپورٹ شدہ فیس: 5 سال 36 صفحات ${rs(f(5, 36).normal)} (عام) اور ${rs(f(5, 36).urgent)} (ارجنٹ)؛ 10 سال 36 صفحات ${rs(f(10, 36).normal)} اور ${rs(f(10, 36).urgent)}۔ تازہ ترین رقم DGIP سے تصدیق کریں۔` },
+        { q: 'ای پاسپورٹ کی فیس کتنی ہے؟', a: `5 سال 36 صفحات ${rs(f(5, 36).normal)} (عام) اور ${rs(f(5, 36).urgent)} (ارجنٹ)؛ 10 سال 36 صفحات ${rs(f(10, 36).normal)} اور ${rs(f(10, 36).urgent)} (DGIP کی ویب سائٹ)۔` },
         { q: 'Passport fee kitni hai?', a: `5 saal 36 pages ki normal fee ${rs(f(5, 36).normal)} aur urgent ${rs(f(5, 36).urgent)} report hui hai. Poora chart upar hai; DGIP se confirm kar lein.` },
         { q: '72 صفحات کے پاسپورٹ کی فیس کتنی ہے؟', a: `5 سال: ${rs(f(5, 72).normal)} عام، ${rs(f(5, 72).urgent)} ارجنٹ۔ 10 سال: ${rs(f(10, 72).normal)} عام، ${rs(f(10, 72).urgent)} ارجنٹ۔` },
         { q: 'کیا پاسپورٹ آفس میں نقد فیس جمع ہو سکتی ہے؟', a: 'اے آر وائی نیوز کی رپورٹ کے مطابق پاسپورٹ دفاتر میں نقد ادائیگی بند ہو چکی ہے اور فیس آن لائن کیش لیس نظام سے ادا ہوتی ہے۔' },
-        { q: 'کیا کوئی الگ فاسٹ ٹریک فیس ہے؟', a: 'ہم کوئی الگ فاسٹ ٹریک فیس نہیں دکھا رہے کیونکہ رپورٹس میں صرف عام اور ارجنٹ فیس ہے اور DGIP نے دوسری رقم کی تصدیق نہیں کی۔' },
+        { q: 'کیا کوئی الگ فاسٹ ٹریک فیس ہے؟', a: 'DGIP کے چارٹ میں ای پاسپورٹ کی صرف عام اور ارجنٹ فیس ہے، اس لیے ہم کوئی فاسٹ ٹریک فیس نہیں دکھاتے۔' },
       ]
     : [
         { q: 'What is the urgent passport fee and time in Pakistan 2026?', a: `Urgent: ${rs(f(5, 36).urgent)} for a 5-year 36-page passport, ready in ${DELIVERY.urgentDays} working days per DGIP. Normal: ${rs(f(5, 36).normal)} in ${DELIVERY.normalDays} working days (cut from 21 days on 30 April 2026). Courier time is extra.` },
-        { q: 'How much is the e-passport fee in Pakistan?', a: `As reported: 5 years, 36 pages is ${rs(f(5, 36).normal)} normal and ${rs(f(5, 36).urgent)} urgent; 10 years, 36 pages is ${rs(f(10, 36).normal)} normal and ${rs(f(10, 36).urgent)} urgent. Confirm the current amount with DGIP.` },
+        { q: 'How much is the e-passport fee in Pakistan?', a: `5 years, 36 pages is ${rs(f(5, 36).normal)} normal and ${rs(f(5, 36).urgent)} urgent; 10 years, 36 pages is ${rs(f(10, 36).normal)} normal and ${rs(f(10, 36).urgent)} urgent, per the chart on the DGIP website.` },
         { q: 'Passport fee kitni hai?', a: `5 saal 36 pages ki normal fee ${rs(f(5, 36).normal)} aur urgent ${rs(f(5, 36).urgent)} report hui hai. Poora chart upar hai; DGIP se confirm kar lein.` },
         { q: 'What is the fee for a 72-page passport?', a: `5 years: ${rs(f(5, 72).normal)} normal, ${rs(f(5, 72).urgent)} urgent. 10 years: ${rs(f(10, 72).normal)} normal, ${rs(f(10, 72).urgent)} urgent.` },
-        { q: 'Can I pay the fee in cash at the passport office?', a: 'According to ARY News, cash payment at passport offices has been discontinued and fees are paid through an online cashless system.' },
-        { q: 'Is there a separate fast-track fee?', a: 'Zaviya shows no separate fast-track fee: the reports list only normal and urgent fees, and DGIP has not confirmed any other figure.' },
+        { q: 'Can I pay the fee in cash at the passport office?', a: 'No. Passport payments have been cashless since 1 July 2026. You scan a QR code and pay from any banking app or digital wallet.' },
+        { q: 'Is there a separate fast-track fee?', a: 'The DGIP fee chart lists only normal and urgent fees for the e-passport, so Zaviya shows no fast-track fee.' },
       ]
 
   return (
@@ -75,10 +75,10 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
           </h1>
           <p className="max-w-[720px] text-fg-muted">
             {isUr
-              ? `رپورٹ شدہ فیس، ماخذ DGIP کا اعلان۔ معلومات کی تاریخ: ${asOf}۔ ہم نے DGIP کا اصل نوٹیفکیشن نہیں دیکھا، اس لیے درخواست سے پہلے سرکاری سائٹ سے تصدیق کریں۔`
-              : `Passport fee in Pakistan 2026: fees as reported by ProPakistani and ARY News from the Directorate General of Immigration and Passports (DGIP). As of ${asOf}. Neither report links the DGIP notice itself, so confirm on the official site before you pay.`}
+              ? `فیس DGIP کی سرکاری ویب سائٹ کے چارٹ سے، ${asOf} کو دیکھی گئی۔`
+              : `Passport fee in Pakistan 2026, from the fee chart on the website of the Directorate General of Immigration and Passports (DGIP), read on ${asOf}.`}
           </p>
-          <DeskLine locale={locale} date={PASSPORT.asOf} source={isUr ? 'DGIP (فیس: ProPakistani اور ARY News کی رپورٹس)' : 'DGIP (fees as reported by ProPakistani and ARY News; delivery from the DGIP page)'} />
+          <DeskLine locale={locale} date={PASSPORT.asOf} source={isUr ? 'DGIP کی سرکاری ویب سائٹ' : 'the fee chart and delivery table on dgip.gov.pk'} />
           <WhatsAppShare locale={locale} fact={isUr ? `پاسپورٹ فیس 2026: 5 سال 36 صفحات ${rs(f(5, 36).normal)} عام، ${rs(f(5, 36).urgent)} ارجنٹ` : `Passport fee 2026: 5 years, 36 pages ${rs(f(5, 36).normal)} normal, ${rs(f(5, 36).urgent)} urgent`} path={localePath(locale, '/passport-fee-pakistan')} />
           <p className="max-w-[720px] text-lg font-semibold">
             {isUr
@@ -126,8 +126,8 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
           </div>
           <p className="mt-3 text-sm text-fg-muted">
             {isUr
-              ? 'ماخذ: DGIP کی سرکاری ویب سائٹ کا ٹیبل (7 دسمبر 2026 کو دیکھا)۔ وزیر داخلہ نے 30 اپریل 2026 کو عام پاسپورٹ کا وقت 21 سے 14 دن کیا (ڈان)۔ دور دراز علاقوں اور بیرون ملک مشنز کے لیے کورئیر کا وقت شامل نہیں۔'
-              : 'Source: the delivery table on DGIP\'s official ordinary-passport page (checked 7 December 2026). The Interior Minister cut normal delivery from 21 to 14 days on 30 April 2026 (Dawn). Courier time to remote areas and missions abroad is extra; offices with a backlog can take longer.'}{' '}
+              ? 'ماخذ: DGIP کی سرکاری ویب سائٹ کا ٹیبل (26 دسمبر 2026 کو دیکھا)۔ وزیر داخلہ نے 30 اپریل 2026 کو عام پاسپورٹ کا وقت 21 سے 14 دن کیا (ڈان)۔ دور دراز علاقوں اور بیرون ملک مشنز کے لیے کورئیر کا وقت شامل نہیں۔'
+              : 'Source: the delivery table on DGIP\'s official ordinary-passport page (checked 26 December 2026). The Interior Minister cut normal delivery from 21 to 14 days on 30 April 2026 (Dawn). Courier time to remote areas and missions abroad is extra; offices with a backlog can take longer.'}{' '}
             <a href={DELIVERY.dgipUrl} rel="noopener" className="underline">DGIP</a>
           </p>
         </section>
@@ -169,18 +169,25 @@ export default async function PassportFeePage({ params }: { params: Promise<{ lo
                   'اپنا شناختی کارڈ (بچوں کے لیے ب فارم) اور دیگر مطلوبہ دستاویزات ساتھ رکھیں، اور DGIP کی فہرست سے ملا لیں۔',
                 ]
               : [
-                  'Start the e-passport application on the official DGIP website or app.',
+                  'Go to any passport office, or to a NADRA office with a passport counter. The address on your CNIC does not matter. Renewal is also possible online.',
                   'Choose validity (5 or 10 years), pages (36 or 72) and normal or urgent service.',
-                  'Pay the fee online; reports say cash is no longer accepted at passport offices.',
-                  'Keep your CNIC (B-form for children) and the other required documents ready, and check them against the DGIP list.',
+                  'Pay by QR code from a banking app or digital wallet; cash is not accepted.',
+                  'Bring your original CNIC (B-form for children) and the old passport, each with a photocopy, and check the DGIP list for special cases.',
                 ]
             ).map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ol>
           <p className="mt-3 text-sm text-fg-muted">
-            {isUr ? 'ہم درخواست یا ادائیگی نہیں لیتے۔ ہر مرحلہ DGIP کی سائٹ پر ہوتا ہے۔' : 'Zaviya does not take applications or payments; every step happens on the DGIP site.'}
+            {isUr ? 'ہم درخواست یا ادائیگی نہیں لیتے۔ ہر مرحلہ DGIP کی سائٹ پر ہوتا ہے۔' : 'Zaviya does not take applications or payments; every step happens with DGIP or NADRA.'}
           </p>
+          {!isUr && (
+            <p className="mt-3">
+              <Link href="/passport-office-nadra" className="font-semibold underline">
+                Passport at a NADRA office: addresses, phones and timings
+              </Link>
+            </p>
+          )}
           <p className="mt-2 text-sm">
             <Link href={localePath(locale, '/cnic-fee-pakistan')} className="underline">
               {isUr ? 'نادرا شناختی کارڈ فیس 2026' : 'NADRA ID card (CNIC) fee 2026'}
