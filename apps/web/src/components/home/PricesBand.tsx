@@ -68,6 +68,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     ur: 'سرکاری فیس',
     items: [
       { path: '/passport-fee-pakistan', en: 'Passport fee 2026', ur: 'پاسپورٹ فیس 2026' },
+      { path: '/passport-office-nadra', en: 'Passport at NADRA office: list and timings', ur: 'نادرا دفتر سے پاسپورٹ: پتے اور اوقات' },
       { path: '/cnic-fee-pakistan', en: 'NADRA CNIC fee', ur: 'شناختی کارڈ فیس' },
       { path: '/hec-degree-attestation-fee', en: 'HEC degree attestation fee 2026', ur: 'ایچ ای سی ڈگری تصدیق فیس 2026' },
       { path: '/police-character-certificate-fee-punjab', en: 'Police character certificate fee Punjab 2026', ur: 'پولیس کریکٹر سرٹیفکیٹ فیس پنجاب 2026' },

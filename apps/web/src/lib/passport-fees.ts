@@ -1,8 +1,7 @@
 /**
  * E-passport fee chart (ZAV-195). Edit this file only; the page and the sitemap read it.
- * Fees are as reported 15 Oct 2026 by ProPakistani and ARY News, attributed to the Directorate General of Immigration
- * and Passports (DGIP). Neither report links the DGIP notice, so the page says so. The unconfirmed Rs22,000
- * "fast-track" figure circulating elsewhere is deliberately NOT shown until DGIP confirms it.
+ * Read on 26 Dec 2026 from the e-passport chart on DGIP's own page (DELIVERY.dgipUrl); the same amounts were reported on
+ * 15 Oct 2026. That chart has no fast-track fee, so the Rs22,000 figure circulating elsewhere is not shown.
  */
 export interface PassportFee {
   years: 5 | 10
@@ -19,27 +18,27 @@ export const FEES: PassportFee[] = [
 ]
 
 export const PASSPORT = {
-  asOf: '2026-10-27',
+  asOf: '2026-12-26',
   officialSite: 'https://www.dgip.gov.pk/',
 }
 
 /**
- * Delivery time (checked 7 Dec 2026). DGIP's ordinary-passport page table (modified 2 Dec 2026): Urgent 5 working days,
+ * Delivery time (checked 26 Dec 2026). DGIP's ordinary-passport page table (modified 2 Dec 2026): Urgent 5 working days,
  * Normal 14 working days; courier time to remote areas/missions not included. Normal was cut from 21 to 14 days by the
  * Interior Minister on 30 Apr 2026 (Dawn). The same DGIP page's older guideline text says 4/10 days; we show the table.
  */
 export const DELIVERY = {
   urgentDays: 5,
   normalDays: 14,
-  checked: '2026-12-07',
+  checked: '2026-12-26',
   dgipUrl: 'https://dgip.gov.pk/passport/ordinary-passport.php',
   dawnUrl: 'https://www.dawn.com/news/1996397',
 }
 
 export const SOURCES = [
-  { label: 'DGIP: ordinary passport, delivery time table (checked 7 Dec 2026)', url: DELIVERY.dgipUrl },
+  { label: 'DGIP: ordinary passport, fee chart and delivery time (checked 26 Dec 2026)', url: DELIVERY.dgipUrl },
   { label: 'Dawn, 30 Apr 2026: normal passport delivery cut from 21 to 14 days', url: DELIVERY.dawnUrl },
-  { label: 'DGIP (official site, check for the fee notice)', url: PASSPORT.officialSite },
+  { label: 'DGIP (official site)', url: PASSPORT.officialSite },
   { label: 'ProPakistani: Govt announces e-passport fees', url: 'https://propakistani.pk/2026/10/15/govt-announces-e-passport-fees-in-pakistan/' },
   { label: 'ARY News: new fee structure for 2026', url: 'https://arynews.tv/e-passport-pakistan-announces-new-fee-structure-for-2026' },
 ]

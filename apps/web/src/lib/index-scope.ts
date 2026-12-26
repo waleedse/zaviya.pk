@@ -74,6 +74,8 @@ export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
   '/basant-2027-lahore': '2026-12-26',
   '/fuel-relief-9771-pakistan': '2026-12-26',
   '/bisp-8171-pakistan': '2026-12-26',
+  '/passport-office-nadra': '2026-12-26',
+  '/passport-fee-pakistan': '2026-12-26',
 }
 
 /** Daily tools and data pages that are listed in sitemap.xml (English), in addition to DATA_PAGES, the hubs and the articles. */
@@ -82,6 +84,7 @@ export const CORE_TOOL_PATHS: readonly string[] = [
   '/petrol-price-today-pakistan/history',
   '/lpg-price-today-pakistan',
   '/passport-fee-pakistan',
+  '/passport-office-nadra',
   '/cnic-fee-pakistan',
   '/hec-degree-attestation-fee',
   '/police-character-certificate-fee-punjab',
