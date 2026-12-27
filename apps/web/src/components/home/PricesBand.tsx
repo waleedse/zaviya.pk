@@ -29,6 +29,8 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     en: 'Prices in Pakistan',
     ur: 'پاکستان میں قیمتیں',
     items: [
+      { path: '/prices/grocery-price-list', en: 'Price list of grocery items in Pakistan', ur: 'پاکستان میں راشن کی قیمتوں کی فہرست' },
+      { path: '/prices/lpg-fuel-household/firewood-price', en: 'Firewood price today', ur: 'لکڑی کی قیمت' },
       { path: '/prices/vegetables-fruits', en: 'Sabzi and fruit rate list today', ur: 'آج سبزی اور پھل کے ریٹ' },
       { path: '/prices/meat-chicken-eggs', en: 'Chicken, meat and egg rates', ur: 'مرغی، گوشت اور انڈے کے ریٹ' },
       { path: '/prices/milk-dairy', en: 'Milk and dahi prices', ur: 'دودھ اور دہی کی قیمتیں' },

@@ -16,7 +16,7 @@ export const SEARCH_NAMES: Record<string, SearchName> = {
   'atta-20kg-price': { search: 'Atta Price', qualifier: '20 kg' },
   'live-chicken-price': { search: 'Chicken Rate' },
   'eggs-price': { search: 'Egg Rate' },
-  'sugar-price': { search: 'Sugar Price' },
+  'sugar-price': { search: 'Sugar Price', qualifier: '1 kg, 50 kg' },
   'ghee-1kg-price': { search: 'Ghee Price', qualifier: '1 kg' },
   'ghee-2-5kg-price': { search: 'Ghee Price', qualifier: '2.5 kg' },
   'fresh-milk-price': { search: 'Milk Price', qualifier: 'per litre' },
@@ -27,8 +27,13 @@ export const SEARCH_NAMES: Record<string, SearchName> = {
   'lpg-cylinder-price': { search: 'LPG Cylinder Price', qualifier: '11.67 kg' },
   'cooking-oil-5-litre-price': { search: 'Cooking Oil Price', qualifier: '5 litre' },
   'basmati-rice-price': { search: 'Basmati Rice Price' },
-  'beef-price': { search: 'Beef Price' },
-  'mutton-price': { search: 'Mutton Price' },
+  'beef-price': { search: 'Beef Price', qualifier: '1 kg' },
+  'mutton-price': { search: 'Mutton Price', qualifier: '1 kg' },
+  'firewood-price': { search: 'Firewood Price', qualifier: '40 kg' },
+  'gur-price': { search: 'Gur Price', qualifier: '1 kg' },
+  'mustard-oil-price': { search: 'Mustard Oil Price', qualifier: '1 kg' },
+  'daal-mash-price': { search: 'Daal Mash Price', qualifier: '1 kg' },
+  'daal-chana-price': { search: 'Daal Chana Price', qualifier: '1 kg' },
   // bikes
   'honda-cd-70': { search: 'Honda 70', model: 'CD 70' },
   'honda-cg-125': { search: 'Honda 125', model: 'CG 125' },
@@ -67,5 +72,6 @@ export function itemTitle(a: ApplianceView, when: string, year = modelYear()): s
     if (`${t}: ${[...cities, c].join(', ')}`.length > TITLE_MAX) break
     cities.push(c)
   }
-  return cities.length ? `${t}: ${cities.join(', ')}` : t
+  // one city alone would read as if the page were only about that city
+  return cities.length > 1 ? `${t}: ${cities.join(', ')}` : t
 }

@@ -2,6 +2,7 @@ import { offersFor } from '@/lib/offers/queries'
 import { notFound } from 'next/navigation'
 import { HondaBikeSections } from '@/components/appliances/HondaBikeSections'
 import { ApplianceListView, AppliancePageView } from '@/components/appliances/ApplianceViews'
+import { GroceryGuide } from '@/components/appliances/GroceryGuide'
 import { INDEXABLE_GROCERY_ITEMS } from '@/lib/appliances/cities'
 import { INDEXABLE_BIKES, bikeFaqs, bikePageIndexable, onRoadPunjab } from '@/lib/appliances/honda-bikes'
 import { getAppliances } from '@/lib/appliances/queries'
@@ -57,7 +58,7 @@ export async function generateMetadata({ params }: Params) {
   const description = road
     ? `${searchName(a)} price in Pakistan: ${rs} on the official Honda store, about Rs ${road.total.toLocaleString('en-US')} with registration, token and smart card in Punjab. Versions compared, price changes since 2025.`
     : grocery
-    ? `${searchName(a)} today (${a.name}): ${rs ? `${rs} average this week` : 'no average this week'}, with the lowest and highest price in ${a.cityPrices.length || 17} cities from the PBS weekly survey, and the price history.`
+    ? `${searchName(a)} today: ${rs ? `${rs}${a.unit ? ` for ${a.unit}` : ''} on average this week` : `${a.name}, no average this week`}, with the lowest and highest price in ${a.cityPrices.length || 17} cities from the PBS weekly survey, and the price history.`
     : `${full} price in Pakistan: ${rs ? `${rs} on ${sourceText(a)}` : 'not shown by the maker yet'}. ${a.category.group === 'vehicles' ? 'Variants, ex-factory price, price history and comparisons.' : `Specs, price history, similar ${cat.name.toLowerCase()} and where to buy.`}`
   return buildPageMetadata({
     locale,
@@ -106,7 +107,7 @@ export default async function ApplianceOrBrandPage({ params }: Params) {
       similar={similarAppliances(a, all, 6)}
       faqs={[...productFaqs(a), ...bikeFaqs(a, models)]}
       offers={offers}
-      extra={models.length ? <HondaBikeSections a={a} models={models} /> : undefined}
+      extra={models.length ? <HondaBikeSections a={a} models={models} /> : <GroceryGuide a={a} />}
     />
   )
 }

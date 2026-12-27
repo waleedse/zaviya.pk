@@ -88,7 +88,7 @@ export default async function PricesHub({ params }: { params: Promise<{ locale: 
               <Link href="/prices/on-sale?drop=1" className="rounded-full bg-amber-soft px-3.5 py-2 font-bold text-amber">Price dropped this week</Link>
               <Link href="/prices/on-sale?band=under-5k" className="rounded-full bg-accent-soft px-3.5 py-2 font-semibold text-accent">Under Rs 5,000</Link>
               <a href="#popular" className="rounded-full bg-accent-soft px-3.5 py-2 font-semibold text-accent">Compare two products</a>
-              <a href="#official" className="rounded-full bg-surface-2 px-3.5 py-2 font-semibold">Official grocery rates</a>
+              <Link href="/prices/grocery-price-list" className="rounded-full bg-surface-2 px-3.5 py-2 font-semibold">Grocery price list</Link>
             </div>
           </div>
         </section>

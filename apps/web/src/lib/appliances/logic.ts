@@ -1,4 +1,5 @@
 import { APPLIANCE_BRANDS, APPLIANCE_CATEGORIES, PRICE_GROUPS, formatPkr, type CityPrice, type PriceGroupSlug, type PriceSourceKind } from '@zaviya/shared'
+import { SEARCH_NAMES } from './searchNames'
 
 /** An item on /prices as the pages use it (plain data): appliance, motorcycle, car or weekly grocery price */
 export interface ApplianceView {
@@ -296,14 +297,19 @@ export function productFaqs(a: ApplianceView): Faq[] {
   const full = fullName(a)
   const faqs: Faq[] = []
   if (a.brand.kind === 'source') {
-    if (a.pricePkr) faqs.push({ q: `What is the price of ${a.name.toLowerCase()} in Pakistan today?`, a: `${formatPkr(a.pricePkr)} on average across ${a.cityPrices.length} cities this week, from the Pakistan Bureau of Statistics weekly price survey.` })
+    // the words people type where we have them ("firewood price"), the survey's own name otherwise
+    const known = SEARCH_NAMES[a.slug]?.search.toLowerCase()
+    const thing = known ? known.replace(/ (price|rate)$/, '') : a.name.toLowerCase()
+    const priceOf = known ?? `${a.name.toLowerCase()} price`
+    const per = a.unit ? ` for ${a.unit}` : ''
+    if (a.pricePkr) faqs.push({ q: `What is the ${priceOf} in Pakistan today?`, a: `${formatPkr(a.pricePkr)}${per} on average across ${a.cityPrices.length} cities this week, from the Pakistan Bureau of Statistics weekly price survey.` })
     const bulk = bulkPrice(a)
-    if (bulk) faqs.push({ q: `What is the ${a.name.toLowerCase()} price today for ${bulk.kg} kg?`, a: `About ${formatPkr(bulk.pkr)} at this week's average retail rate (${formatPkr(a.pricePkr!)} per kg × ${bulk.kg}). A ${bulk.kg} kg bag bought wholesale usually costs less; PBS does not survey wholesale bag prices.` })
+    if (bulk) faqs.push({ q: `What is the ${priceOf} today for ${bulk.kg} kg?`, a: `About ${formatPkr(bulk.pkr)} at this week's average retail rate (${formatPkr(a.pricePkr!)} per kg × ${bulk.kg}). A ${bulk.kg} kg bag bought wholesale usually costs less; PBS does not survey wholesale bag prices.` })
     const sorted = [...a.cityPrices].sort((x, y) => x.avg - y.avg)
-    if (sorted.length > 1) faqs.push({ q: `Where is ${a.name.toLowerCase()} cheapest?`, a: `${sorted[0]!.city} (${formatPkr(Math.round(sorted[0]!.avg))} average) and most expensive in ${sorted[sorted.length - 1]!.city} (${formatPkr(Math.round(sorted[sorted.length - 1]!.avg))}).` })
+    if (sorted.length > 1) faqs.push({ q: `Where is ${thing} cheapest?`, a: `${sorted[0]!.city} (${formatPkr(Math.round(sorted[0]!.avg))} average) and most expensive in ${sorted[sorted.length - 1]!.city} (${formatPkr(Math.round(sorted[sorted.length - 1]!.avg))}).` })
     for (const city of ['Lahore', 'Karachi', 'Islamabad']) {
       const c = a.cityPrices.find((x) => x.city.toLowerCase() === city.toLowerCase())
-      if (c) faqs.push({ q: `What is the ${a.name.toLowerCase()} price in ${city}?`, a: `${formatPkr(Math.round(c.avg))} on average${c.min && c.max && c.min !== c.max ? ` (from ${formatPkr(Math.round(c.min))} to ${formatPkr(Math.round(c.max))} in different markets)` : ''} this week.` })
+      if (c) faqs.push({ q: `What is the ${priceOf} in ${city}?`, a: `${formatPkr(Math.round(c.avg))} on average${c.min && c.max && c.min !== c.max ? ` (from ${formatPkr(Math.round(c.min))} to ${formatPkr(Math.round(c.max))} in different markets)` : ''} this week.` })
     }
     return faqs
   }
