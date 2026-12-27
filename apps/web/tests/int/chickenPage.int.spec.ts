@@ -16,6 +16,6 @@ describe('one chicken rate page', () => {
   it('lists the weekly page in the sitemap only while it has a price', () => {
     expect(pricePagesForSitemap([item('live-chicken-price', 392)]).map((p) => p.path)).toContain(NEW)
     expect(pricePagesForSitemap([item('live-chicken-price', null)]).map((p) => p.path)).not.toContain(NEW)
-    expect(pricePagesForSitemap([item('sugar-price', 150)]).map((p) => p.path)).not.toContain('/prices/meat-chicken-eggs/sugar-price')
+    expect(pricePagesForSitemap([item('salt-800g-price', 150)]).map((p) => p.path)).not.toContain('/prices/meat-chicken-eggs/salt-800g-price')
   })
 })
