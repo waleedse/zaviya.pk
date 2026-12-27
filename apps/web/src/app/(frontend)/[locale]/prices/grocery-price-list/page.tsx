@@ -182,6 +182,7 @@ export default async function GroceryPriceListPage({ params }: Params) {
               <li key={c}><Link href={rateListHref(c)} className="chip">{c} rate list</Link></li>
             ))}
             <li><Link href="/prices/cheapest-city" className="chip">Cheapest city this week</Link></li>
+            <li><Link href="/prices/punjab-rate-list" className="chip">Punjab rate list, 41 districts</Link></li>
             <li><Link href="/prices/roti-naan-price" className="chip">Roti and naan price</Link></li>
           </ul>
         </section>

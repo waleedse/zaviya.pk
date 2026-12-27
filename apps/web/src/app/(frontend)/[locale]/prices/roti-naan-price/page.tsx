@@ -4,7 +4,9 @@ import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { parseLocale } from '@/lib/locale'
 import { getOfficialRates } from '@/lib/official-rates-data'
-import { currentBreadList, gramsText, LAHORE_LISTS_URL, LAHORE_ROTI_HISTORY, LAHORE_TANDOOR, per100g, RAWALPINDI, ROTI_NAAN_PATH, ROTI_NAAN_UPDATED, type BreadList } from '@/lib/roti-naan'
+import { currentBreadList, gramsText, rotiByDistrict, LAHORE_LISTS_URL, LAHORE_ROTI_HISTORY, LAHORE_TANDOOR, per100g, RAWALPINDI, ROTI_NAAN_PATH, ROTI_NAAN_UPDATED, type BreadList } from '@/lib/roti-naan'
+import { PUNJAB_LIST_PATH, PUNJAB_SOURCE_URL } from '@/lib/punjab-rates'
+import { getPunjabRates } from '@/lib/punjab-rates-data'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 
 export const revalidate = 1800
@@ -19,8 +21,8 @@ type Params = { params: Promise<{ locale: string }> }
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Karachi' })
 
 async function load() {
-  const [lahore, karachi] = await Promise.all([getOfficialRates('lahore'), getOfficialRates('karachi')])
-  return { lahore: currentBreadList('Lahore', lahore), karachi: currentBreadList('Karachi', karachi) }
+  const [lahore, karachi, punjab] = await Promise.all([getOfficialRates('lahore'), getOfficialRates('karachi'), getPunjabRates()])
+  return { lahore: currentBreadList('Lahore', lahore), karachi: currentBreadList('Karachi', karachi), punjab: { date: punjab.date, ...rotiByDistrict(punjab.rows) } }
 }
 const roti = (l: BreadList) => l.rates.find((r) => /roti|chapati/i.test(r.name))
 const naan = (l: BreadList) => l.rates.find((r) => /naan/i.test(r.name))
@@ -72,7 +74,7 @@ const Source = ({ l }: { l: BreadList }) => (
 export default async function RotiNaanPage({ params }: Params) {
   const locale = parseLocale((await params).locale)
   if (locale === 'ur') notFound()
-  const { lahore, karachi } = await load()
+  const { lahore, karachi, punjab } = await load()
   const [lr, kr, kn] = [roti(lahore), roti(karachi), naan(karachi)]
   if (!lr || !kr || !kn) notFound()
   const naanLahore = naan(lahore)
@@ -81,6 +83,7 @@ export default async function RotiNaanPage({ params }: Params) {
   const share = `Roti ka sarkari rate: Lahore Rs ${lr.price} (${gramsText(lr.grams)}), Karachi chapati Rs ${kr.price}, naan Rs ${kn.price} (${gramsText(kn.grams)}). Poori list: ${absoluteUrl(ROTI_NAAN_PATH)}?utm_source=whatsapp&utm_medium=share&utm_campaign=price`
   const faqs = [
     { q: 'What is the roti price in Lahore today?', a: `The official price is Rs ${lr.price} for a ${gramsText(lr.grams)} tandoori roti, on the ${lahore.issuer} list of ${day(lahore.date)}. Many tandoors charge Rs ${LAHORE_TANDOOR.roti}, ${LAHORE_TANDOOR.source} reported on ${day(LAHORE_TANDOOR.date)}.` },
+    { q: 'What is the roti rate in Punjab today?', a: `Rs ${punjab.usual} in ${punjab.usualCount} of ${punjab.total} districts, on the government list of ${day(punjab.date)}.${punjab.other.length ? ` ${punjab.other.map((o) => `${o.district} has Rs ${o.price}`).join(', ')}.` : ''}` },
     { q: 'What is the naan price in Lahore?', a: naanLahore ? `Rs ${naanLahore.price} for ${gramsText(naanLahore.grams)}, on the list of ${day(lahore.date)}.` : `The list of ${day(lahore.date)} names a 120 g naan but leaves its price empty. Tandoors were charging Rs ${LAHORE_TANDOOR.naan} in late October 2026, up from Rs ${LAHORE_TANDOOR.naanBefore}.` },
     { q: 'What is the naan price in Karachi?', a: `${karachi.rates.filter((r) => /naan/i.test(r.name)).map((r) => `Rs ${r.price} for ${gramsText(r.grams)}`).join(', ')}. A ${gramsText(kr.grams)} chapati is Rs ${kr.price}. The Commissioner's list has been in force since ${day(karachi.date)}.` },
     { q: 'Where can I complain if a tandoor charges more?', a: 'In Lahore call 0800-02345 or use the Qeemat Punjab app; both are printed on the notice. In Karachi call the toll-free number 1299 printed on the Commissioner\'s list.' },
@@ -142,10 +145,13 @@ export default async function RotiNaanPage({ params }: Params) {
           </ul>
         </section>
 
-        <section aria-labelledby="pindi">
-          <h2 id="pindi" className="font-display text-2xl font-bold">Roti price in Rawalpindi</h2>
+        <section aria-labelledby="punjab">
+          <h2 id="punjab" className="font-display text-2xl font-bold">Roti rate in Punjab, district by district</h2>
           <p className="mt-1">
-            The district administration fixed roti at Rs {RAWALPINDI.roti} and took naan off its list, <a href={RAWALPINDI.url} target="_blank" rel="noopener" className="underline">{RAWALPINDI.source}</a> reported on {day(RAWALPINDI.date)}. We have not seen the notice itself.
+            Roti is Rs {punjab.usual} in {punjab.usualCount} of {punjab.total} districts on the <a href={PUNJAB_SOURCE_URL} target="_blank" rel="noopener" className="underline">Punjab government&apos;s list</a> of {day(punjab.date)}.{punjab.other.length ? ` It is different in ${punjab.other.map((o) => `${o.district} (Rs ${o.price})`).join(', ')}.` : ''}
+          </p>
+          <p className="mt-2">
+            In Rawalpindi the administration took naan off its list, <a href={RAWALPINDI.url} target="_blank" rel="noopener" className="underline">{RAWALPINDI.source}</a> reported on {day(RAWALPINDI.date)}. All other rates are on the <Link href={PUNJAB_LIST_PATH} className="font-semibold underline">Punjab rate list</Link>.
           </p>
         </section>
 
@@ -161,6 +167,7 @@ export default async function RotiNaanPage({ params }: Params) {
           <h2 id="more" className="font-display text-2xl font-bold">Other official prices</h2>
           <ul className="mt-3 flex flex-wrap gap-2">
             {[
+              [PUNJAB_LIST_PATH, 'Punjab rate list'],
               ['/prices/rate-list/lahore', 'Lahore rate list'],
               ['/prices/rate-list/karachi', 'Karachi rate list'],
               ['/prices/atta-rice/atta-20kg-price', 'Atta price 20 kg'],

@@ -82,7 +82,7 @@ const OFFICIAL_ROW: Record<string, { list: OfficialList; re: RegExp }> = {
   'fresh-milk-price': { list: 'milk', re: /milk/i },
   'dahi-price': { list: 'milk', re: /curd|dahi|yog/i },
   'atta-20kg-price': { list: 'atta', re: /^regular atta/i },
-  'beef-price': { list: 'beef', re: /^beef with bone/i },
+  'beef-price': { list: 'beef', re: /^beef( with bone)?$/i },
   'mutton-price': { list: 'mutton', re: /^mutton/i },
 }
 export function officialRowFor(slug: string, lists: OfficialRateList[]): { list: OfficialRateList; item: OfficialRateItem } | null {
@@ -94,7 +94,7 @@ export function officialRowFor(slug: string, lists: OfficialRateList[]): { list:
 
 /** "Rs 145 per kg for regular atta (No. 2.5)": the unit is always said, the kind of atta too, since the page is about a 20 kg bag */
 export function officialPriceText({ list, item }: { list: OfficialRateList; item: OfficialRateItem }): string {
-  const what = list.list === 'atta' || list.list === 'beef' ? ` for ${item.name[0]!.toLowerCase()}${item.name.slice(1)}` : ''
+  const what = list.list === 'atta' || / with bone/i.test(item.name) ? ` for ${item.name[0]!.toLowerCase()}${item.name.slice(1)}` : ''
   return `Rs ${item.market.toLocaleString('en-US')} ${item.unit ?? 'per kg'}${what}`
 }
 

@@ -7,11 +7,14 @@ import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { PageHero } from '@/components/layout/PageHero'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { applianceHref, PRICES_HUB } from '@/components/appliances/ApplianceViews'
+import { PunjabDistrictRates } from '@/components/appliances/PunjabDistrictRates'
 import { getAppliances } from '@/lib/appliances/queries'
 import { cityHref, hasCityPages, rateListCities, rateListHref, rateListRows, rateListTitle, type RateListRow } from '@/lib/appliances/cities'
 import { dataDay } from '@/lib/appliances/logic'
 import { headlineRates, OFFICIAL_LIST_NAMES, OFFICIAL_LIST_NOTES, officialRateTitle, priceKinds, type OfficialRateList } from '@/lib/official-rates'
 import { getOfficialRates } from '@/lib/official-rates-data'
+import { punjabRow } from '@/lib/punjab-rates'
+import { getPunjabRates } from '@/lib/punjab-rates-data'
 import { ROTI_NAAN_PATH } from '@/lib/roti-naan'
 import { parseLocale } from '@/lib/locale'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
@@ -27,9 +30,10 @@ const withUnit = (r: RateListRow) => `${r.item.name} ${rs(r.row.avg)}${r.item.un
 const surveyIso = (item: RateListRow['item']) => item.specs.find((x) => /collected on/i.test(x.label))?.value ?? item.priceUpdatedAt
 
 async function load(city: string) {
-  const [all, official] = await Promise.all([getAppliances(), getOfficialRates(city)])
+  const [all, official, punjab] = await Promise.all([getAppliances(), getOfficialRates(city), getPunjabRates()])
   const list = rateListRows(all, city)
-  return list ? { all, official, ...list } : null
+  const row = list && punjabRow(punjab, list.city)
+  return list ? { all, official, punjab: row ? { row, date: punjab.date } : null, ...list } : null
 }
 
 /** One official list as a table: shop price first, then bachat bazaar and mandi when the list has them */
@@ -115,7 +119,7 @@ export default async function CityRateListPage({ params }: Params) {
   if (parseLocale(raw) === 'ur') notFound()
   const d = await load(city)
   if (!d) notFound()
-  const { rows, all, official } = d
+  const { rows, all, official, punjab } = d
   const top = official[0]
   const topDay = top ? dataDay(top.listDate) : null
   const place = d.city
@@ -190,6 +194,7 @@ export default async function CityRateListPage({ params }: Params) {
             </p>
           </section>
         ) : null}
+        {punjab ? <PunjabDistrictRates {...punjab} /> : null}
         <section aria-labelledby="rate-list" className="card-surface overflow-x-auto p-4 md:p-5">
           <h2 id="rate-list" className="font-display text-xl font-bold">
             {top ? `Weekly average prices in ${place}` : `Rate list in ${place}`}
