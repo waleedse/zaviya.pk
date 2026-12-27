@@ -72,5 +72,6 @@ export function itemTitle(a: ApplianceView, when: string, year = modelYear()): s
     if (`${t}: ${[...cities, c].join(', ')}`.length > TITLE_MAX) break
     cities.push(c)
   }
-  return cities.length ? `${t}: ${cities.join(', ')}` : t
+  // one city alone would read as if the page were only about that city
+  return cities.length > 1 ? `${t}: ${cities.join(', ')}` : t
 }

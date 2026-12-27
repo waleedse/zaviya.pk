@@ -17,7 +17,7 @@ export function GroceryGuide({ a }: { a: ApplianceView }) {
   return (
     <section aria-labelledby="by-weight" data-testid="grocery-guide">
       <h2 id="by-weight" className="font-display text-xl font-bold">
-        {name} for {g.rows.map((r) => (r.kg === 0.5 ? 'half' : r.kg)).join(', ')} kg
+        {thing} price for {g.rows.map((r) => (r.kg === 0.5 ? 'half' : r.kg)).join(', ')} kg
       </h2>
       <p className="mt-2">
         {thing} costs {rs(a.pricePkr!)} for {a.unit ?? '1 kg'} on average{g.day ? ` in the survey of ${day(g.day)}` : ''}. {g.cheapest.city} is cheapest at {rs(g.cheapest.avg)} and {g.costliest.city} is dearest at {rs(g.costliest.avg)}, {g.gapPct}% more for the same weight.

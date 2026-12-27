@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: Params) {
   const description = road
     ? `${searchName(a)} price in Pakistan: ${rs} on the official Honda store, about Rs ${road.total.toLocaleString('en-US')} with registration, token and smart card in Punjab. Versions compared, price changes since 2025.`
     : grocery
-    ? `${searchName(a)} today (${a.name}): ${rs ? `${rs} average this week` : 'no average this week'}, with the lowest and highest price in ${a.cityPrices.length || 17} cities from the PBS weekly survey, and the price history.`
+    ? `${searchName(a)} today: ${rs ? `${rs}${a.unit ? ` for ${a.unit}` : ''} on average this week` : `${a.name}, no average this week`}, with the lowest and highest price in ${a.cityPrices.length || 17} cities from the PBS weekly survey, and the price history.`
     : `${full} price in Pakistan: ${rs ? `${rs} on ${sourceText(a)}` : 'not shown by the maker yet'}. ${a.category.group === 'vehicles' ? 'Variants, ex-factory price, price history and comparisons.' : `Specs, price history, similar ${cat.name.toLowerCase()} and where to buy.`}`
   return buildPageMetadata({
     locale,

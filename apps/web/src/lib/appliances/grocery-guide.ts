@@ -66,7 +66,11 @@ export interface GroceryListRow {
   costliest: { city: string; avg: number }
 }
 
-/** Every surveyed grocery with a price, grouped by category in the order of the data */
+/** What a kitchen buys first comes first; a new category lands at the end */
+const CATEGORY_ORDER = ['atta-rice', 'sugar-tea-spices', 'cooking-oil-ghee', 'milk-dairy', 'meat-chicken-eggs', 'vegetables-fruits', 'daal-pulses', 'lpg-fuel-household']
+const orderOf = (slug: string) => (CATEGORY_ORDER.indexOf(slug) + 1 || CATEGORY_ORDER.length + 1)
+
+/** Every surveyed grocery with a price, grouped by category */
 export function groceryList(all: ApplianceView[]): { category: ApplianceView['category']; rows: GroceryListRow[] }[] {
   const groups = new Map<string, { category: ApplianceView['category']; rows: GroceryListRow[] }>()
   for (const item of all) {
@@ -78,7 +82,7 @@ export function groceryList(all: ApplianceView[]): { category: ApplianceView['ca
     groups.set(item.category.slug, g)
   }
   for (const g of groups.values()) g.rows.sort((x, y) => x.item.name.localeCompare(y.item.name))
-  return [...groups.values()].sort((x, y) => y.rows.length - x.rows.length || x.category.name.localeCompare(y.category.name))
+  return [...groups.values()].sort((x, y) => orderOf(x.category.slug) - orderOf(y.category.slug) || x.category.name.localeCompare(y.category.name))
 }
 
 /** The survey day the list speaks for: the newest one among its items */
