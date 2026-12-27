@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
+import { DeskLine } from '@/components/seo/DeskLine'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { parseLocale } from '@/lib/locale'
 import { localePath } from '@/lib/i18n'
@@ -15,12 +16,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     locale,
     title:
       locale === 'ur'
-        ? 'انکم ٹیکس ریٹرن کی آخری تاریخ 31 اکتوبر 2026 | IRIS پر فائل کرنے کا طریقہ'
-        : 'FBR Tax Return Last Date 31 October 2026: How to File on IRIS',
+        ? 'انکم ٹیکس ریٹرن کی آخری تاریخ 2026: کمپنیاں 31 دسمبر، افراد 31 اکتوبر'
+        : 'FBR Tax Return Last Date 2026: 31 December for Companies',
     description:
       locale === 'ur'
-        ? 'ایف بی آر نے ٹیکس سال 2026 کے انکم ٹیکس ریٹرن کی آخری تاریخ 31 اکتوبر 2026 کر دی۔ IRIS پر ریٹرن فائل کرنے کے مراحل اور ویلتھ اسٹیٹمنٹ کی وارننگ۔'
-        : 'FBR has extended the Tax Year 2026 income tax return deadline to 31 October 2026. Who is covered, how to file on the IRIS portal, and the wealth statement mistake that blocks submission.',
+        ? 'کمپنیوں کے لیے ٹیکس ریٹرن کی آخری تاریخ 31 دسمبر 2026 ہے۔ افراد اور AOP کی تاریخ 31 اکتوبر کو گزر گئی، وہ اب بھی لیٹ ریٹرن فائل کر سکتے ہیں۔'
+        : 'Companies with a June year end file the Tax Year 2026 return by 31 December 2026. The last date for individuals and AOPs was 31 October. How to file late, what it costs, and the IRIS steps.',
     enPath: '/income-tax-return-deadline-pakistan',
     urPath: '/ur/income-tax-return-deadline-pakistan',
     absoluteTitle: true,
@@ -35,6 +36,8 @@ export default async function TaxReturnDeadlinePage({ params }: { params: Promis
   const isUr = locale === 'ur'
   const days = daysToDeadline()
   const deadline = dateLabel(DEADLINE.date, isUr)
+  const companyDays = daysToDeadline(new Date(), DEADLINE.companyDate)
+  const companyDeadline = dateLabel(DEADLINE.companyDate, isUr)
 
   const countdown = isUr
     ? days > 1
@@ -43,14 +46,14 @@ export default async function TaxReturnDeadlinePage({ params }: { params: Promis
         ? 'آخری تاریخ کل ہے۔'
         : days === 0
           ? 'آخری تاریخ آج ہے۔'
-          : 'یہ آخری تاریخ گزر چکی ہے۔ نئی تاریخ کے لیے ایف بی آر کا اعلان دیکھیں۔'
+          : 'یہ تاریخ گزر چکی ہے۔ ریٹرن اب بھی فائل ہو سکتا ہے، مگر لیٹ شمار ہوگا۔'
     : days > 1
       ? `${days} days left.`
       : days === 1
         ? 'The deadline is tomorrow.'
         : days === 0
           ? 'The deadline is today.'
-          : 'This deadline has passed. Check FBR for any new date.'
+          : 'This date has passed. You can still file, but the return counts as late.'
 
   const steps = isUr
     ? [
@@ -73,13 +76,14 @@ export default async function TaxReturnDeadlinePage({ params }: { params: Promis
   const faqs = isUr
     ? [
         { q: 'انکم ٹیکس ریٹرن کی آخری تاریخ کب ہے؟', a: `ٹیکس سال ${DEADLINE.taxYear} کے لیے آخری تاریخ ${deadline} ہے (${DEADLINE.circular})۔ پہلے یہ تاریخ ${dateLabel(DEADLINE.previousDate, true)} تھی۔` },
-        { q: 'ٹیکس ریٹرن کی last date kab hai؟', a: `Tax return ki last date ${deadline} hai. Is se pehle IRIS par login karke return submit kar dein.` },
+        { q: 'ٹیکس ریٹرن کی last date kab hai؟', a: `Afraad aur AOP ke liye ${deadline} thi, companies ke liye ${companyDeadline} hai. Jo reh gaye hain woh ab bhi IRIS par late return bhar sakte hain.` },
         { q: 'ریٹرن کہاں فائل کریں؟', a: 'ایف بی آر کے IRIS پورٹل iris.fbr.gov.pk پر۔ ہم آپ کی جانب سے ریٹرن فائل نہیں کرتے۔' },
         { q: 'ویلتھ اسٹیٹمنٹ کیوں ضروری ہے؟', a: 'ویلتھ اسٹیٹمنٹ اور ریٹرن میں فرق ہو تو ریٹرن جمع ہونے میں رکاوٹ آ سکتی ہے، اس لیے جمع کرانے سے پہلے دونوں کا ریکنسائل کریں۔' },
       ]
     : [
-        { q: 'What is the last date to file the income tax return?', a: `For Tax Year ${DEADLINE.taxYear} the deadline is ${deadline}, under ${DEADLINE.circular}. The earlier date was ${dateLabel(DEADLINE.previousDate, false)}.` },
-        { q: 'Tax return ki last date kab hai?', a: `Tax return ki last date ${deadline} hai. Us se pehle IRIS par login karke return submit kar dein.` },
+        { q: 'What is the last date to file the income tax return?', a: `For Tax Year ${DEADLINE.taxYear} it was ${deadline} for individuals and AOPs, under ${DEADLINE.circular}. A company whose tax year ended between 1 January and 30 June 2026 has until ${companyDeadline}.` },
+        { q: 'Can I still file my return after 31 October 2026?', a: 'Yes. IRIS accepts late returns. A penalty can apply, and an individual needs the Rs 25,000 surcharge or Form ATL-U to get on the Active Taxpayers List.' },
+        { q: 'Tax return ki last date kab hai?', a: `Afraad aur AOP ke liye ${deadline} thi, companies ke liye ${companyDeadline} hai. Jo reh gaye hain woh ab bhi IRIS par late return bhar sakte hain, magar Active Taxpayers List mein aane ke liye Rs 25,000 surcharge ya Form ATL-U chahiye.` },
         { q: 'Where do I file my return?', a: 'On the FBR IRIS portal at iris.fbr.gov.pk. Zaviya does not file returns on your behalf.' },
         { q: 'Why does the wealth statement matter?', a: 'If the wealth statement and the return do not reconcile, submission can be blocked, so reconcile both before you submit.' },
         { q: 'I am salaried. Is there anything extra?', a: 'Where salary is more than half of your income, FBR’s guide refers to Declaration Form 114(I). Check the FBR filing guide linked below for the current requirement.' },
@@ -105,15 +109,42 @@ export default async function TaxReturnDeadlinePage({ params }: { params: Promis
             › {isUr ? 'ٹیکس ریٹرن آخری تاریخ' : 'Tax return deadline'}
           </nav>
           <h1 className="font-display text-[clamp(1.9rem,1.4rem+2vw,3rem)] font-extrabold leading-tight">
-            {isUr ? 'انکم ٹیکس ریٹرن کی آخری تاریخ 31 اکتوبر 2026' : 'FBR tax return last date: 31 October 2026'}
+            {isUr ? 'انکم ٹیکس ریٹرن کی آخری تاریخ 2026' : 'FBR tax return last date 2026'}
           </h1>
-          <div className="rounded-2xl border border-border bg-bg p-5">
-            <p className="text-sm font-semibold uppercase tracking-wide text-fg-muted">{isUr ? `ٹیکس سال ${DEADLINE.taxYear} کی آخری تاریخ` : `Tax Year ${DEADLINE.taxYear} deadline`}</p>
-            <p className="mt-1 font-display text-4xl font-extrabold">{deadline}</p>
-            <p className="mt-2 text-fg-muted">
-              {countdown} {DEADLINE.circular}. {isUr ? 'معلومات کی تاریخ' : 'As of'} {dateLabel(DEADLINE.asOf, isUr)}.
-            </p>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border border-border bg-bg p-5">
+              <p className="text-sm font-semibold uppercase tracking-wide text-fg-muted">{isUr ? 'کمپنیاں (جون میں ختم ہونے والا سال)' : 'Companies (June year end)'}</p>
+              <p className="mt-1 font-display text-3xl font-extrabold">{companyDeadline}</p>
+              <p className="mt-2 text-fg-muted">
+                {isUr
+                  ? companyDays > 1
+                    ? `${companyDays} دن باقی ہیں۔`
+                    : companyDays === 1
+                      ? 'آخری تاریخ کل ہے۔'
+                      : companyDays === 0
+                        ? 'آخری تاریخ آج ہے۔'
+                        : 'یہ تاریخ گزر چکی ہے۔'
+                  : companyDays > 1
+                    ? `${companyDays} days left.`
+                    : companyDays === 1
+                      ? 'The last date is tomorrow.'
+                      : companyDays === 0
+                        ? 'The last date is today.'
+                        : 'This date has passed.'}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border bg-bg p-5">
+              <p className="text-sm font-semibold uppercase tracking-wide text-fg-muted">{isUr ? 'افراد اور AOP' : 'Individuals and AOPs'}</p>
+              <p className="mt-1 font-display text-3xl font-extrabold">{deadline}</p>
+              <p className="mt-2 text-fg-muted">{countdown}</p>
+              <p className="mt-2">
+                <Link href="/late-filer-fee-pakistan" className="font-semibold underline">
+                  {isUr ? 'لیٹ فائلر فیس اور Form ATL-U' : 'Late filer fee and how to avoid Rs 25,000'}
+                </Link>
+              </p>
+            </div>
           </div>
+          <DeskLine date={DEADLINE.asOf} source={isUr ? 'ایف بی آر' : `FBR's due dates page and ${DEADLINE.circular}`} locale={locale} />
         </div>
       </section>
 
@@ -123,7 +154,7 @@ export default async function TaxReturnDeadlinePage({ params }: { params: Promis
           <p className="mt-2 text-fg-muted">
             {isUr
               ? `یہ توسیع ان افراد اور AOP کے لیے ہے جن کی تاریخ پہلے ${dateLabel(DEADLINE.previousDate, true)} تک بڑھائی گئی تھی۔ اپنی صورتِ حال کے لیے سرکاری سرکلر دیکھیں۔`
-              : `The extension applies to individuals and associations of persons whose date had earlier been moved to ${dateLabel(DEADLINE.previousDate, false)}. Read the official circular for your own case.`}
+              : `The extension applies to individuals and associations of persons whose date had earlier been moved to ${dateLabel(DEADLINE.previousDate, false)}. Companies follow section 118 of the Income Tax Ordinance: a tax year ending between 1 January and 30 June is due by 31 December, any other by 30 September.`}
           </p>
         </section>
 
