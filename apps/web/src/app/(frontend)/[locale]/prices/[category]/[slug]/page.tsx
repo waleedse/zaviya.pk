@@ -2,6 +2,7 @@ import { offersFor } from '@/lib/offers/queries'
 import { notFound } from 'next/navigation'
 import { HondaBikeSections } from '@/components/appliances/HondaBikeSections'
 import { ApplianceListView, AppliancePageView } from '@/components/appliances/ApplianceViews'
+import { GroceryGuide } from '@/components/appliances/GroceryGuide'
 import { INDEXABLE_GROCERY_ITEMS } from '@/lib/appliances/cities'
 import { INDEXABLE_BIKES, bikeFaqs, bikePageIndexable, onRoadPunjab } from '@/lib/appliances/honda-bikes'
 import { getAppliances } from '@/lib/appliances/queries'
@@ -106,7 +107,7 @@ export default async function ApplianceOrBrandPage({ params }: Params) {
       similar={similarAppliances(a, all, 6)}
       faqs={[...productFaqs(a), ...bikeFaqs(a, models)]}
       offers={offers}
-      extra={models.length ? <HondaBikeSections a={a} models={models} /> : undefined}
+      extra={models.length ? <HondaBikeSections a={a} models={models} /> : <GroceryGuide a={a} />}
     />
   )
 }

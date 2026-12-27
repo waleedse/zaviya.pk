@@ -26,7 +26,19 @@ export const CITY_PAGE_ITEMS = [
  */
 export const INDEXABLE_CITY_ITEMS: readonly string[] = ['fresh-milk-price', 'dahi-price', 'eggs-price', 'atta-20kg-price']
 /** Grocery pages (all cities on one page) that are indexed: the weekly PBS figure arrives by itself, unlike the hand-edited page it replaced. */
-export const INDEXABLE_GROCERY_ITEMS: readonly string[] = ['live-chicken-price']
+export const INDEXABLE_GROCERY_ITEMS: readonly string[] = [
+  'live-chicken-price',
+  // 28 Dec 2026: Google's first page for these is shops, PDFs and old news (checked live, gl=pk). They carry the
+  // GroceryGuide section (price per weight, a year ago, city gap). Add an item only after the same check.
+  'firewood-price',
+  'gur-price',
+  'mustard-oil-price',
+  'sugar-price',
+  'beef-price',
+  'mutton-price',
+  'daal-mash-price',
+  'daal-chana-price',
+]
 export const INDEXABLE_CITIES: readonly string[] = ['karachi', 'lahore']
 export const cityPageIndexable = (slug: string, city: string): boolean => INDEXABLE_CITY_ITEMS.includes(slug) && INDEXABLE_CITIES.includes(citySlug(city))
 

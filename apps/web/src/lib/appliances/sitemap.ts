@@ -4,6 +4,7 @@ import { lastPriceChange, newestOf } from '../lastmod'
 import { getAppliances } from './queries'
 import { getOfficialRates } from '../official-rates-data'
 import { INDEXABLE_GROCERY_ITEMS, cityHref, cityPageIndexable, cityPages, citySlug, rateListCities, rateListHref } from './cities'
+import { GROCERY_GUIDE_ON, GROCERY_LIST_PATH, hasGroceryGuide } from './grocery-guide'
 import { SPECS_READ_ON, bikePageIndexable } from './honda-bikes'
 import { MIN_INDEXABLE_APPLIANCE_LIST, applianceIndexable, categorySummaries, comparePairs, sitemapItems } from './logic'
 import type { ApplianceView } from './logic'
@@ -76,8 +77,14 @@ export function pricePagesForSitemap(all: ApplianceView[]): { path: string; last
   const bikes = all
     .filter((a) => bikePageIndexable(a.slug) && applianceIndexable(a))
     .map((a) => ({ path: `/prices/${a.category.slug}/${a.slug}`, lastmod: newestOf([`${SPECS_READ_ON}T00:00:00.000Z`, itemLastmod(a)]) }))
-  const items = all.filter((a) => INDEXABLE_GROCERY_ITEMS.includes(a.slug) && applianceIndexable(a)).map((a) => ({ path: `/prices/${a.category.slug}/${a.slug}`, lastmod: itemLastmod(a) }))
-  return [...categories, ...bikes, ...items, ...cities, ...rateListCities(all).map((city) => ({ path: rateListHref(city), lastmod: groceries }))]
+  // the guide section arrived on GROCERY_GUIDE_ON; after that only a new price is a change
+  const guideDay = `${GROCERY_GUIDE_ON}T00:00:00.000Z`
+  const items = all
+    .filter((a) => INDEXABLE_GROCERY_ITEMS.includes(a.slug) && applianceIndexable(a))
+    .map((a) => ({ path: `/prices/${a.category.slug}/${a.slug}`, lastmod: hasGroceryGuide(a) ? newestOf([guideDay, itemLastmod(a)]) : itemLastmod(a) }))
+  const rateCities = rateListCities(all)
+  const list = rateCities.length ? [{ path: GROCERY_LIST_PATH, lastmod: newestOf([guideDay, groceries]) }] : []
+  return [...categories, ...list, ...bikes, ...items, ...cities, ...rateCities.map((city) => ({ path: rateListHref(city), lastmod: groceries }))]
 }
 
 export const applianceSitemapPages = async (): Promise<{ path: string; lastmod?: string }[]> => {
