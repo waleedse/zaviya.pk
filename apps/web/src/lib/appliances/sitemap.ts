@@ -5,6 +5,7 @@ import { getAppliances } from './queries'
 import { getOfficialRates } from '../official-rates-data'
 import { INDEXABLE_GROCERY_ITEMS, cityHref, cityPageIndexable, cityPages, citySlug, rateListCities, rateListHref } from './cities'
 import { GROCERY_GUIDE_ON, GROCERY_LIST_PATH, hasGroceryGuide } from './grocery-guide'
+import { ROTI_NAAN_PATH, ROTI_NAAN_UPDATED } from '../roti-naan'
 import { SPECS_READ_ON, bikePageIndexable } from './honda-bikes'
 import { MIN_INDEXABLE_APPLIANCE_LIST, applianceIndexable, categorySummaries, comparePairs, sitemapItems } from './logic'
 import type { ApplianceView } from './logic'
@@ -83,7 +84,7 @@ export function pricePagesForSitemap(all: ApplianceView[]): { path: string; last
     .filter((a) => INDEXABLE_GROCERY_ITEMS.includes(a.slug) && applianceIndexable(a))
     .map((a) => ({ path: `/prices/${a.category.slug}/${a.slug}`, lastmod: hasGroceryGuide(a) ? newestOf([guideDay, itemLastmod(a)]) : itemLastmod(a) }))
   const rateCities = rateListCities(all)
-  const list = rateCities.length ? [{ path: GROCERY_LIST_PATH, lastmod: newestOf([guideDay, groceries]) }] : []
+  const list = rateCities.length ? [{ path: GROCERY_LIST_PATH, lastmod: newestOf([guideDay, groceries]) }, { path: ROTI_NAAN_PATH, lastmod: `${ROTI_NAAN_UPDATED}T00:00:00.000Z` }] : []
   return [...categories, ...list, ...bikes, ...items, ...cities, ...rateCities.map((city) => ({ path: rateListHref(city), lastmod: groceries }))]
 }
 

@@ -12,6 +12,7 @@ import { cityHref, hasCityPages, rateListCities, rateListHref, rateListRows, rat
 import { dataDay } from '@/lib/appliances/logic'
 import { headlineRates, OFFICIAL_LIST_NAMES, OFFICIAL_LIST_NOTES, officialRateTitle, priceKinds, type OfficialRateList } from '@/lib/official-rates'
 import { getOfficialRates } from '@/lib/official-rates-data'
+import { ROTI_NAAN_PATH } from '@/lib/roti-naan'
 import { parseLocale } from '@/lib/locale'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 
@@ -32,7 +33,7 @@ async function load(city: string) {
 }
 
 /** One official list as a table: shop price first, then bachat bazaar and mandi when the list has them */
-function OfficialTable({ l }: { l: OfficialRateList }) {
+function OfficialTable({ l, issuer }: { l: OfficialRateList; issuer: string }) {
   const bachat = l.items.some((i) => i.bachat)
   const mandi = l.items.some((i) => i.mandi)
   const second = l.items.some((i) => i.second)
@@ -41,6 +42,14 @@ function OfficialTable({ l }: { l: OfficialRateList }) {
       <h3 className="font-display text-lg font-bold">
         {OFFICIAL_LIST_NAMES[l.list]}: list of {dateText(l.listDate)}
       </h3>
+      {l.issuer !== issuer ? (
+        <p className="text-sm text-fg-muted">
+          Issued by the{' '}
+          <a href={l.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline">
+            {l.issuer}
+          </a>
+        </p>
+      ) : null}
       <table className="mt-2 w-full min-w-[520px] border-collapse text-start text-sm">
         <thead>
           <tr className="border-b border-border text-fg-muted">
@@ -164,7 +173,7 @@ export default async function CityRateListPage({ params }: Params) {
               {top.issuer} rate list
             </h2>
             {official.map((l) => (
-              <OfficialTable key={l.list} l={l} />
+              <OfficialTable key={l.list} l={l} issuer={top.issuer} />
             ))}
             <p className="mt-3 text-sm text-fg-muted">
               Source:{' '}
@@ -172,6 +181,12 @@ export default async function CityRateListPage({ params }: Params) {
                 {top.issuer}, official price lists
               </a>
               . We read the numbers from the printed list. A list stays in force until the next one is issued.
+              {official.some((l) => l.list === 'naan') ? (
+                <>
+                  {' '}
+                  See also <Link href={ROTI_NAAN_PATH} className="font-semibold underline">roti and naan price in Lahore and Karachi</Link>.
+                </>
+              ) : null}
             </p>
           </section>
         ) : null}

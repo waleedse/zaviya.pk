@@ -1,12 +1,15 @@
 import { unstable_cache } from 'next/cache'
+import type { Where } from 'payload'
 import { getPayloadClient } from './payload'
 import { OFFICIAL_RATES_TAG } from './revalidate'
-import { newestLists, type OfficialList, type OfficialRateItem, type OfficialRateList } from './official-rates'
+import { newestLists, STANDING_LISTS, type OfficialList, type OfficialRateItem, type OfficialRateList } from './official-rates'
 
 async function load(): Promise<OfficialRateList[]> {
   const payload = await getPayloadClient()
-  const res = await payload.find({ collection: 'official-rates', sort: '-listDate', limit: 60, depth: 0, pagination: false, overrideAccess: true })
-  return res.docs.map((d) => ({
+  const find = (where: Where, limit: number) => payload.find({ collection: 'official-rates', where, sort: '-listDate', limit, depth: 0, pagination: false, overrideAccess: true })
+  // apart, so the daily lists cannot push a list of last October (still in force) out of the newest 60
+  const [daily, standing] = await Promise.all([find({ list: { not_in: [...STANDING_LISTS] } }, 60), find({ list: { in: [...STANDING_LISTS] } }, 60)])
+  return [...daily.docs, ...standing.docs].map((d) => ({
     city: d.city,
     list: d.list as OfficialList,
     // stored as noon UTC of the printed day, so the date part is the printed day
@@ -17,7 +20,7 @@ async function load(): Promise<OfficialRateList[]> {
   }))
 }
 
-const cached = unstable_cache(load, ['official-rates'], { revalidate: 300, tags: [OFFICIAL_RATES_TAG] })
+const cached = unstable_cache(load, ['official-rates-2'], { revalidate: 300, tags: [OFFICIAL_RATES_TAG] })
 
 const pktDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' })
 
