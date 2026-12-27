@@ -2,6 +2,7 @@
  * SEO reset 3 (13 Dec 2026): which URLs we want Google to rank. One place for the sitemap and for the page metadata.
  * Plan: ~/.zaviya-agents/shared/SEO-RESET-PLAN-2026-12-12.md (steps 3 and 4).
  */
+import { LATE_FILER_PATH, LATE_READ_ON } from './late-filer'
 import { RAMADAN_UPDATED, ramadanSitemapPaths } from './ramadan-2027'
 
 /**
@@ -75,6 +76,8 @@ export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
   '/basant-2027-lahore': '2026-12-26',
   ...Object.fromEntries(ramadanSitemapPaths().map((p) => [p, RAMADAN_UPDATED])),
   '/fuel-relief-9771-pakistan': '2026-12-26',
+  [LATE_FILER_PATH]: LATE_READ_ON,
+  '/income-tax-return-deadline-pakistan': '2026-12-27',
   '/bisp-8171-pakistan': '2026-12-26',
   '/passport-office-nadra': '2026-12-26',
   '/passport-fee-pakistan': '2026-12-26',
@@ -96,6 +99,7 @@ export const CORE_TOOL_PATHS: readonly string[] = [
   '/fuel-relief-9771-pakistan',
   '/sbp-policy-rate',
   '/income-tax-return-deadline-pakistan',
+  LATE_FILER_PATH,
   '/loan-emi-calculator-pakistan',
   '/shab-e-meraj-shab-e-barat-2027',
   '/public-holidays-2027-pakistan',

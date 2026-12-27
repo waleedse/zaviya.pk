@@ -129,6 +129,10 @@ export default async function AtlPage({ params }: { params: Promise<{ locale: st
             <Link href={localePath(locale, '/income-tax-return-deadline-pakistan')} className="underline">
               {isUr ? 'انکم ٹیکس ریٹرن کی آخری تاریخ' : 'Income tax return deadline'}
             </Link>
+            {' · '}
+            <Link href="/late-filer-fee-pakistan" className="underline">
+              {isUr ? 'لیٹ فائلر فیس اور Form ATL-U' : 'Late filer fee 2026: Rs 25,000 or Form ATL-U'}
+            </Link>
           </p>
         </section>
 
