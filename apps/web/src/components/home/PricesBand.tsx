@@ -47,6 +47,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     ur: 'نتائج اور ملازمتیں',
     items: [
       { path: '/results/matric-date-sheet-2027', en: 'Matric date sheet 2027 Punjab board', ur: 'میٹرک ڈیٹ شیٹ 2027' },
+      { path: '/results/matric-admission-fee-2027', en: '10th class admission fees 2027', ur: 'میٹرک داخلہ فیس 2027' },
       { path: '/results/inter-date-sheet-2027', en: '2nd year date sheet 2027 Punjab board', ur: 'انٹر ڈیٹ شیٹ 2027' },
       { path: '/results/inter-supplementary-result-2026', en: '12th class 2nd annual result 2026 date', ur: 'انٹر سپلیمنٹری رزلٹ 2026' },
       { path: '/results/matric-supplementary-result-2026', en: 'Matric supplementary result 2026 date', ur: 'میٹرک سپلیمنٹری رزلٹ 2026' },

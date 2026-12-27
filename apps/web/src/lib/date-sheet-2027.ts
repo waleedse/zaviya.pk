@@ -4,7 +4,7 @@
  */
 
 /** Day the facts below last changed (visible date and JSON-LD dateModified) */
-export const DATE_SHEET_UPDATED = '2026-12-22'
+export const DATE_SHEET_UPDATED = '2026-12-27'
 
 export interface NoticeLink {
   label: string
@@ -38,10 +38,6 @@ export const QUETTA_SHEET: NoticeLink = {
 export const MOCK_REPORT: NoticeLink = {
   label: 'ProPakistani, 21 December 2026',
   url: 'https://propakistani.pk/2026/12/21/punjab-announces-mock-exam-date-sheet-for-classes-9-and-10/',
-}
-export const RESULT_REPORT: NoticeLink = {
-  label: 'Bloom Pakistan',
-  url: 'https://bloompakistan.com/punjab-announces-matric-exam-schedule-for-2027/',
 }
 export const INTER_ORDER_REPORT: NoticeLink = {
   label: 'TechJuice, 22 December 2026',

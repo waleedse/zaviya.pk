@@ -34,6 +34,9 @@ export const PERMANENT_REDIRECTS: { source: string; destination: string }[] = [
   { source: '/pakistan/lhc-dismisses-basant-plea-premature-10-day-celebrations', destination: '/basant-2027-lahore' },
   { source: '/pakistan/basant-2027-lahore-safety-rules-march-12-14', destination: '/basant-2027-lahore' },
   { source: '/pakistan/lahore-basant-2027-date-revised-march-12-14', destination: '/basant-2027-lahore' },
+  // 27 Dec 2026: the story had the dates only, the page has the dates and every board's fee. The November fee story was removed on 13 Dec.
+  { source: '/education-jobs/punjab-board-matric-admission-2027-fee-windows', destination: '/results/matric-admission-fee-2027' },
+  { source: '/education-jobs/punjab-board-10th-class-fees-rise-march-2027', destination: '/results/matric-admission-fee-2027' },
 ]
 
 export const REDIRECT_SOURCES = new Set(PERMANENT_REDIRECTS.map((r) => r.source))
