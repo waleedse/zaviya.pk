@@ -82,6 +82,8 @@ const OFFICIAL_ROW: Record<string, { list: OfficialList; re: RegExp }> = {
   'fresh-milk-price': { list: 'milk', re: /milk/i },
   'dahi-price': { list: 'milk', re: /curd|dahi|yog/i },
   'atta-20kg-price': { list: 'atta', re: /^regular atta/i },
+  'beef-price': { list: 'beef', re: /^beef with bone/i },
+  'mutton-price': { list: 'mutton', re: /^mutton/i },
 }
 export function officialRowFor(slug: string, lists: OfficialRateList[]): { list: OfficialRateList; item: OfficialRateItem } | null {
   const want = OFFICIAL_ROW[slug]
@@ -92,16 +94,23 @@ export function officialRowFor(slug: string, lists: OfficialRateList[]): { list:
 
 /** "Rs 145 per kg for regular atta (No. 2.5)": the unit is always said, the kind of atta too, since the page is about a 20 kg bag */
 export function officialPriceText({ list, item }: { list: OfficialRateList; item: OfficialRateItem }): string {
-  const what = list.list === 'atta' ? ` for ${item.name[0]!.toLowerCase()}${item.name.slice(1)}` : ''
+  const what = list.list === 'atta' || list.list === 'beef' ? ` for ${item.name[0]!.toLowerCase()}${item.name.slice(1)}` : ''
   return `Rs ${item.market.toLocaleString('en-US')} ${item.unit ?? 'per kg'}${what}`
 }
 
-/** The newest list of each kind for one city, vegetables first; a list older than `maxAgeDays` is left out */
+/**
+ * Lists that stay in force "until further orders" and are printed only a few times a year (naan, meat, milk, grocery).
+ * The daily ones (vegetables, fruit, chicken) are out of date after a few weeks.
+ */
+export const STANDING_LISTS: readonly OfficialList[] = ['milk', 'beef', 'mutton', 'grocery', 'naan']
+const STANDING_MAX_AGE_DAYS = 270
+
+/** The newest list of each kind for one city, vegetables first; a daily list older than `maxAgeDays` is left out */
 export function newestLists(all: OfficialRateList[], city: string, today: string, maxAgeDays = 45): OfficialRateList[] {
   const best = new Map<OfficialList, OfficialRateList>()
   for (const l of all) {
     if (l.city !== city || l.listDate > today || officialRateProblems(l.items).length) continue
-    if ((Date.parse(today) - Date.parse(l.listDate)) / 86_400_000 > maxAgeDays) continue
+    if ((Date.parse(today) - Date.parse(l.listDate)) / 86_400_000 > (STANDING_LISTS.includes(l.list) ? STANDING_MAX_AGE_DAYS : maxAgeDays)) continue
     const cur = best.get(l.list)
     if (!cur || l.listDate > cur.listDate) best.set(l.list, l)
   }

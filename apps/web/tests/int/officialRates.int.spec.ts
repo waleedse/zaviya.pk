@@ -19,8 +19,8 @@ const list = (listDate: string, over: Partial<OfficialRateList> = {}): OfficialR
 describe('official rate lists', () => {
   it('takes the newest list of each kind for the city, vegetables first, and drops old and future ones', () => {
     const chicken = list('2026-12-21', { list: 'chicken', items: [{ name: 'Live chicken', market: 400 }] })
-    const out = newestLists([chicken, list('2026-12-20'), list('2026-12-21'), list('2026-12-23'), list('2026-10-01', { list: 'naan' }), list('2026-12-21', { city: 'lahore' })], 'karachi', '2026-12-22')
-    expect(out.map((l) => [l.list, l.listDate])).toEqual([['vegetables', '2026-12-21'], ['chicken', '2026-12-21']])
+    const out = newestLists([chicken, list('2026-12-20'), list('2026-12-21'), list('2026-12-23'), list('2026-10-01', { list: 'fruit' }), list('2026-10-09', { list: 'naan' }), list('2026-03-01', { list: 'beef' }), list('2026-12-21', { city: 'lahore' })], 'karachi', '2026-12-22')
+    expect(out.map((l) => [l.list, l.listDate])).toEqual([['vegetables', '2026-12-21'], ['chicken', '2026-12-21'], ['naan', '2026-10-09']]) // naan stays in force until the next notice; ten months is too old
     expect(newestLists([list('2026-12-21', { items: [] })], 'karachi', '2026-12-22')).toEqual([])
   })
   it('refuses a list with a missing price, a repeated item or prices in the wrong columns', () => {
@@ -55,5 +55,7 @@ describe('official rate lists', () => {
     expect(officialPriceText(officialRowFor('atta-20kg-price', [milk, atta])!)).toBe('Rs 145 per kg for regular atta (No. 2.5)')
     expect(officialPriceText(officialRowFor('fresh-milk-price', [atta, milk])!)).toBe('Rs 250 per litre')
     expect(officialRowFor('atta-20kg-price', [milk])).toBeNull()
+    const beef = list('2026-11-04', { list: 'beef', items: [{ name: 'Beef without bone', market: 1350 }, { name: 'Beef with bone', market: 1050 }] })
+    expect(officialPriceText(officialRowFor('beef-price', [beef])!)).toBe('Rs 1,050 per kg for beef with bone')
   })
 })

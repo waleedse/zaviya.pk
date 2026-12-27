@@ -17,6 +17,8 @@ export const CITY_PAGE_ITEMS = [
   'tomato-price',
   'onion-price',
   'lpg-cylinder-price',
+  'beef-price',
+  'mutton-price',
 ] as const
 
 /**
@@ -24,7 +26,7 @@ export const CITY_PAGE_ITEMS = [
  * "fresh milk price karachi today" while Google's first page is shops. A short hand-picked list, not every city:
  * widen it only when these get into Google's index.
  */
-export const INDEXABLE_CITY_ITEMS: readonly string[] = ['fresh-milk-price', 'dahi-price', 'eggs-price', 'atta-20kg-price']
+export const INDEXABLE_CITY_ITEMS: readonly string[] = ['fresh-milk-price', 'dahi-price', 'eggs-price', 'atta-20kg-price', 'beef-price', 'mutton-price']
 /** Grocery pages (all cities on one page) that are indexed: the weekly PBS figure arrives by itself, unlike the hand-edited page it replaced. */
 export const INDEXABLE_GROCERY_ITEMS: readonly string[] = [
   'live-chicken-price',

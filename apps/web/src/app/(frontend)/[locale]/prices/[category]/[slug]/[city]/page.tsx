@@ -114,6 +114,18 @@ export default async function CityRatePage({ params }: Params) {
               </a>{' '}
               of {dateText(official.list.listDate)}.{official.item.mandi ? ` Mandi (wholesale): ${rs(official.item.mandi)}.` : ''} The market survey below can differ because shops do not always follow the list.
             </p>
+            {official.list.items.length > 1 && official.list.list === 'beef' ? (
+              <ul className="mt-3 divide-y divide-border text-sm">
+                {official.list.items.map((i) => (
+                  <li key={i.name} className="flex justify-between gap-3 py-2">
+                    <span>
+                      {i.name} {i.nameUr ? <span lang="ur" className="text-fg-muted">({i.nameUr})</span> : null}
+                    </span>
+                    <span className="whitespace-nowrap font-semibold tabular-nums">{rs(i.market)} {i.unit ?? 'per kg'}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </section>
         )}
         <section className="card-surface space-y-2 p-5 text-sm">

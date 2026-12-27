@@ -229,6 +229,7 @@ export const RATE_LINKS = [
   { href: '/riyal-dirham-rate-pakistan', label: 'Riyal & dirham rate', ur: 'ریال' },
   { href: '/prices/meat-chicken-eggs/live-chicken-price', label: 'Chicken price today', ur: 'مرغی' },
   { href: '/prices/grocery-price-list', label: 'Grocery price list', ur: 'راشن کی قیمتیں' },
+  { href: '/prices/roti-naan-price', label: 'Roti and naan price', ur: 'روٹی اور نان کی قیمت' },
   { href: '/prices/cheapest-city', label: 'Cheapest city this week', ur: 'سستا شہر' },
   { href: '/prize-bond-list/rs-1500', label: 'Prize bond list & checker', ur: 'پرائز بانڈ' },
 ] as const

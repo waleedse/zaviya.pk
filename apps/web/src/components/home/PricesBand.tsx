@@ -30,6 +30,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     ur: 'پاکستان میں قیمتیں',
     items: [
       { path: '/prices/grocery-price-list', en: 'Price list of grocery items in Pakistan', ur: 'پاکستان میں راشن کی قیمتوں کی فہرست' },
+      { path: '/prices/roti-naan-price', en: 'Roti and naan price in Lahore and Karachi', ur: 'لاہور اور کراچی میں روٹی اور نان کی قیمت' },
       { path: '/prices/lpg-fuel-household/firewood-price', en: 'Firewood price today', ur: 'لکڑی کی قیمت' },
       { path: '/prices/vegetables-fruits', en: 'Sabzi and fruit rate list today', ur: 'آج سبزی اور پھل کے ریٹ' },
       { path: '/prices/meat-chicken-eggs', en: 'Chicken, meat and egg rates', ur: 'مرغی، گوشت اور انڈے کے ریٹ' },
