@@ -6,6 +6,8 @@ import { getOfficialRates } from '../official-rates-data'
 import { INDEXABLE_GROCERY_ITEMS, cityHref, cityPageIndexable, cityPages, citySlug, rateListCities, rateListHref } from './cities'
 import { GROCERY_GUIDE_ON, GROCERY_LIST_PATH, hasGroceryGuide } from './grocery-guide'
 import { ROTI_NAAN_PATH, ROTI_NAAN_UPDATED } from '../roti-naan'
+import { PUNJAB_LIST_ADDED, PUNJAB_LIST_PATH } from '../punjab-rates'
+import { getPunjabRates } from '../punjab-rates-data'
 import { SPECS_READ_ON, bikePageIndexable } from './honda-bikes'
 import { MIN_INDEXABLE_APPLIANCE_LIST, applianceIndexable, categorySummaries, comparePairs, sitemapItems } from './logic'
 import type { ApplianceView } from './logic'
@@ -66,7 +68,7 @@ export async function applianceSitemapEntries(siteUrl: string): Promise<Entry[]>
  * The own-data /prices pages in sitemap.xml: the categories people open (PRICES_SITEMAP_CATEGORIES, only while they have
  * 3+ priced items) and one grocery rate list per city from PBS data ("sabzi rate list karachi").
  */
-export function pricePagesForSitemap(all: ApplianceView[]): { path: string; lastmod?: string }[] {
+export function pricePagesForSitemap(all: ApplianceView[], punjabDay: string = PUNJAB_LIST_ADDED): { path: string; lastmod?: string }[] {
   const indexable = new Set<string>(categorySummaries(all).filter((s) => s.priced >= MIN_INDEXABLE_APPLIANCE_LIST).map((s) => s.category.slug))
   const categories = PRICES_SITEMAP_CATEGORIES.filter((slug) => indexable.has(slug)).map((slug) => ({
     path: `/prices/${slug}`,
@@ -84,7 +86,7 @@ export function pricePagesForSitemap(all: ApplianceView[]): { path: string; last
     .filter((a) => INDEXABLE_GROCERY_ITEMS.includes(a.slug) && applianceIndexable(a))
     .map((a) => ({ path: `/prices/${a.category.slug}/${a.slug}`, lastmod: hasGroceryGuide(a) ? newestOf([guideDay, itemLastmod(a)]) : itemLastmod(a) }))
   const rateCities = rateListCities(all)
-  const list = rateCities.length ? [{ path: GROCERY_LIST_PATH, lastmod: newestOf([guideDay, groceries]) }, { path: ROTI_NAAN_PATH, lastmod: `${ROTI_NAAN_UPDATED}T00:00:00.000Z` }] : []
+  const list = rateCities.length ? [{ path: GROCERY_LIST_PATH, lastmod: newestOf([guideDay, groceries]) }, { path: ROTI_NAAN_PATH, lastmod: `${ROTI_NAAN_UPDATED}T00:00:00.000Z` }, { path: PUNJAB_LIST_PATH, lastmod: newestOf([`${PUNJAB_LIST_ADDED}T00:00:00.000Z`, `${punjabDay}T00:00:00.000Z`]) }] : []
   return [...categories, ...list, ...bikes, ...items, ...cities, ...rateCities.map((city) => ({ path: rateListHref(city), lastmod: groceries }))]
 }
 
@@ -92,7 +94,7 @@ export const applianceSitemapPages = async (): Promise<{ path: string; lastmod?:
   const all = await getAppliances()
   // a new official list is a real change of that city's page
   const official = new Map(await Promise.all(rateListCities(all).map(async (c) => [rateListHref(c), (await getOfficialRates(citySlug(c)))[0]?.listDate] as const)))
-  return pricePagesForSitemap(all).map((p) => {
+  return pricePagesForSitemap(all, (await getPunjabRates()).date).map((p) => {
     const day = official.get(p.path)
     return day && (!p.lastmod || `${day}T12:00:00.000Z` > p.lastmod) ? { ...p, lastmod: `${day}T12:00:00.000Z` } : p
   })

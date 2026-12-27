@@ -1,4 +1,5 @@
 import type { OfficialRateList } from './official-rates'
+import type { PunjabRow } from './punjab-rates'
 
 /**
  * Official roti and naan prices (/prices/roti-naan-price). Every row was read from the printed notice on the city
@@ -70,7 +71,7 @@ export const LAHORE_TANDOOR = {
 }
 
 /** Rawalpindi: we have the newspaper report only, not the notice itself */
-export const RAWALPINDI = { roti: 14, date: '2026-07-28', source: 'Dawn', url: 'https://www.dawn.com/news/2018828' }
+export const RAWALPINDI = { date: '2026-07-28', source: 'Dawn', url: 'https://www.dawn.com/news/2018828' }
 
 export const gramsText = ([a, b]: [number, number]): string => (a === b ? `${a} g` : `${a} to ${b} g`)
 
@@ -96,4 +97,13 @@ export function currentBreadList(city: BreadList['city'], lists: OfficialRateLis
     return grams ? [{ name: i.name.replace(/\s*\(.*\)$/, ''), nameUr: i.nameUr ?? '', price: i.market, grams }] : []
   })
   return rates.length ? { city, issuer: db.issuer, date: db.listDate, sourceUrl: db.sourceUrl, rates } : own
+}
+
+/** The roti price most Punjab districts have, and the districts with another one, dearest first */
+export function rotiByDistrict(rows: PunjabRow[]) {
+  const listed = rows.flatMap((r) => (r.prices.roti ? [{ district: r.district, price: r.prices.roti }] : []))
+  const count = new Map<number, number>()
+  for (const r of listed) count.set(r.price, (count.get(r.price) ?? 0) + 1)
+  const [usual, usualCount] = [...count].sort((a, b) => b[1] - a[1])[0] ?? [0, 0]
+  return { usual, usualCount, total: listed.length, other: listed.filter((r) => r.price !== usual).sort((a, b) => b.price - a.price || a.district.localeCompare(b.district)) }
 }
