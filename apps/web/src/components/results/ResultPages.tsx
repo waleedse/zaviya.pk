@@ -17,6 +17,7 @@ import {
   INTER_DATE_SHEET_PATH,
   INTER_SUPPLEMENTARY_PATH,
   MATRIC_DATE_SHEET_PATH,
+  MATRIC_FEE_PATH,
   MATRIC_SUPPLEMENTARY_PATH,
   REGION_LABEL,
   REGION_ORDER,
@@ -149,6 +150,11 @@ export function ResultsHub({ boards, exams, year, latest }: { boards: BoardView[
           <li>
             <Link href={MATRIC_DATE_SHEET_PATH} className="font-semibold text-accent underline">
               Matric date sheet 2027 Punjab board (9th and 10th class, mock exams)
+            </Link>
+          </li>
+          <li>
+            <Link href={MATRIC_FEE_PATH} className="font-semibold text-accent underline">
+              Matric admission fee 2027: 9th and 10th class, every Punjab board
             </Link>
           </li>
           <li>
@@ -503,6 +509,10 @@ export function ClassPage({ board, classLevel, exams, year, news, newLinks = [] 
               {' · '}
               <Link href={MATRIC_DATE_SHEET_PATH} className="font-bold underline">
                 Matric date sheet 2027
+              </Link>
+              {' · '}
+              <Link href={MATRIC_FEE_PATH} className="font-bold underline">
+                Matric admission fee 2027
               </Link>
             </>
           )}

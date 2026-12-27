@@ -20,14 +20,14 @@ import {
   PUNJAB_START,
   QUETTA_SHEET,
   RAWALPINDI_NOTICE,
-  RESULT_REPORT,
   SAHIWAL_NOTICE,
   SHEET_2026,
   type NoticeLink,
 } from '@/lib/date-sheet-2027'
+import { PBCC_REVISED } from '@/lib/matric-admission-fee-2027'
 import { englishOnly } from '@/lib/english-only'
 import { parseLocale } from '@/lib/locale'
-import { boardPath, dateLabel, INTER_DATE_SHEET_PATH, MATRIC_DATE_SHEET_PATH, MATRIC_SUPPLEMENTARY_PATH, RESULT_BOARDS, resultsPath } from '@/lib/result-boards'
+import { boardPath, dateLabel, INTER_DATE_SHEET_PATH, MATRIC_DATE_SHEET_PATH, MATRIC_FEE_PATH, MATRIC_SUPPLEMENTARY_PATH, RESULT_BOARDS, resultsPath } from '@/lib/result-boards'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 import { vacationRegionPath } from '@/lib/vacations'
 
@@ -86,7 +86,7 @@ export default async function Page({ params }: Props) {
     { q: 'When will the 9th class date sheet 2027 of the Punjab boards come?', a: `The paper-by-paper sheet was not out on ${dateLabel(DATE_SHEET_UPDATED)}. The Lahore and Multan notices give 16 March 2027 as the start of the exam for class 9 and class 10 together. In 2026 the class 9 papers began after class 10 had finished, on 17 April, so your own first paper can be later than 16 March.` },
     { q: 'When do 10th class exams start in 2027?', a: 'On Tuesday 16 March 2027 in all nine Punjab boards. The Federal Board gives Thursday 18 March 2027 as a tentative date.' },
     { q: 'What is the mock exam date sheet for January 2027?', a: 'News reports of the School Education Department date sheet give 20 January to 1 February 2027 for class 9 and class 10, starting with Physics. The full list is in the table on this page.' },
-    { q: 'When is the matric result 2027?', a: 'News reports of the Punjab boards committee notification give 20 July 2027 for the 10th class result. We found no official notice with a 9th class result date.' },
+    { q: 'When is the matric result 2027?', a: 'The Punjab boards committee notification of 11 December 2026 gives 20 July 2027 for the 10th class result. We found no official notice with a 9th class result date.' },
     { q: 'Can I still send my admission form?', a: 'In Punjab the double fee runs from 22 to 28 December 2026 and the triple fee from 29 December 2026 to 11 January 2027. BISE Lahore takes no form after 11 January. Rawalpindi and Sahiwal take late forms until 28 February 2027 with a daily fine.' },
     { q: 'Will the 12th class exams 2027 start right after matric?', a: 'No. BISE Lahore said on 22 December 2026, according to news reports, that this claim is false and that the intermediate exams follow the same order as in past years.' },
     { q: 'Is there a date sheet for the Sindh and KP boards?', a: `We found no 2027 exam date for the Sindh, Khyber Pakhtunkhwa or Azad Kashmir boards on ${dateLabel(DATE_SHEET_UPDATED)}. We add a date only when a board or a named news report gives one.` },
@@ -168,7 +168,7 @@ export default async function Page({ params }: Props) {
             </table>
           </div>
           <p className="mt-3 text-sm text-fg-muted">
-            The 10th class result in Punjab is due on 20 July 2027, according to news reports of the boards committee notification (<Source n={RESULT_REPORT} />).
+            The 10th class result in Punjab is due on 20 July 2027 (<Source n={PBCC_REVISED} />).
           </p>
         </section>
 
@@ -223,6 +223,9 @@ export default async function Page({ params }: Props) {
             <li>Sahiwal: triple fee plus Rs 500 a day until 28 February 2027 (<Source n={SAHIWAL_NOTICE} />).</li>
             <li>Federal Board fee: Rs 2,700 for class 9 or class 10, Rs 5,400 for both (<Source n={FBISE_NOTICE} />).</li>
           </ul>
+          <p className="mt-3">
+            The amounts of all nine boards are on the <Link href={MATRIC_FEE_PATH} className="underline">matric admission fee 2027</Link> page.
+          </p>
           <p className="mt-3 text-sm text-fg-muted">
             The Lahore notice of 14 November ended the single fee on 11 December. The Punjab boards committee moved that to 21 December in a letter dated 11 December 2026, printed in the Multan, Rawalpindi and Sahiwal notices.
           </p>
