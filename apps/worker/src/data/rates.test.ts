@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel, isFuelRoundup, dieselChange, jointChange, applyChanges } from './rates.js'
+import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel, isFuelRoundup, dieselChange, jointChange, applyChanges, dropFarFromRecent } from './rates.js'
 
 describe('rates', () => {
   it('parses forex.pk rows', () => {
@@ -235,5 +235,34 @@ describe('one amount for both fuels (24 Dec 2026: diesel Rs314, page stayed on R
   it('a diesel-only headline for the same day wins', () => {
     const own = ['A', 'B'].map((outlet) => ({ value: 2, outlet, at: z('2026-12-23T17:00:00Z') }))
     expect(applyChanges(level, [...joint, ...own], z('2026-12-24T05:00:00Z'))?.value).toBe(315)
+  })
+})
+
+describe('year reviews name an old peak (27-28 Dec 2026: page showed Rs458 instead of Rs305)', () => {
+  const at = (s: string) => Date.parse(s)
+  const normal = [
+    { value: 305, outlet: 'Dawn', at: at('2026-12-24T17:00:00Z') },
+    { value: 305, outlet: 'Geo', at: at('2026-12-24T17:20:00Z') },
+    { value: 303, outlet: 'Dawn', at: at('2026-12-23T17:00:00Z') },
+    { value: 303, outlet: 'Profit', at: at('2026-12-23T17:05:00Z') },
+    { value: 305, outlet: 'Investify', at: at('2026-12-27T02:00:00Z') },
+  ]
+  it('skips the two real headlines', () => {
+    expect(isFuelRoundup("Pakistan's 2026 energy crisis: petrol hits Rs458, diesel Rs520 per litre - Dunya News")).toBe(true)
+    expect(isFuelRoundup('Pakistan’s 2026 energy crisis: Oil shock sends petrol to Rs458 per litre - samaa tv')).toBe(true)
+    expect(isFuelRoundup('Petrol price increased by Rs2 to Rs307 per litre from December 29, 2026 - Dawn')).toBe(false)
+    expect(isFuelRoundup('OGRA increases petrol price by Re1 per litre, diesel rate unchanged until Dec 28 - The Express Tribune')).toBe(false)
+  })
+  it('two outlets are not enough for a price far from recent reports', () => {
+    const peak = [
+      { value: 458, outlet: 'Dunya News', at: at('2026-12-27T06:39:57Z') },
+      { value: 458, outlet: 'samaa tv', at: at('2026-12-27T06:52:09Z') },
+    ]
+    expect(agreedWithDay([...normal, ...peak])?.value).toBe(458) // the bug
+    expect(agreedWithDay(dropFarFromRecent([...normal, ...peak]))?.value).toBe(305)
+  })
+  it('a real jump carried by five outlets still gets through', () => {
+    const jump = ['Dawn', 'Geo', 'ARY', 'The News', 'Samaa'].map((outlet, i) => ({ value: 360, outlet, at: at('2026-12-28T17:00:00Z') + i * 60_000 }))
+    expect(agreedWithDay(dropFarFromRecent([...normal, ...jump]))?.value).toBe(360)
   })
 })
