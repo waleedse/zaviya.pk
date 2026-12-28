@@ -12,9 +12,11 @@ async function load(): Promise<PunjabRates> {
 
 const cached = unstable_cache(load, ['punjab-rates-1'], { revalidate: 3 * 3600 })
 
+export const savedPunjabRates = snapshot as PunjabRates
+
 /** Today's table, or the one saved with the code when the department's site is down */
 export async function getPunjabRates(): Promise<PunjabRates> {
-  const saved = snapshot as PunjabRates
+  const saved = savedPunjabRates
   try {
     const live = await cached()
     return live.date >= saved.date ? live : saved

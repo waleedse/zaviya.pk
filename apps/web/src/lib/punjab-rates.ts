@@ -115,3 +115,51 @@ export function districtHeadline(row: PunjabRow, max = 5): string[] {
 
 /** "Rate List Sialkot (27 Dec 2026): Chicken, Atta, Sabzi"; "Today" only when the list carries today's date */
 export const districtListTitle = (city: string, when: string, today = false): string => `Rate List ${city}${today ? ' Today' : ''} (${when}): Chicken, Atta, Sabzi`
+
+/**
+ * Districts with their own rate list page although PBS has no survey there (/prices/rate-list/okara). Hand-picked: on 29 Dec
+ * 2026 Google's first page for "rate list today <district>" (gl=pk) was small mandi sites, Instagram and Lahore's list, and
+ * none had the district's notified shop rates. Add a district only after the same check.
+ */
+export const DISTRICT_PAGES = ['Okara', 'Sahiwal', 'Gujrat'] as const
+export const DISTRICT_PAGES_ADDED = '2026-12-29'
+
+const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+export const districtPageHref = (district: string) => `/prices/rate-list/${slugOf(district)}`
+export const hasDistrictPage = (district: string): boolean => (DISTRICT_PAGES as readonly string[]).includes(district)
+
+export interface DistrictItem {
+  item: PunjabItem
+  price: number
+  /** Middle price of all districts, null when too few sent one */
+  median: number | null
+}
+export interface DistrictView {
+  row: PunjabRow
+  date: string
+  items: DistrictItem[]
+  /** The other districts of the division */
+  near: PunjabRow[]
+  cheaper: DistrictItem[]
+  dearer: DistrictItem[]
+}
+
+/** The page of one district. On a day its row is missing or nearly empty, the last saved list stands in, with its own date. */
+export function districtView(live: PunjabRates, saved: PunjabRates, slug: string): DistrictView | null {
+  const name = DISTRICT_PAGES.find((d) => slugOf(d) === slug)
+  if (!name) return null
+  const rates = punjabLeads(punjabRow(live, name)) ? live : saved
+  const row = punjabRow(rates, name)
+  if (!punjabLeads(row)) return null
+  const medians = new Map(punjabSummary(rates).map((s) => [s.item.key, s.median]))
+  const items = PUNJAB_ITEMS.flatMap((item): DistrictItem[] => (row.prices[item.key] ? [{ item, price: row.prices[item.key]!, median: medians.get(item.key) ?? null }] : []))
+  const gap = (i: DistrictItem) => (i.median ? i.price / i.median - 1 : 0)
+  return {
+    row,
+    date: rates.date,
+    items,
+    near: rates.rows.filter((r) => r.division === row.division && r.district !== row.district && punjabLeads(r)),
+    cheaper: items.filter((i) => gap(i) <= -0.05).sort((a, b) => gap(a) - gap(b)),
+    dearer: items.filter((i) => gap(i) >= 0.05).sort((a, b) => gap(b) - gap(a)),
+  }
+}

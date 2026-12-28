@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { districtHeadline, districtListTitle, districtsText, parsePunjabRates, PUNJAB_ITEMS, punjabLeads, punjabRow, punjabSummary, type PunjabRates } from '@/lib/punjab-rates'
+import { DISTRICT_PAGES, districtHeadline, districtPageHref, districtView, districtListTitle, districtsText, parsePunjabRates, PUNJAB_ITEMS, punjabLeads, punjabRow, punjabSummary, type PunjabRates } from '@/lib/punjab-rates'
 import snapshot from '@/lib/punjab-rates.snapshot.json'
 import { rotiByDistrict } from '@/lib/roti-naan'
 
@@ -37,6 +37,19 @@ describe('Punjab rate list', () => {
     const r = rotiByDistrict(saved.rows)
     expect([r.usual, r.usualCount, r.total]).toEqual([14, 37, 41])
     expect(r.other.map((o) => `${o.district} ${o.price}`)).toEqual(['Dera Ghazi Khan 20', 'Khushab 20', 'Taunsa 20', 'Rajanpur 15'])
+  })
+  it('gives hand-picked districts a page of their own', () => {
+    for (const d of DISTRICT_PAGES) expect(districtView(saved, saved, districtPageHref(d).split('/').pop()!)!.row.district).toBe(d)
+    const v = districtView(saved, saved, 'okara')!
+    expect(v.near.map((r) => r.district).sort()).toEqual(['Pakpattan', 'Sahiwal'])
+    expect(v.cheaper.map((i) => i.item.key)).toContain('beef')
+    expect(v.cheaper.every((i) => i.price < i.median!) && v.dearer.every((i) => i.price > i.median!)).toBe(true)
+    expect([districtView(saved, saved, 'jhang'), districtView(saved, saved, 'nowhere')]).toEqual([null, null])
+  })
+  it('falls back to the saved list, with its date, when a district sends nothing', () => {
+    const live = { date: '2026-12-30', rows: saved.rows.map((r) => (r.district === 'Okara' ? { ...r, prices: {} } : r)) }
+    expect(districtView(live, saved, 'okara')!.date).toBe(saved.date)
+    expect(districtView(live, saved, 'gujrat')!.date).toBe('2026-12-30')
   })
   it('names a city page after its own notified list', () => {
     const r = punjabRow(saved, 'Sialkot')!
