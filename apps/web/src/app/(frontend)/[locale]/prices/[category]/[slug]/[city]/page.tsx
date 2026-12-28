@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { Plug } from 'lucide-react'
 import { formatPkr } from '@zaviya/shared'
 import { CityBarChart } from '@/components/appliances/PriceCharts'
+import { KarachiMilkHistory } from '@/components/appliances/KarachiMilkHistory'
 import { WhatsAppShare } from '@/components/appliances/PriceParts'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { PageHero } from '@/components/layout/PageHero'
@@ -12,6 +13,7 @@ import { getAppliances } from '@/lib/appliances/queries'
 import { cityHref, cityPageIndexable, cityTitle, cityView } from '@/lib/appliances/cities'
 import { officialPriceText, officialRowFor } from '@/lib/official-rates'
 import { getOfficialRates } from '@/lib/official-rates-data'
+import { isKarachiMilk, milkRiseSince2018 } from '@/lib/appliances/karachi-milk'
 import { monthYear } from '@/lib/appliances/logic'
 import { searchName } from '@/lib/appliances/searchNames'
 import { parseLocale } from '@/lib/locale'
@@ -60,10 +62,13 @@ export default async function CityRatePage({ params }: Params) {
   const when = collected ? dateText(collected) : dateText(a.priceUpdatedAt)
   const unit = a.unit ? ` (${a.unit})` : ''
   const vs = v.vsNationalPct === 0 ? 'the same as the national average' : `${Math.abs(v.vsNationalPct)}% ${v.vsNationalPct < 0 ? 'below' : 'above'} the national average`
+  const milk = isKarachiMilk(slug, city)
+  const rise = milkRiseSince2018()
   const faqs = [
     ...(official ? [{ q: `What is the official ${name.toLowerCase()} in ${place}?`, a: `${officialPriceText(official)} in shops, on the ${official.list.issuer} list of ${dateText(official.list.listDate)}.`.replace(/\s+/g, ' ') }] : []),
     { q: `What is the ${name.toLowerCase()} in ${place} today?`, a: `${rs(v.row.avg)} on average${unit}, from ${rs(v.row.min)} to ${rs(v.row.max)} in different markets${when ? `, in the PBS survey of ${when}` : ''}.` },
     { q: `Is ${a.name.toLowerCase()} cheaper in ${place} than the rest of Pakistan?`, a: `The ${place} average is ${vs} (${rs(v.national)}). The cheapest city is ${v.cheapest.city} at ${rs(v.cheapest.avg)}; the costliest is ${v.costliest.city} at ${rs(v.costliest.avg)}.` },
+    ...(milk ? [{ q: 'How much has milk gone up in Karachi?', a: `The official shop price was ${rs(rise.from)} per litre in March 2018 and ${rs(rise.to)} in December 2026, a rise of ${rise.pct}%. In 2026 alone it rose twice: from Rs 220 to Rs 240 in April, then to Rs 250 on 17 December.` }] : []),
     { q: 'Where does this price come from?', a: "The Pakistan Bureau of Statistics' Weekly Sensitive Price Indicator, collected in 50 markets of 17 cities. We update this page when PBS publishes, usually on Fridays." },
   ]
   const crumbs = [
@@ -128,6 +133,7 @@ export default async function CityRatePage({ params }: Params) {
             ) : null}
           </section>
         )}
+        {milk && <KarachiMilkHistory official={official?.item.market ?? null} />}
         <section className="card-surface space-y-2 p-5 text-sm">
           <p>
             <span className="font-semibold">Cheapest city this week:</span> {v.isCheapest ? `${place} itself` : v.cheapest.city} at {rs(v.cheapest.avg)}.{' '}
