@@ -1,0 +1,655 @@
+{
+ "weekly": {
+  "date": "2026-12-24",
+  "cement": {
+   "avg": 1557,
+   "weekAgo": 1562,
+   "yearAgo": 1410,
+   "cities": {
+    "Islamabad": 1468,
+    "Rawalpindi": 1443,
+    "Gujranwala": 1600,
+    "Sialkot": 1580,
+    "Lahore": 1622,
+    "Faisalabad": 1550,
+    "Sargodha": 1610,
+    "Multan": 1611,
+    "Bahawalpur": 1600,
+    "Karachi": 1519,
+    "Hyderabad": 1610,
+    "Sukkur": 1700,
+    "Larkana": 1523,
+    "Peshawar": 1495,
+    "Bannu": 1300,
+    "Quetta": 1610,
+    "Khuzdar": 1683
+   }
+  },
+  "fertilizer": {
+   "sona": {
+    "avg": 4952,
+    "weekAgo": 4925,
+    "yearAgo": 4296,
+    "cities": {
+     "Rawalpindi": 5500,
+     "Gujranwala": 5100,
+     "Lahore": 4600,
+     "Faisalabad": 4850,
+     "Sargodha": 4683,
+     "Multan": 4800,
+     "Bahawalpur": 4587,
+     "Hyderabad": 4950,
+     "Sukkur": 4800,
+     "Larkana": 4815,
+     "Peshawar": 4900,
+     "Bannu": 5000,
+     "Quetta": 5949
+    }
+   },
+   "urea": {
+    "avg": 4830,
+    "weekAgo": 4794,
+    "yearAgo": 4214,
+    "cities": {
+     "Rawalpindi": 5300,
+     "Gujranwala": 5000,
+     "Lahore": 4530,
+     "Faisalabad": 4850,
+     "Sargodha": 4783,
+     "Multan": 4675,
+     "Bahawalpur": 4800,
+     "Sukkur": 4800,
+     "Peshawar": 4800,
+     "Bannu": 4800
+    }
+   },
+   "dap": {
+    "avg": 16620,
+    "weekAgo": 16836,
+    "yearAgo": 14509,
+    "cities": {
+     "Rawalpindi": 17500,
+     "Gujranwala": 16200,
+     "Lahore": 17250,
+     "Faisalabad": 17200,
+     "Sargodha": 16700,
+     "Multan": 15748,
+     "Bahawalpur": 17066,
+     "Hyderabad": 16500,
+     "Sukkur": 15000,
+     "Larkana": 16535,
+     "Peshawar": 17000,
+     "Bannu": 16800,
+     "Quetta": 16736
+    }
+   },
+   "can": {
+    "avg": 4431,
+    "weekAgo": 4431,
+    "yearAgo": 3987,
+    "cities": {
+     "Rawalpindi": 5200,
+     "Gujranwala": 4500,
+     "Lahore": 4450,
+     "Sargodha": 4233,
+     "Multan": 4375,
+     "Bahawalpur": 3766,
+     "Hyderabad": 4650,
+     "Sukkur": 4400
+    }
+   },
+   "np": {
+    "avg": 10168,
+    "weekAgo": 10335,
+    "yearAgo": 9115,
+    "cities": {
+     "Gujranwala": 10300,
+     "Lahore": 11000,
+     "Faisalabad": 10700,
+     "Sargodha": 9800,
+     "Multan": 9450,
+     "Bahawalpur": 10600,
+     "Hyderabad": 9850,
+     "Sukkur": 9300,
+     "Larkana": 10423,
+     "Peshawar": 10400
+    }
+   },
+   "npk": {
+    "avg": 11032,
+    "weekAgo": 11068,
+    "yearAgo": 9514,
+    "cities": {
+     "Rawalpindi": 10500,
+     "Lahore": 11600,
+     "Faisalabad": 9600,
+     "Sargodha": 13500,
+     "Multan": 9950,
+     "Bahawalpur": 11200,
+     "Peshawar": 11500,
+     "Bannu": 10200,
+     "Quetta": 11730
+    }
+   },
+   "ssp": {
+    "avg": 4672,
+    "weekAgo": 4672,
+    "yearAgo": 3357,
+    "cities": {
+     "Gujranwala": 5000,
+     "Lahore": 5100,
+     "Faisalabad": 5000,
+     "Sargodha": 5000,
+     "Hyderabad": 3050,
+     "Larkana": 4999,
+     "Peshawar": 5000
+    }
+   },
+   "sop": {
+    "avg": 15392,
+    "weekAgo": 15353,
+    "yearAgo": 12064,
+    "cities": {
+     "Gujranwala": 15000,
+     "Lahore": 15550,
+     "Faisalabad": 15800,
+     "Sargodha": 14800,
+     "Multan": 15100,
+     "Bahawalpur": 15490,
+     "Larkana": 16465,
+     "Peshawar": 15000
+    }
+   }
+  },
+  "wages": {
+   "mason": {
+    "avg": 2183,
+    "weekAgo": 2183,
+    "yearAgo": 1987,
+    "cities": {
+     "Islamabad": 2743,
+     "Rawalpindi": 2484,
+     "Gujranwala": 2200,
+     "Sialkot": 2000,
+     "Lahore": 2461,
+     "Faisalabad": 2065,
+     "Sargodha": 2200,
+     "Multan": 1733,
+     "Bahawalpur": 1864,
+     "Karachi": 2569,
+     "Hyderabad": 2048,
+     "Sukkur": 1864,
+     "Larkana": 2000,
+     "Peshawar": 2500,
+     "Bannu": 2200,
+     "Quetta": 2330,
+     "Khuzdar": 2131
+    }
+   },
+   "labour": {
+    "avg": 1348,
+    "weekAgo": 1348,
+    "yearAgo": 1211,
+    "cities": {
+     "Islamabad": 1698,
+     "Rawalpindi": 1551,
+     "Gujranwala": 1500,
+     "Sialkot": 1500,
+     "Lahore": 1747,
+     "Faisalabad": 1433,
+     "Sargodha": 1600,
+     "Multan": 1032,
+     "Bahawalpur": 1000,
+     "Karachi": 1478,
+     "Hyderabad": 1162,
+     "Sukkur": 1000,
+     "Larkana": 965,
+     "Peshawar": 1500,
+     "Bannu": 1200,
+     "Quetta": 1533,
+     "Khuzdar": 1430
+    }
+   },
+   "painter": {
+    "avg": 1827,
+    "weekAgo": 1827,
+    "yearAgo": 1709,
+    "cities": {
+     "Islamabad": 2399,
+     "Rawalpindi": 2411,
+     "Gujranwala": 1800,
+     "Sialkot": 1800,
+     "Lahore": 2247,
+     "Faisalabad": 1754,
+     "Sargodha": 1800,
+     "Multan": 1522,
+     "Bahawalpur": 1433,
+     "Karachi": 1727,
+     "Hyderabad": 1864,
+     "Sukkur": 1828,
+     "Larkana": 1566,
+     "Peshawar": 2065,
+     "Bannu": 1800,
+     "Quetta": 1898,
+     "Khuzdar": 1500
+    }
+   },
+   "plumber": {
+    "avg": 1964,
+    "weekAgo": 1964,
+    "yearAgo": 1754,
+    "cities": {
+     "Islamabad": 2407,
+     "Rawalpindi": 2417,
+     "Gujranwala": 1800,
+     "Sialkot": 1800,
+     "Lahore": 2037,
+     "Faisalabad": 1766,
+     "Sargodha": 2466,
+     "Multan": 1727,
+     "Bahawalpur": 1466,
+     "Karachi": 2415,
+     "Hyderabad": 2216,
+     "Sukkur": 1897,
+     "Larkana": 1566,
+     "Peshawar": 2500,
+     "Bannu": 2000,
+     "Quetta": 1898,
+     "Khuzdar": 1500
+    }
+   },
+   "electrician": {
+    "avg": 301,
+    "weekAgo": 301,
+    "yearAgo": 279,
+    "cities": {
+     "Islamabad": 487,
+     "Rawalpindi": 461,
+     "Gujranwala": 250,
+     "Sialkot": 230,
+     "Lahore": 319,
+     "Faisalabad": 282,
+     "Sargodha": 300,
+     "Multan": 224,
+     "Bahawalpur": 200,
+     "Karachi": 423,
+     "Hyderabad": 398,
+     "Sukkur": 300,
+     "Larkana": 240,
+     "Peshawar": 332,
+     "Bannu": 200,
+     "Quetta": 366,
+     "Khuzdar": 293
+    }
+   }
+  }
+ },
+ "monthly": {
+  "month": "2026-11",
+  "rows": [
+   {
+    "city": "Rawalpindi",
+    "prices": {
+     "cement": 1500,
+     "steel": 243900,
+     "bricks": 26694,
+     "blocks": 9886,
+     "bajri": 15870,
+     "sand": 13611
+    }
+   },
+   {
+    "city": "Islamabad",
+    "prices": {
+     "cement": 1523,
+     "steel": 243332,
+     "bricks": 27224,
+     "blocks": 9847,
+     "bajri": 16522,
+     "sand": 13831
+    }
+   },
+   {
+    "city": "Attock",
+    "prices": {
+     "cement": 1473,
+     "steel": 234666,
+     "bricks": 22598,
+     "blocks": 7400,
+     "bajri": 15199,
+     "sand": 5850
+    }
+   },
+   {
+    "city": "Lahore",
+    "prices": {
+     "cement": 1660,
+     "steel": 236380,
+     "bricks": 26831,
+     "bajri": 17772,
+     "sand": 8692
+    }
+   },
+   {
+    "city": "Sahiwal",
+    "prices": {
+     "cement": 1667,
+     "steel": 240000,
+     "bricks": 18665,
+     "bajri": 18996,
+     "sand": 8798
+    }
+   },
+   {
+    "city": "Gujranwala",
+    "prices": {
+     "cement": 1650,
+     "steel": 220000,
+     "bricks": 27663,
+     "bajri": 16000,
+     "sand": 8664
+    }
+   },
+   {
+    "city": "Sialkot",
+    "prices": {
+     "cement": 1610,
+     "steel": 222000,
+     "bricks": 24000,
+     "bajri": 16000,
+     "sand": 8000
+    }
+   },
+   {
+    "city": "Faisalabad",
+    "prices": {
+     "cement": 1580,
+     "steel": 230000,
+     "bricks": 22000,
+     "bajri": 14500,
+     "sand": 7000
+    }
+   },
+   {
+    "city": "Jhang",
+    "prices": {
+     "cement": 1680,
+     "steel": 225000,
+     "bricks": 20000,
+     "blocks": 9600,
+     "bajri": 11400,
+     "sand": 4000
+    }
+   },
+   {
+    "city": "Multan",
+    "prices": {
+     "cement": 1660,
+     "steel": 238331,
+     "bricks": 18716,
+     "bajri": 11426,
+     "sand": 7771
+    }
+   },
+   {
+    "city": "Dera Ghazi Khan",
+    "prices": {
+     "cement": 1650,
+     "steel": 241655,
+     "bricks": 16832,
+     "bajri": 9330,
+     "sand": 8664
+    }
+   },
+   {
+    "city": "Vehari",
+    "prices": {
+     "cement": 1650,
+     "steel": 233665,
+     "bricks": 19832,
+     "bajri": 15165,
+     "sand": 12000
+    }
+   },
+   {
+    "city": "Sargodha",
+    "prices": {
+     "cement": 1630,
+     "steel": 235000,
+     "bricks": 18327,
+     "bajri": 11500,
+     "sand": 6000
+    }
+   },
+   {
+    "city": "Mianwali",
+    "prices": {
+     "cement": 1600,
+     "steel": 230000,
+     "bricks": 18000,
+     "bajri": 8000,
+     "sand": 5433
+    }
+   },
+   {
+    "city": "Bahawalpur",
+    "prices": {
+     "cement": 1660,
+     "steel": 236833,
+     "bricks": 15665,
+     "bajri": 15665,
+     "sand": 13000
+    }
+   },
+   {
+    "city": "Bahawalnagar",
+    "prices": {
+     "cement": 1700,
+     "steel": 225000,
+     "bricks": 14331,
+     "bajri": 17165,
+     "sand": 10066
+    }
+   },
+   {
+    "city": "Rahim Yar Khan",
+    "prices": {
+     "cement": 1620,
+     "steel": 230000,
+     "bricks": 16000,
+     "blocks": 12000,
+     "bajri": 18000,
+     "sand": 6000
+    }
+   },
+   {
+    "city": "Karachi",
+    "prices": {
+     "cement": 1489,
+     "steel": 234480,
+     "bricks": 22000,
+     "blocks": 6146,
+     "bajri": 9253,
+     "sand": 8233
+    }
+   },
+   {
+    "city": "Hyderabad",
+    "prices": {
+     "cement": 1607,
+     "steel": 231331,
+     "bricks": 15659,
+     "bajri": 4866,
+     "sand": 2932
+    }
+   },
+   {
+    "city": "Nawabshah",
+    "prices": {
+     "cement": 1577,
+     "steel": 238000,
+     "bricks": 13000,
+     "blocks": 7267,
+     "bajri": 5533,
+     "sand": 3500
+    }
+   },
+   {
+    "city": "Mirpur Khas",
+    "prices": {
+     "cement": 1600,
+     "steel": 222000,
+     "bricks": 15000,
+     "bajri": 13500
+    }
+   },
+   {
+    "city": "Sukkur",
+    "prices": {
+     "cement": 1650,
+     "steel": 228000,
+     "bricks": 14500,
+     "bajri": 8500,
+     "sand": 4000
+    }
+   },
+   {
+    "city": "Larkana",
+    "prices": {
+     "cement": 1513,
+     "steel": 227331,
+     "bricks": 14994,
+     "bajri": 6329,
+     "sand": 4327
+    }
+   },
+   {
+    "city": "Dadu",
+    "prices": {
+     "cement": 1650,
+     "steel": 238000,
+     "bricks": 13000,
+     "bajri": 5800,
+     "sand": 3300
+    }
+   },
+   {
+    "city": "Peshawar",
+    "prices": {
+     "cement": 1592,
+     "steel": 225832,
+     "bricks": 23000,
+     "blocks": 5000,
+     "bajri": 10887,
+     "sand": 10656
+    }
+   },
+   {
+    "city": "Abbottabad",
+    "prices": {
+     "cement": 1607,
+     "steel": 227666,
+     "bricks": 26662,
+     "blocks": 6933,
+     "bajri": 11164,
+     "sand": 15832
+    }
+   },
+   {
+    "city": "Bannu",
+    "prices": {
+     "cement": 1450,
+     "steel": 230000,
+     "bricks": 17097,
+     "blocks": 5000,
+     "bajri": 5365,
+     "sand": 4090
+    }
+   },
+   {
+    "city": "Dera Ismail Khan",
+    "prices": {
+     "cement": 1530,
+     "steel": 232000,
+     "bricks": 16495,
+     "blocks": 4832,
+     "bajri": 6000,
+     "sand": 3466
+    }
+   },
+   {
+    "city": "Mingora (Swat)",
+    "prices": {
+     "cement": 1520,
+     "steel": 225000,
+     "bricks": 24662,
+     "blocks": 7000,
+     "bajri": 7500,
+     "sand": 10000
+    }
+   },
+   {
+    "city": "Quetta",
+    "prices": {
+     "cement": 1570,
+     "steel": 246655,
+     "bricks": 15495,
+     "bajri": 6998,
+     "sand": 6499
+    }
+   },
+   {
+    "city": "Turbat",
+    "prices": {
+     "cement": 1550,
+     "steel": 240000,
+     "blocks": 6000,
+     "bajri": 7000,
+     "sand": 7000
+    }
+   },
+   {
+    "city": "Gwadar",
+    "prices": {
+     "cement": 1550,
+     "steel": 238000,
+     "blocks": 6000,
+     "bajri": 7000,
+     "sand": 7000
+    }
+   },
+   {
+    "city": "Loralai",
+    "prices": {
+     "cement": 1627,
+     "steel": 226499,
+     "bricks": 18332,
+     "blocks": 5499,
+     "bajri": 6867,
+     "sand": 7264
+    }
+   },
+   {
+    "city": "Khuzdar",
+    "prices": {
+     "cement": 1700,
+     "steel": 245000,
+     "blocks": 4827,
+     "bajri": 4466,
+     "sand": 5328
+    }
+   },
+   {
+    "city": "Dera Murad Jamali",
+    "prices": {
+     "cement": 1550,
+     "steel": 240000,
+     "bricks": 16488,
+     "blocks": 4932,
+     "bajri": 7500,
+     "sand": 4327
+    }
+   }
+  ]
+ }
+}
