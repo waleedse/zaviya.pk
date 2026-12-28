@@ -8,6 +8,8 @@ import { GROCERY_GUIDE_ON, GROCERY_LIST_PATH, hasGroceryGuide } from './grocery-
 import { ROTI_NAAN_PATH, ROTI_NAAN_UPDATED } from '../roti-naan'
 import { PUNJAB_LIST_ADDED, PUNJAB_LIST_PATH } from '../punjab-rates'
 import { getPunjabRates } from '../punjab-rates-data'
+import { materialSitemapPages } from '../materials'
+import { getMaterials } from '../materials-data'
 import { SPECS_READ_ON, bikePageIndexable } from './honda-bikes'
 import { MIN_INDEXABLE_APPLIANCE_LIST, applianceIndexable, categorySummaries, comparePairs, sitemapItems } from './logic'
 import type { ApplianceView } from './logic'
@@ -94,7 +96,7 @@ export const applianceSitemapPages = async (): Promise<{ path: string; lastmod?:
   const all = await getAppliances()
   // a new official list is a real change of that city's page
   const official = new Map(await Promise.all(rateListCities(all).map(async (c) => [rateListHref(c), (await getOfficialRates(citySlug(c)))[0]?.listDate] as const)))
-  return pricePagesForSitemap(all, (await getPunjabRates()).date).map((p) => {
+  return [...pricePagesForSitemap(all, (await getPunjabRates()).date), ...materialSitemapPages(await getMaterials())].map((p) => {
     const day = official.get(p.path)
     return day && (!p.lastmod || `${day}T12:00:00.000Z` > p.lastmod) ? { ...p, lastmod: `${day}T12:00:00.000Z` } : p
   })

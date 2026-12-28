@@ -231,6 +231,11 @@ export const RATE_LINKS = [
   { href: '/prices/grocery-price-list', label: 'Grocery price list', ur: 'راشن کی قیمتیں' },
   { href: '/prices/punjab-rate-list', label: 'Punjab rate list', ur: 'پنجاب ریٹ لسٹ' },
   { href: '/prices/roti-naan-price', label: 'Roti and naan price', ur: 'روٹی اور نان کی قیمت' },
+  { href: '/prices/construction-material-price-list', label: 'Construction material prices', ur: 'تعمیراتی سامان' },
+  { href: '/prices/cement-price', label: 'Cement price', ur: 'سیمنٹ' },
+  { href: '/prices/saria-rate', label: 'Saria rate', ur: 'سریا' },
+  { href: '/prices/bricks-price', label: 'Bricks price', ur: 'اینٹ' },
+  { href: '/prices/urea-dap-price', label: 'Urea and DAP price', ur: 'یوریا' },
   { href: '/prices/cheapest-city', label: 'Cheapest city this week', ur: 'سستا شہر' },
   { href: '/prize-bond-list/rs-1500', label: 'Prize bond list & checker', ur: 'پرائز بانڈ' },
 ] as const
