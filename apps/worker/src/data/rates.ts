@@ -348,7 +348,24 @@ const rss = new Parser()
  * from 5 Dec afternoon outvoted Investify's "from 6 December: Rs313" and the page showed 311).
  */
 export function isFuelRoundup(title: string): boolean {
-  return /\b(weekly|week'?s|trend|history|month(ly)?|last \d+ (days|weeks))\b/i.test(title)
+  return (
+    /\b(weekly|week'?s|trend|history|month(ly)?|last \d+ (days|weeks))\b/i.test(title) ||
+    // year reviews name the peak of the year, not today's price (27 Dec 2026, see dropFarFromRecent)
+    /\b(energy crisis|oil shock|year[- ]?ender|year in review|year[- ]end review|this year|in 20\d\d|20\d\d in|of 20\d\d|all[- ]time high|records?)\b/i.test(title)
+  )
+}
+
+/**
+ * A price far from what the last 10 days of reports say needs many outlets, not two.
+ * 27-28 Dec 2026: Dunya ("Pakistan's 2026 energy crisis: petrol hits Rs458") and Samaa reviewed the year within minutes of
+ * each other; two outlets agreed on April's peak and the page showed Rs458 instead of Rs305, again after each correction.
+ * More than 12% off the median report counts only when 5+ outlets carry it within 6 hours, as a real jump always does.
+ */
+export function dropFarFromRecent<T extends { value: number; outlet: string; at: number }>(values: T[], all: { value: number; outlet: string; at: number }[] = values): T[] {
+  if (!all.length) return values
+  const sorted = all.map((v) => v.value).sort((a, b) => a - b)
+  const median = sorted[Math.floor(sorted.length / 2)]!
+  return values.filter((v) => Math.abs(v.value - median) <= median * 0.12 || (latestAgreement(all.filter((a) => a.value === v.value))?.outlets ?? 0) >= 5)
 }
 
 export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: number; petrolNext?: { value: number; from: string } } | null> {
@@ -394,9 +411,13 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
       else if (found.hsd) hsd.push({ value: found.hsd, outlet, at })
     }
     const now = Date.now()
-    const p = pickFuel(datedFuel(datedPetrol, now, petrol), agreedWithDay(petrol), now)
+    const allPetrol = [...petrol, ...datedPetrol]
+    const allHsd = [...hsd, ...datedHsd]
+    const nearPetrol = dropFarFromRecent(petrol, allPetrol)
+    const nearHsd = dropFarFromRecent(hsd, allHsd)
+    const p = pickFuel(datedFuel(dropFarFromRecent(datedPetrol, allPetrol), now, nearPetrol), agreedWithDay(nearPetrol), now)
     if (p.next) logger.info({ next: p.next }, 'fuel: next petrol price announced')
-    const d = applyChanges(levelInForce(datedFuel(datedHsd, now, hsd).current, agreedWithDay(hsd), now), hsdChanges, now)
+    const d = applyChanges(levelInForce(datedFuel(dropFarFromRecent(datedHsd, allHsd), now, nearHsd).current, agreedWithDay(nearHsd), now), hsdChanges, now)
     return { petrol: p.current, hsd: d?.value, petrolNext: p.next }
   } catch (e) {
     logger.debug({ err: e }, 'fuel-from-news failed')
