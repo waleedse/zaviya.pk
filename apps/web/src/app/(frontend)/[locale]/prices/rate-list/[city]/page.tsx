@@ -7,14 +7,15 @@ import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { PageHero } from '@/components/layout/PageHero'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { applianceHref, PRICES_HUB } from '@/components/appliances/ApplianceViews'
+import { DistrictRatePage } from '@/components/appliances/DistrictRatePage'
 import { PunjabDistrictRates } from '@/components/appliances/PunjabDistrictRates'
 import { getAppliances } from '@/lib/appliances/queries'
 import { cityHref, hasCityPages, rateListCities, rateListHref, rateListRows, rateListTitle, type RateListRow } from '@/lib/appliances/cities'
 import { dataDay } from '@/lib/appliances/logic'
 import { headlineRates, OFFICIAL_LIST_NAMES, OFFICIAL_LIST_NOTES, officialRateTitle, priceKinds, type OfficialRateList } from '@/lib/official-rates'
 import { getOfficialRates } from '@/lib/official-rates-data'
-import { districtHeadline, districtListTitle, PUNJAB_ISSUER, punjabLeads, punjabRow } from '@/lib/punjab-rates'
-import { getPunjabRates } from '@/lib/punjab-rates-data'
+import { DISTRICT_PAGES, districtHeadline, districtListTitle, districtPageHref, districtView, PUNJAB_ISSUER, punjabLeads, punjabRow } from '@/lib/punjab-rates'
+import { getPunjabRates, savedPunjabRates } from '@/lib/punjab-rates-data'
 import { ROTI_NAAN_PATH } from '@/lib/roti-naan'
 import { parseLocale } from '@/lib/locale'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
@@ -35,6 +36,9 @@ async function load(city: string) {
   const row = list && punjabRow(punjab, list.city)
   return list ? { all, official, punjab: row ? { row, date: punjab.date } : null, ...list } : null
 }
+
+/** A district without a PBS survey: its page is the notified list alone */
+const loadDistrict = async (city: string) => districtView(await getPunjabRates(), savedPunjabRates, city)
 
 /** One official list as a table: shop price first, then bachat bazaar and mandi when the list has them */
 function OfficialTable({ l, issuer }: { l: OfficialRateList; issuer: string }) {
@@ -91,7 +95,18 @@ function OfficialTable({ l, issuer }: { l: OfficialRateList; issuer: string }) {
 export async function generateMetadata({ params }: Params) {
   const { locale: raw, city } = await params
   const d = await load(city)
-  if (!d) return { title: 'Not found', robots: { index: false } }
+  if (!d) {
+    const v = await loadDistrict(city)
+    if (!v) return { title: 'Not found', robots: { index: false } }
+    const day = dataDay(`${v.date}T07:00:00.000Z`)
+    return buildPageMetadata({
+      locale: parseLocale(raw),
+      title: districtListTitle(v.row.district, day.date, day.today),
+      description: `${v.row.district} government rate list of ${day.date}: ${districtHeadline(v.row).join(', ')}. ${v.items.length} items, compared with the rest of Punjab.`.slice(0, 300),
+      enPath: districtPageHref(v.row.district),
+      absoluteTitle: true,
+    })
+  }
   const top = d.official[0]
   if (top) {
     const day = dataDay(top.listDate)
@@ -129,7 +144,11 @@ export default async function CityRateListPage({ params }: Params) {
   const { locale: raw, city } = await params
   if (parseLocale(raw) === 'ur') notFound()
   const d = await load(city)
-  if (!d) notFound()
+  if (!d) {
+    const view = await loadDistrict(city)
+    if (!view) notFound()
+    return <DistrictRatePage view={view} />
+  }
   const { rows, all, official, punjab } = d
   const top = official[0]
   const topDay = top ? dataDay(top.listDate) : null
@@ -271,6 +290,13 @@ export default async function CityRateListPage({ params }: Params) {
               {others.map((c) => (
                 <li key={c}>
                   <Link href={rateListHref(c)} className="chip">
+                    {c}
+                  </Link>
+                </li>
+              ))}
+              {DISTRICT_PAGES.map((c) => (
+                <li key={c}>
+                  <Link href={districtPageHref(c)} className="chip">
                     {c}
                   </Link>
                 </li>

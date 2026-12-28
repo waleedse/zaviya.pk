@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { parseLocale } from '@/lib/locale'
-import { districtsText, PUNJAB_GROUPS, PUNJAB_ISSUER, PUNJAB_ITEMS, PUNJAB_LIST_PATH, PUNJAB_SOURCE_URL, punjabRow, punjabSummary, type PunjabKey } from '@/lib/punjab-rates'
+import { districtPageHref, districtsText, hasDistrictPage, PUNJAB_GROUPS, PUNJAB_ISSUER, PUNJAB_ITEMS, PUNJAB_LIST_PATH, PUNJAB_SOURCE_URL, punjabRow, punjabSummary, type PunjabKey } from '@/lib/punjab-rates'
 import { getPunjabRates } from '@/lib/punjab-rates-data'
 import { ROTI_NAAN_PATH } from '@/lib/roti-naan'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
@@ -137,7 +137,7 @@ export default async function PunjabRateListPage({ params }: Params) {
                   <tbody>
                     {listed.map((r) => (
                       <tr key={r.district} className="border-b border-border last:border-0">
-                        <th scope="row" className="sticky start-0 bg-surface p-3 text-start font-semibold">{r.district}</th>
+                        <th scope="row" className="sticky start-0 bg-surface p-3 text-start font-semibold">{hasDistrictPage(r.district) ? <Link href={districtPageHref(r.district)} className="underline">{r.district}</Link> : r.district}</th>
                         {items.map((i) => (
                           <td key={i.key} className="p-3 tabular-nums">{r.prices[i.key]?.toLocaleString('en-US') ?? '—'}</td>
                         ))}
