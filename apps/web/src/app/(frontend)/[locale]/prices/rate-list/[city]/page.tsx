@@ -13,7 +13,7 @@ import { cityHref, hasCityPages, rateListCities, rateListHref, rateListRows, rat
 import { dataDay } from '@/lib/appliances/logic'
 import { headlineRates, OFFICIAL_LIST_NAMES, OFFICIAL_LIST_NOTES, officialRateTitle, priceKinds, type OfficialRateList } from '@/lib/official-rates'
 import { getOfficialRates } from '@/lib/official-rates-data'
-import { punjabRow } from '@/lib/punjab-rates'
+import { districtHeadline, districtListTitle, PUNJAB_ISSUER, punjabLeads, punjabRow } from '@/lib/punjab-rates'
 import { getPunjabRates } from '@/lib/punjab-rates-data'
 import { ROTI_NAAN_PATH } from '@/lib/roti-naan'
 import { parseLocale } from '@/lib/locale'
@@ -103,6 +103,17 @@ export async function generateMetadata({ params }: Params) {
       absoluteTitle: true,
     })
   }
+  if (punjabLeads(d.punjab?.row)) {
+    // the district's own notified list is newer than the weekly survey, so it names the page
+    const day = dataDay(`${d.punjab!.date}T07:00:00.000Z`)
+    return buildPageMetadata({
+      locale: parseLocale(raw),
+      title: districtListTitle(d.city, day.date, day.today),
+      description: `${d.city} government rate list of ${day.date}: ${districtHeadline(d.punjab!.row).join(', ')}. Plus milk, meat, daal, rice, sugar and ghee, and weekly market averages.`.slice(0, 300),
+      enPath: rateListHref(d.city),
+      absoluteTitle: true,
+    })
+  }
   const veg = d.rows.filter((r) => r.item.category.slug === 'vegetables-fruits')
   const sample = [...veg.slice(0, 3), ...d.rows.filter((r) => r.item.category.slug !== 'vegetables-fruits').slice(0, 2)]
   return buildPageMetadata({
@@ -123,6 +134,7 @@ export default async function CityRateListPage({ params }: Params) {
   const top = official[0]
   const topDay = top ? dataDay(top.listDate) : null
   const place = d.city
+  const lead = !top && punjab && punjabLeads(punjab.row) ? { rates: districtHeadline(punjab.row), ...dataDay(`${punjab.date}T07:00:00.000Z`) } : null
   const first = rows[0]!.item
   const collected = first.specs.find((s) => /collected on/i.test(s.label))?.value
   const when = collected ? dateText(collected) : dateText(first.priceUpdatedAt)
@@ -140,12 +152,13 @@ export default async function CityRateListPage({ params }: Params) {
           { q: `Who sets the rate list in ${place}?`, a: `${top.issuer} issues it. ${OFFICIAL_LIST_NOTES[top.city] ?? ''}`.trim() },
         ]
       : []),
+    ...(lead ? [{ q: `What is the government rate list in ${place} today?`, a: `${lead.rates.join(', ')}. This is the ${PUNJAB_ISSUER} list of ${lead.date}${lead.today ? '' : ', the newest one we have'}.` }] : []),
     ...(veg.length ? [{ q: `What is the sabzi rate list in ${place} today?`, a: `${veg.map(withUnit).join(', ')}, on average in ${place}${when ? ` in the PBS survey of ${when}` : ''}.` }] : []),
     ...(staples.length ? [{ q: `What are atta, sugar, ghee and chicken rates in ${place}?`, a: `${staples.map(withUnit).join(', ')}, this week's averages in ${place}.` }] : []),
     { q: `Is ${place} cheaper than the rest of Pakistan?`, a: `${cheaper.length} of ${rows.length} items cost less in ${place} than the national average this week.` },
-    { q: top ? 'Where do the weekly averages come from?' : 'Where do these rates come from?', a: "The Pakistan Bureau of Statistics' Weekly Sensitive Price Indicator, collected in 50 markets of 17 cities. These are market averages, not the district price control list, and are updated when PBS publishes, usually on Fridays." },
+    { q: top || lead ? 'Where do the weekly averages come from?' : 'Where do these rates come from?', a: "The Pakistan Bureau of Statistics' Weekly Sensitive Price Indicator, collected in 50 markets of 17 cities. These are market averages, not the district price control list, and are updated when PBS publishes, usually on Fridays." },
   ]
-  const share = `Sabzi rate list ${place}${topDay ? ` (${topDay.date})` : ''}: ${(top ? headlineRates(top) : veg.slice(0, 5).map((r) => `${r.item.name} ${rs(r.row.avg)}`)).join(', ')}. Poori list: ${absoluteUrl(rateListHref(place))}?utm_source=whatsapp&utm_medium=share&utm_campaign=price`
+  const share = `Sabzi rate list ${place}${topDay ? ` (${topDay.date})` : lead ? ` (${lead.date})` : ''}: ${(top ? headlineRates(top) : lead ? lead.rates : veg.slice(0, 5).map((r) => `${r.item.name} ${rs(r.row.avg)}`)).join(', ')}. Poori list: ${absoluteUrl(rateListHref(place))}?utm_source=whatsapp&utm_medium=share&utm_campaign=price`
   return (
     <div className="pb-10">
       <JsonLd
@@ -159,11 +172,11 @@ export default async function CityRateListPage({ params }: Params) {
         ]}
       />
       <PageHero
-        title={topDay ? `Sabzi rate list${topDay.today ? ' today' : ''} ${place}, ${topDay.date}` : `Sabzi rate list${day.today ? ' today' : ''} ${place}`}
-        description={top && topDay ? `${headlineRates(top).join(', ')} per kg in ${place} shops, from the ${top.issuer} list of ${topDay.date}. Below: all ${top.items.length} items with ${priceKinds(top)}, then this week's averages for ${rows.length} groceries.` : `Sabzi rate list${day.today ? ' today' : ''} in ${place}: ${veg.slice(0, 3).map(withUnit).join(', ')}${veg.length ? ' on average' : ''}${when ? `, Pakistan Bureau of Statistics survey of ${when}` : ''}. ${rows.length} items with the lowest and highest price: vegetables, fruit, atta, sugar, ghee, chicken, milk.`}
+        title={topDay ? `Sabzi rate list${topDay.today ? ' today' : ''} ${place}, ${topDay.date}` : lead ? `Rate list ${place}${lead.today ? ' today' : ''}, ${lead.date}` : `Sabzi rate list${day.today ? ' today' : ''} ${place}`}
+        description={top && topDay ? `${headlineRates(top).join(', ')} per kg in ${place} shops, from the ${top.issuer} list of ${topDay.date}. Below: all ${top.items.length} items with ${priceKinds(top)}, then this week's averages for ${rows.length} groceries.` : lead ? `${lead.rates.join(', ')} in ${place}, from the government list of ${lead.date}. Below: every item on that list, then this week's market averages for ${rows.length} groceries.` : `Sabzi rate list${day.today ? ' today' : ''} in ${place}: ${veg.slice(0, 3).map(withUnit).join(', ')}${veg.length ? ' on average' : ''}${when ? `, Pakistan Bureau of Statistics survey of ${when}` : ''}. ${rows.length} items with the lowest and highest price: vegetables, fruit, atta, sugar, ghee, chicken, milk.`}
         icon={Plug}
         color="#0f766e"
-        eyebrow={top ? `${top.issuer} official rates` : `Weekly official rates · ${place}`}
+        eyebrow={top ? `${top.issuer} official rates` : lead ? `Government rate list · ${place} district` : `Weekly official rates · ${place}`}
         crumbs={[{ label: 'Home', href: '/' }, { label: 'Prices', href: PRICES_HUB }, { label: `Rate list ${place}` }]}
         stats={[
           { label: 'Items', value: rows.length },
@@ -197,7 +210,7 @@ export default async function CityRateListPage({ params }: Params) {
         {punjab ? <PunjabDistrictRates {...punjab} /> : null}
         <section aria-labelledby="rate-list" className="card-surface overflow-x-auto p-4 md:p-5">
           <h2 id="rate-list" className="font-display text-xl font-bold">
-            {top ? `Weekly average prices in ${place}` : `Rate list in ${place}`}
+            {top || lead ? `Weekly average prices in ${place}` : `Rate list in ${place}`}
           </h2>
           <table className="mt-3 w-full min-w-[520px] border-collapse text-start text-sm">
             <thead>

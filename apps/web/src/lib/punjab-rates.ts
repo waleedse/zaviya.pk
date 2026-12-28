@@ -98,3 +98,20 @@ export function punjabSummary({ rows }: Pick<PunjabRates, 'rows'>): PunjabSummar
 export const districtsText = (d: string[]): string => (d.length <= 1 ? (d[0] ?? '') : d.length === 2 ? `${d[0]} and ${d[1]}` : `${d[0]} and ${d.length - 1} more`)
 
 export const punjabRow = ({ rows }: Pick<PunjabRates, 'rows'>, district: string): PunjabRow | undefined => rows.find((r) => r.district.toLowerCase() === district.toLowerCase())
+
+const HEAD_KEYS: PunjabKey[] = ['chicken', 'eggs', 'atta', 'tomato', 'onion', 'potato', 'milk']
+
+/** A district row with too few rates does not lead a page */
+export const punjabLeads = (row?: PunjabRow | null): row is PunjabRow => !!row && PUNJAB_ITEMS.filter((i) => row.prices[i.key]).length >= 8
+
+/** ["Chicken meat Rs 510 a kg", "Eggs Rs 330 a dozen", ...]: the rates people look for first */
+export function districtHeadline(row: PunjabRow, max = 5): string[] {
+  return HEAD_KEYS.flatMap((k) => {
+    const i = PUNJAB_ITEMS.find((x) => x.key === k)!
+    const p = row.prices[k]
+    return p ? [`${i.name} Rs ${p.toLocaleString('en-US')} ${i.unit === '20 kg bag' ? 'for 20 kg' : `a ${i.unit}`}`] : []
+  }).slice(0, max)
+}
+
+/** "Rate List Sialkot (27 Dec 2026): Chicken, Atta, Sabzi"; "Today" only when the list carries today's date */
+export const districtListTitle = (city: string, when: string, today = false): string => `Rate List ${city}${today ? ' Today' : ''} (${when}): Chicken, Atta, Sabzi`

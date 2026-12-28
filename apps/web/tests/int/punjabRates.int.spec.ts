@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { districtsText, parsePunjabRates, PUNJAB_ITEMS, punjabRow, punjabSummary, type PunjabRates } from '@/lib/punjab-rates'
+import { districtHeadline, districtListTitle, districtsText, parsePunjabRates, PUNJAB_ITEMS, punjabLeads, punjabRow, punjabSummary, type PunjabRates } from '@/lib/punjab-rates'
 import snapshot from '@/lib/punjab-rates.snapshot.json'
 import { rotiByDistrict } from '@/lib/roti-naan'
 
@@ -37,5 +37,17 @@ describe('Punjab rate list', () => {
     const r = rotiByDistrict(saved.rows)
     expect([r.usual, r.usualCount, r.total]).toEqual([14, 37, 41])
     expect(r.other.map((o) => `${o.district} ${o.price}`)).toEqual(['Dera Ghazi Khan 20', 'Khushab 20', 'Taunsa 20', 'Rajanpur 15'])
+  })
+  it('names a city page after its own notified list', () => {
+    const r = punjabRow(saved, 'Sialkot')!
+    expect(punjabLeads(r)).toBe(true)
+    expect(punjabLeads(undefined)).toBe(false)
+    expect(punjabLeads({ ...r, prices: { atta: 2200 } })).toBe(false)
+    const h = districtHeadline(r)
+    expect(h).toHaveLength(5)
+    expect(h[0]).toBe(`Chicken meat Rs ${r.prices.chicken} a kg`)
+    expect(h[2]).toBe(`Atta Rs ${r.prices.atta!.toLocaleString('en-US')} for 20 kg`)
+    expect(districtListTitle('Bahawalpur', '27 Dec 2026')).toBe('Rate List Bahawalpur (27 Dec 2026): Chicken, Atta, Sabzi')
+    expect(districtListTitle('Bahawalpur', '28 Dec 2026', true).length).toBeLessThanOrEqual(65)
   })
 })

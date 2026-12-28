@@ -6,7 +6,7 @@ import { getOfficialRates } from '../official-rates-data'
 import { INDEXABLE_GROCERY_ITEMS, cityHref, cityPageIndexable, cityPages, citySlug, rateListCities, rateListHref } from './cities'
 import { GROCERY_GUIDE_ON, GROCERY_LIST_PATH, hasGroceryGuide } from './grocery-guide'
 import { ROTI_NAAN_PATH, ROTI_NAAN_UPDATED } from '../roti-naan'
-import { PUNJAB_LIST_ADDED, PUNJAB_LIST_PATH } from '../punjab-rates'
+import { PUNJAB_LIST_ADDED, PUNJAB_LIST_PATH, punjabLeads, punjabRow } from '../punjab-rates'
 import { getPunjabRates } from '../punjab-rates-data'
 import { materialSitemapPages } from '../materials'
 import { getMaterials } from '../materials-data'
@@ -95,8 +95,9 @@ export function pricePagesForSitemap(all: ApplianceView[], punjabDay: string = P
 export const applianceSitemapPages = async (): Promise<{ path: string; lastmod?: string }[]> => {
   const all = await getAppliances()
   // a new official list is a real change of that city's page
-  const official = new Map(await Promise.all(rateListCities(all).map(async (c) => [rateListHref(c), (await getOfficialRates(citySlug(c)))[0]?.listDate] as const)))
-  return [...pricePagesForSitemap(all, (await getPunjabRates()).date), ...materialSitemapPages(await getMaterials())].map((p) => {
+  const punjab = await getPunjabRates()
+  const official = new Map(await Promise.all(rateListCities(all).map(async (c) => [rateListHref(c), (await getOfficialRates(citySlug(c)))[0]?.listDate ?? (punjabLeads(punjabRow(punjab, c)) ? punjab.date : undefined)] as const)))
+  return [...pricePagesForSitemap(all, punjab.date), ...materialSitemapPages(await getMaterials())].map((p) => {
     const day = official.get(p.path)
     return day && (!p.lastmod || `${day}T12:00:00.000Z` > p.lastmod) ? { ...p, lastmod: `${day}T12:00:00.000Z` } : p
   })
