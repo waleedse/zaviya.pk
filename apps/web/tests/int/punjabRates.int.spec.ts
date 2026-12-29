@@ -41,6 +41,8 @@ describe('Punjab rate list', () => {
   it('gives hand-picked districts a page of their own', () => {
     for (const d of DISTRICT_PAGES) expect(districtView(saved, saved, districtPageHref(d).split('/').pop()!)!.row.district).toBe(d)
     expect(districtPageHref('Rahim Yar Khan')).toBe('/prices/rate-list/rahim-yar-khan')
+    expect(districtPageHref('Toba Tek Singh')).toBe('/prices/rate-list/toba-tek-singh')
+    expect(new Set(DISTRICT_PAGES).size).toBe(DISTRICT_PAGES.length)
     // the page title promises chicken, atta and sabzi, so every district page needs those rates
     for (const d of DISTRICT_PAGES) for (const k of ['chicken', 'atta', 'onion'] as const) expect(punjabRow(saved, d)!.prices[k], `${d} ${k}`).toBeGreaterThan(0)
     const v = districtView(saved, saved, 'okara')!
