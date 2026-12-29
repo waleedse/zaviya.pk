@@ -74,6 +74,54 @@ export function parsePunjabRates(html: string): PunjabRates | null {
   return rows.length >= 30 ? { date: `${d[3]}-${d[2]}-${d[1]}`, rows } : null
 }
 
+/**
+ * The daily table is saved in `official-rates` (city "punjab", this list name) by the worker job `punjab-rates`, because the
+ * department shows one day only. The district and city pages read it back for the change since the last list and the day table.
+ */
+export const PUNJAB_DAY_LIST = 'notified'
+
+/** What is wrong with a saved table, in words; empty when it can be stored and shown */
+export function punjabRowsProblems(rows: unknown): string[] {
+  if (!Array.isArray(rows)) return ['no rows']
+  if (rows.length < 30) return [`only ${rows.length} districts`]
+  const out: string[] = []
+  const seen = new Set<string>()
+  for (const r of rows as Partial<PunjabRow>[]) {
+    if (!r?.district || !r.division || !r.prices) out.push(`${r?.district ?? 'a row'}: incomplete`)
+    else if (seen.has(r.district)) out.push(`${r.district}: listed twice`)
+    else if (Object.values(r.prices).some((p) => typeof p !== 'number' || !(p > 0))) out.push(`${r.district}: bad price`)
+    if (r?.district) seen.add(r.district)
+  }
+  return out
+}
+
+export interface DistrictDay {
+  date: string
+  prices: PunjabRow['prices']
+}
+
+/** One district through the saved tables, newest first, up to `until`; days on which it sent too little are left out */
+export function districtDays(tables: PunjabRates[], district: string, until: string, max = 10): DistrictDay[] {
+  const byDate = new Map<string, DistrictDay>()
+  for (const t of tables) {
+    const row = t.date <= until && !byDate.has(t.date) ? punjabRow(t, district) : undefined
+    if (punjabLeads(row)) byDate.set(t.date, { date: t.date, prices: row.prices })
+  }
+  return [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, max)
+}
+
+/** What moved between the newest day and the one before it, biggest move first, and what the newest day left out; null with one day only */
+export function districtChanges(days: DistrictDay[]): { since: string; moves: { item: PunjabItem; from: number; to: number }[]; missing: PunjabItem[] } | null {
+  const [now, before] = days
+  if (!now || !before) return null
+  const moves = PUNJAB_ITEMS.flatMap((item) => {
+    const to = now.prices[item.key]
+    const from = before.prices[item.key]
+    return to && from && to !== from ? [{ item, from, to }] : []
+  })
+  return { since: before.date, moves: moves.sort((a, b) => Math.abs(b.to / b.from - 1) - Math.abs(a.to / a.from - 1)), missing: PUNJAB_ITEMS.filter((i) => before.prices[i.key] && !now.prices[i.key]) }
+}
+
 export interface PunjabSummary {
   item: PunjabItem
   /** Districts that sent a rate */

@@ -7,6 +7,7 @@ import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { PageHero } from '@/components/layout/PageHero'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { applianceHref, PRICES_HUB } from '@/components/appliances/ApplianceViews'
+import { DistrictHistory } from '@/components/appliances/DistrictHistory'
 import { DistrictRatePage } from '@/components/appliances/DistrictRatePage'
 import { PunjabDistrictRates } from '@/components/appliances/PunjabDistrictRates'
 import { getAppliances } from '@/lib/appliances/queries'
@@ -14,8 +15,8 @@ import { cityHref, hasCityPages, rateListCities, rateListHref, rateListRows, rat
 import { dataDay } from '@/lib/appliances/logic'
 import { headlineRates, OFFICIAL_LIST_NAMES, OFFICIAL_LIST_NOTES, officialRateTitle, priceKinds, type OfficialRateList } from '@/lib/official-rates'
 import { getOfficialRates } from '@/lib/official-rates-data'
-import { DISTRICT_PAGES, districtHeadline, districtListTitle, districtPageHref, districtView, PUNJAB_ISSUER, punjabLeads, punjabRow } from '@/lib/punjab-rates'
-import { getPunjabRates, savedPunjabRates } from '@/lib/punjab-rates-data'
+import { DISTRICT_PAGES, districtDays, districtHeadline, districtListTitle, districtPageHref, districtView, PUNJAB_ISSUER, punjabLeads, punjabRow } from '@/lib/punjab-rates'
+import { getPunjabDays, getPunjabRates, savedPunjabRates } from '@/lib/punjab-rates-data'
 import { ROTI_NAAN_PATH } from '@/lib/roti-naan'
 import { parseLocale } from '@/lib/locale'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
@@ -147,9 +148,10 @@ export default async function CityRateListPage({ params }: Params) {
   if (!d) {
     const view = await loadDistrict(city)
     if (!view) notFound()
-    return <DistrictRatePage view={view} />
+    return <DistrictRatePage view={view} days={districtDays(await getPunjabDays(), view.row.district, view.date)} />
   }
   const { rows, all, official, punjab } = d
+  const days = punjab ? districtDays(await getPunjabDays(), d.city, punjab.date) : []
   const top = official[0]
   const topDay = top ? dataDay(top.listDate) : null
   const place = d.city
@@ -227,6 +229,7 @@ export default async function CityRateListPage({ params }: Params) {
           </section>
         ) : null}
         {punjab ? <PunjabDistrictRates {...punjab} /> : null}
+        <DistrictHistory place={place} days={days} />
         <section aria-labelledby="rate-list" className="card-surface overflow-x-auto p-4 md:p-5">
           <h2 id="rate-list" className="font-display text-xl font-bold">
             {top || lead ? `Weekly average prices in ${place}` : `Rate list in ${place}`}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DISTRICT_PAGES, districtHeadline, districtPageHref, districtView, districtListTitle, districtsText, parsePunjabRates, PUNJAB_ITEMS, punjabLeads, punjabRow, punjabSummary, type PunjabRates } from '@/lib/punjab-rates'
+import { DISTRICT_PAGES, districtChanges, districtDays, districtHeadline, districtPageHref, districtView, districtListTitle, districtsText, parsePunjabRates, PUNJAB_ITEMS, punjabLeads, punjabRow, punjabRowsProblems, punjabSummary, type PunjabRates } from '@/lib/punjab-rates'
 import snapshot from '@/lib/punjab-rates.snapshot.json'
 import { rotiByDistrict } from '@/lib/roti-naan'
 
@@ -53,6 +53,28 @@ describe('Punjab rate list', () => {
     const live = { date: '2026-12-30', rows: saved.rows.map((r) => (r.district === 'Okara' ? { ...r, prices: {} } : r)) }
     expect(districtView(live, saved, 'okara')!.date).toBe(saved.date)
     expect(districtView(live, saved, 'gujrat')!.date).toBe('2026-12-30')
+  })
+  it('follows one district through the saved tables', () => {
+    const later = (date: string, prices: object) => ({ date, rows: saved.rows.map((r) => (r.district === 'Okara' ? { ...r, prices: { ...r.prices, ...prices } } : r)) })
+    const okara = punjabRow(saved, 'Okara')!.prices
+    const tables = [later('2026-12-30', { tomato: okara.tomato! + 20, atta: okara.atta! + 10 }), later('2026-12-29', {}), saved, saved]
+    const days = districtDays(tables, 'Okara', '2026-12-30')
+    expect(days.map((d) => d.date)).toEqual(['2026-12-30', '2026-12-29', '2026-12-27'])
+    const c = districtChanges(days)!
+    expect([c.since, c.moves.map((m) => [m.item.key, m.to - m.from])]).toEqual(['2026-12-29', [['tomato', 20], ['atta', 10]]])
+    expect(c.missing).toEqual([])
+    const gap = districtChanges(districtDays([later('2026-12-31', { tomato: undefined }), ...tables], 'Okara', '2026-12-31'))!
+    expect(gap.missing.map((i) => i.key)).toEqual(['tomato'])
+    expect(districtChanges(districtDays(tables, 'Okara', '2026-12-29'))!.moves).toEqual([])
+    expect(districtChanges(districtDays([saved], 'Okara', '2026-12-30'))).toBeNull()
+    // a day on which the district sent nothing is not a day without prices
+    expect(districtDays([{ date: '2026-12-31', rows: saved.rows.map((r) => ({ ...r, prices: {} })) }, saved], 'Okara', '2026-12-31')).toHaveLength(1)
+  })
+  it('stores only a whole table', () => {
+    expect(punjabRowsProblems(saved.rows)).toEqual([])
+    expect(punjabRowsProblems(saved.rows.slice(0, 5))).toEqual(['only 5 districts'])
+    expect(punjabRowsProblems([...saved.rows, saved.rows[0]])).toEqual([`${saved.rows[0]!.district}: listed twice`])
+    expect(punjabRowsProblems('x')).toEqual(['no rows'])
   })
   it('names a city page after its own notified list', () => {
     const r = punjabRow(saved, 'Sialkot')!

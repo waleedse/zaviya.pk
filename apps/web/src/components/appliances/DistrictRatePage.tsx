@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { JsonLd } from '@/components/seo/JsonLd'
+import { DistrictHistory } from '@/components/appliances/DistrictHistory'
 import { dataDay } from '@/lib/appliances/logic'
-import { DISTRICT_PAGES, districtHeadline, districtPageHref, PUNJAB_ISSUER, PUNJAB_LIST_PATH, PUNJAB_SOURCE_URL, type DistrictItem, type DistrictView } from '@/lib/punjab-rates'
+import { DISTRICT_PAGES, districtHeadline, districtPageHref, PUNJAB_ISSUER, PUNJAB_LIST_PATH, PUNJAB_SOURCE_URL, type DistrictDay, type DistrictItem, type DistrictView } from '@/lib/punjab-rates'
 import { ROTI_NAAN_PATH } from '@/lib/roti-naan'
 import { absoluteUrl, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo'
 
@@ -10,7 +11,7 @@ const rs = (n: number | null | undefined) => (n ? `Rs ${n.toLocaleString('en-US'
 const list = (i: DistrictItem[]) => i.slice(0, 4).map((x) => `${x.item.name} ${rs(x.price)} (${rs(x.median)})`).join(', ')
 
 /** The rate list of a Punjab district that PBS does not survey: the notified list against Punjab's middle price and the neighbours */
-export function DistrictRatePage({ view }: { view: DistrictView }) {
+export function DistrictRatePage({ view, days }: { view: DistrictView; days: DistrictDay[] }) {
   const { row, date, items, near, cheaper, dearer } = view
   const place = row.district
   const href = districtPageHref(place)
@@ -82,6 +83,7 @@ export function DistrictRatePage({ view }: { view: DistrictView }) {
             Source: <a href={PUNJAB_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline">{PUNJAB_ISSUER}</a>, notified rates of {long}. We work out the middle price: half of Punjab&apos;s districts are above it and half below.
           </p>
         </section>
+        <DistrictHistory place={place} days={days} />
         {cheaper.length || dearer.length ? (
           <section aria-labelledby="gap">
             <h2 id="gap" className="font-display text-2xl font-bold">What costs less or more in {place}</h2>
