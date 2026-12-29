@@ -6,6 +6,10 @@
  * HOLIDAY_LIST), each Eid moon (set the entry's `status` to 'notified' and correct its dates).
  */
 export const DATES_UPDATED = '2026-12-25'
+/** The holidays page changed on its own on 29 December: the 1 January answer */
+export const HOLIDAYS_UPDATED = '2026-12-29'
+/** The story on what is open on 1 January 2027; it is updated when the State Bank issues its circular */
+export const NEW_YEAR_STORY = '/business/1-january-2027-holiday-pakistan-banks-schools-offices'
 
 /** 1 Rajab 1448 in Pakistan: the Central Ruet-e-Hilal Committee announced the moon on 10 December 2026. */
 export const RAJAB_START = '2026-12-11'

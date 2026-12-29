@@ -5,7 +5,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { englishOnly } from '@/lib/english-only'
 import { parseLocale } from '@/lib/locale'
-import { DATES_UPDATED, HOLIDAY_LIST, HOLIDAYS_2027, longDay, longWeekends, shortDay, SOURCES, weekday, type Holiday } from '@/lib/pk-dates-2027'
+import { HOLIDAY_LIST, HOLIDAYS_2027, HOLIDAYS_UPDATED, longDay, longWeekends, NEW_YEAR_STORY, shortDay, SOURCES, weekday, type Holiday } from '@/lib/pk-dates-2027'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 
 export const revalidate = 3600
@@ -29,12 +29,12 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const weekends = longWeekends()
   const onWeekend = HOLIDAYS_2027.filter((h) => h.start === h.end && /^S/.test(weekday(h.start)))
   const faqs = [
-    { q: 'Has the government announced the public holidays for 2027?', a: HOLIDAY_LIST ? `Yes, the Cabinet Division list is dated ${longDay(HOLIDAY_LIST.date)}.` : 'Not yet, as of 25 December 2026. The 2026 list was issued on 19 January 2026, so the 2027 list is likely in January 2027. Until then the dates here are expected dates.' },
+    { q: 'Has the government announced the public holidays for 2027?', a: HOLIDAY_LIST ? `Yes, the Cabinet Division list is dated ${longDay(HOLIDAY_LIST.date)}.` : 'Not yet, as of 29 December 2026. The 2026 list was issued on 19 January 2026, so the 2027 list is likely in January 2027. Until then the dates here are expected dates.' },
     { q: 'When is Eid ul-Fitr 2027 in Pakistan?', a: 'Expected on Wednesday 10 March 2027. The moon decides, so it can be a day earlier or later.' },
     { q: 'When is Eid ul-Azha 2027 in Pakistan?', a: 'Expected on Monday 17 May 2027, with holidays likely to Wednesday 19 May. The moon decides, so it can be a day earlier or later.' },
     { q: 'Is 9 November 2027 a public holiday?', a: 'Iqbal Day was a public holiday on the 2026 list. In 2027 it falls on a Tuesday; the new list will confirm it.' },
     { q: 'Which 2027 holidays fall on a weekend?', a: `${onWeekend.map((h) => `${h.name} (${longDay(h.start)})`).join(', ')}.` },
-    { q: 'Is 1 January 2027 a public holiday in Pakistan?', a: 'It is usually a bank holiday: banks are closed to customers, while offices and schools follow their own calendar.' },
+    { q: 'Is 1 January 2027 a public holiday in Pakistan?', a: 'No. It was not on the 2026 list, and offices normally work. Banks usually close to customers that day, after a State Bank circular.' },
   ]
   return (
     <div className="pb-10">
@@ -45,7 +45,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           <p className="max-w-[720px] text-lg">
             {HOLIDAY_LIST ? 'This is the Cabinet Division list for 2027.' : 'The Cabinet Division has not issued the 2027 list yet. These are the expected dates, based on the 2026 list.'} The first is Kashmir Solidarity Day on Friday 5 February 2027, a three-day weekend for offices closed on Saturday.
           </p>
-          <DeskLine date={DATES_UPDATED} source="the government's 2026 holiday list" />
+          <DeskLine date={HOLIDAYS_UPDATED} source="the government's 2026 holiday list" />
           <WhatsAppShare fact="Pakistan public holidays 2027: poori list aur long weekends" path={PATH} />
         </div>
       </section>
@@ -78,6 +78,16 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
               {SOURCES.holidays2026.name}
             </a>
             . Islamic dates are calendar estimates for Pakistan; the Ruet-e-Hilal Committee decides.
+          </p>
+        </section>
+        <section>
+          <h2 className="font-display text-xl font-bold">Is 1 January 2027 a holiday?</h2>
+          <p className="mt-2">
+            No, 1 January is not a public holiday in Pakistan. It is a Friday and offices normally work. Banks closed to customers on 1 January 2026 after a State Bank circular of 30 December 2025. See{' '}
+            <Link href={NEW_YEAR_STORY} className="font-bold underline">
+              1 January 2027: banks, schools and offices
+            </Link>
+            .
           </p>
         </section>
         <section>
