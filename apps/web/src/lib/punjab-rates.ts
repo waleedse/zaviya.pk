@@ -168,10 +168,11 @@ export const districtListTitle = (city: string, when: string, today = false): st
  * Districts with their own rate list page although PBS has no survey there (/prices/rate-list/okara). Hand-picked: on 29 Dec
  * 2026 Google's first page for "rate list today <district>" (gl=pk) was small mandi sites, Instagram and Lahore's list, and
  * none had the district's notified shop rates. Rahim Yar Khan and Narowal were added the same day: Google suggests both after
- * "rate list today". Jhang and Sheikhupura were left out because they send no chicken or vegetable rates. Add a district only
- * after the same check.
+ * "rate list today". Jhang and Sheikhupura were left out because they send no chicken or vegetable rates. Vehari,
+ * Toba Tek Singh and Chakwal came on 30 Dec after the same check; Mandi Bahauddin and Layyah send no chicken or vegetable
+ * rates. Add a district only after the same check.
  */
-export const DISTRICT_PAGES = ['Okara', 'Sahiwal', 'Gujrat', 'Rahim Yar Khan', 'Narowal'] as const
+export const DISTRICT_PAGES = ['Okara', 'Sahiwal', 'Gujrat', 'Rahim Yar Khan', 'Narowal', 'Vehari', 'Toba Tek Singh', 'Chakwal'] as const
 export const DISTRICT_PAGES_ADDED = '2026-12-29'
 
 const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
