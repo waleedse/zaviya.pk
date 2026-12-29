@@ -71,7 +71,7 @@ export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
   '/prize-bond-schedule': '2026-12-25',
   '/sbp-policy-rate': '2026-12-25',
   '/shab-e-meraj-shab-e-barat-2027': '2026-12-25',
-  '/public-holidays-2027-pakistan': '2026-12-25',
+  '/public-holidays-2027-pakistan': '2026-12-29',
   '/lpg-price-today-pakistan': '2026-12-25',
   '/basant-2027-lahore': '2026-12-26',
   ...Object.fromEntries(ramadanSitemapPaths().map((p) => [p, RAMADAN_UPDATED])),
