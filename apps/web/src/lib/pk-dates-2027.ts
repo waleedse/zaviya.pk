@@ -8,7 +8,9 @@
 export const DATES_UPDATED = '2026-12-25'
 /** The holidays page changed on its own on 29 December: the 1 January answer */
 export const HOLIDAYS_UPDATED = '2026-12-29'
-/** The story on what is open on 1 January 2027; it is updated when the State Bank issues its circular */
+/** Banks closed to customers on 1 January 2027 */
+export const BANK_HOLIDAY_JAN = { name: 'Circular Letter No. 26 of 29 December', url: 'https://www.sbp.org.pk/circulars/bprd-circular-letter-no-26-of-2026' }
+/** The story on what is open on 1 January 2027 */
 export const NEW_YEAR_STORY = '/business/1-january-2027-holiday-pakistan-banks-schools-offices'
 
 /** 1 Rajab 1448 in Pakistan: the Central Ruet-e-Hilal Committee announced the moon on 10 December 2026. */

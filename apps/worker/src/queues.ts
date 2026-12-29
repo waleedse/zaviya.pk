@@ -495,6 +495,8 @@ export async function createWorkerRuntime(
         if (job.name === 'search-report') return payload.request('POST', '/api/pipeline/search/report', {}, { timeoutMs: 60_000 })
         // Results watch: board sites + Google News every 30 min (docs/SEO-KEYWORD-PLAN.md 4.2)
         if (job.name === 'results-watch') return payload.request('POST', '/api/pipeline/results/watch', {}, { timeoutMs: 180_000 })
+        // Punjab's notified rates: the department shows one day only, so each day's table is kept for the district pages
+        if (job.name === 'punjab-rates') return payload.request('POST', '/api/pipeline/punjab-rates/save', {}, { timeoutMs: 30_000 })
         // Changed sitemap pages -> IndexNow (Bing, which ChatGPT search reads): results, vacations, rates, fees
         if (job.name === 'indexnow-sweep') return runIndexNowSweep({ request: (m, p, b, o) => payload.request(m, p, b, o), kv: redis, sitemapUrl: `${env.PAYLOAD_URL}/sitemap.xml` })
         // AI buying notes for the most popular product pages (low LLM priority, 2 per run)
@@ -627,6 +629,7 @@ export async function scheduleIngestSources(runtime: WorkerRuntime): Promise<voi
   await runtime.queues.data.upsertJobScheduler('data-rates', { every: 30 * 60 * 1000 }, { name: 'rates', data: {} })
   await runtime.queues.data.upsertJobScheduler('data-sarafa', { every: 3 * 60 * 60 * 1000 }, { name: 'sarafa', data: {} })
   await runtime.queues.data.upsertJobScheduler('results-watch', { every: 30 * 60 * 1000 }, { name: 'results-watch', data: {} })
+  await runtime.queues.data.upsertJobScheduler('punjab-rates', { every: 3 * 60 * 60 * 1000 }, { name: 'punjab-rates', data: {} })
   await runtime.queues.data.upsertJobScheduler('indexnow-sweep', { every: 15 * 60 * 1000 }, { name: 'indexnow-sweep', data: {} })
   await runtime.queues.discover.upsertJobScheduler(
     'discover-social',

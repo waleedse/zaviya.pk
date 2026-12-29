@@ -1249,7 +1249,7 @@ export interface OfficialRate {
    */
   sourceUrl: string;
   /**
-   * [{ name, nameUr, market, second, bachat, mandi, unit }] in rupees
+   * [{ name, nameUr, market, second, bachat, mandi, unit }] in rupees; the saved Punjab table keeps [{ division, district, prices }]
    */
   items:
     | {

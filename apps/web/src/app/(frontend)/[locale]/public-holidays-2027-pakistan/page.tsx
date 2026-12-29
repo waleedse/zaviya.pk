@@ -5,7 +5,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { englishOnly } from '@/lib/english-only'
 import { parseLocale } from '@/lib/locale'
-import { HOLIDAY_LIST, HOLIDAYS_2027, HOLIDAYS_UPDATED, longDay, longWeekends, NEW_YEAR_STORY, shortDay, SOURCES, weekday, type Holiday } from '@/lib/pk-dates-2027'
+import { BANK_HOLIDAY_JAN, HOLIDAY_LIST, HOLIDAYS_2027, HOLIDAYS_UPDATED, longDay, longWeekends, NEW_YEAR_STORY, shortDay, SOURCES, weekday, type Holiday } from '@/lib/pk-dates-2027'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 
 export const revalidate = 3600
@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     { q: 'When is Eid ul-Azha 2027 in Pakistan?', a: 'Expected on Monday 17 May 2027, with holidays likely to Wednesday 19 May. The moon decides, so it can be a day earlier or later.' },
     { q: 'Is 9 November 2027 a public holiday?', a: 'Iqbal Day was a public holiday on the 2026 list. In 2027 it falls on a Tuesday; the new list will confirm it.' },
     { q: 'Which 2027 holidays fall on a weekend?', a: `${onWeekend.map((h) => `${h.name} (${longDay(h.start)})`).join(', ')}.` },
-    { q: 'Is 1 January 2027 a public holiday in Pakistan?', a: 'No. It was not on the 2026 list, and offices normally work. Banks usually close to customers that day, after a State Bank circular.' },
+    { q: 'Is 1 January 2027 a public holiday in Pakistan?', a: 'No. It was not on the 2026 list, and offices normally work. Banks are closed to customers that day: the State Bank declared it a bank holiday on 29 December 2026.' },
   ]
   return (
     <div className="pb-10">
@@ -83,7 +83,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <section>
           <h2 className="font-display text-xl font-bold">Is 1 January 2027 a holiday?</h2>
           <p className="mt-2">
-            No, 1 January is not a public holiday in Pakistan. It is a Friday and offices normally work. Banks closed to customers on 1 January 2026 after a State Bank circular of 30 December 2025. See{' '}
+            No, 1 January is not a public holiday in Pakistan. It is a Friday and offices normally work. Banks are closed to customers that day, because the State Bank declared a bank holiday in{' '}
+            <a href={BANK_HOLIDAY_JAN.url} rel="noopener nofollow" className="underline">
+              {BANK_HOLIDAY_JAN.name}
+            </a>
+            . See{' '}
             <Link href={NEW_YEAR_STORY} className="font-bold underline">
               1 January 2027: banks, schools and offices
             </Link>
