@@ -119,6 +119,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             Is school closed tomorrow?
           </Link>
           {' · '}
+          <Link href="/banks-open-today-pakistan" className="font-bold underline">
+            Are banks open today or tomorrow?
+          </Link>
+          {' · '}
           <Link href="/basant-2027-lahore" className="font-bold underline">
             Basant 2027 Lahore date and rules
           </Link>

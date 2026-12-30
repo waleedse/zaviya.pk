@@ -28,7 +28,7 @@ export const PRICES_HEADER_SOURCES = ['/prices', '/prices/:path*', '/ur/prices',
 export const EVENT_CACHE_CONTROL = 'public, max-age=0, s-maxage=60, stale-while-revalidate=60'
 
 /** Event paths that get EVENT_CACHE_CONTROL; listed after the prices rule in next.config so they win. */
-export const EVENT_HEADER_SOURCES = ['/results', '/results/:path*', '/winter-vacations-2026-27', '/winter-vacations-2026-27/:path*', '/prices/rate-list/:path*', '/petrol-price-today-pakistan'].flatMap((p) => [p, `/ur${p}`])
+export const EVENT_HEADER_SOURCES = ['/results', '/results/:path*', '/winter-vacations-2026-27', '/winter-vacations-2026-27/:path*', '/prices/rate-list/:path*', '/petrol-price-today-pakistan', '/banks-open-today-pakistan', '/school-closed-tomorrow-pakistan'].flatMap((p) => [p, `/ur${p}`])
 
 /** Paths that must not get the HTML header: API, admin, build assets, embeds, share cards and anything with a file extension. */
 export const HTML_HEADER_SOURCE = '/((?!api|admin|_next|embed|card|.*\\..*).*)'

@@ -93,6 +93,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
     en: 'Holidays and dates',
     ur: 'چھٹیاں اور تاریخیں',
     items: [
+      { path: '/banks-open-today-pakistan', en: 'Are banks open today?', ur: 'کیا آج بینک کھلے ہیں؟' },
       { path: '/school-closed-tomorrow-pakistan', en: 'Is school closed tomorrow?', ur: 'کیا کل اسکول بند ہے؟' },
       { path: '/ramadan-calendar-2027-pakistan', en: 'Ramadan calendar 2027 Pakistan', ur: 'رمضان کیلنڈر 2027' },
       { path: '/shab-e-meraj-shab-e-barat-2027', en: 'Shab e Meraj and Shab e Barat 2027', ur: 'شب معراج اور شب برات 2027' },
