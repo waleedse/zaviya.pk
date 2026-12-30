@@ -28,15 +28,18 @@ export async function getPunjabRates(): Promise<PunjabRates> {
   }
 }
 
-const days = unstable_cache(
-  async (): Promise<PunjabRates[]> => {
-    const payload = await getPayloadClient()
-    const { docs } = await payload.find({ collection: 'official-rates', where: { list: { equals: PUNJAB_DAY_LIST } }, sort: '-listDate', limit: 14, depth: 0, pagination: false, overrideAccess: true })
-    return docs.map((d) => ({ date: String(d.listDate).slice(0, 10), rows: (d.items ?? []) as unknown as PunjabRow[] }))
-  },
-  ['punjab-days-1'],
-  { revalidate: 1800, tags: [OFFICIAL_RATES_TAG] },
-)
+const readDays = async (limit: number): Promise<PunjabRates[]> => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({ collection: 'official-rates', where: { list: { equals: PUNJAB_DAY_LIST } }, sort: '-listDate', limit, depth: 0, pagination: false, overrideAccess: true })
+  return docs.map((d) => ({ date: String(d.listDate).slice(0, 10), rows: (d.items ?? []) as unknown as PunjabRow[] }))
+}
+
+const days = unstable_cache(() => readDays(14), ['punjab-days-1'], { revalidate: 1800, tags: [OFFICIAL_RATES_TAG] })
+
+/** Every saved table for the open data file. Not cached here (it outgrows the data cache); the file itself is cached at the edge. */
+export async function getPunjabRecord(): Promise<PunjabRates[]> {
+  return [await getPunjabRates(), ...(await readDays(1000)), savedPunjabRates]
+}
 
 /** Today's table and the saved ones before it, newest first. Never throws: without the saved days the pages show today alone. */
 export async function getPunjabDays(): Promise<PunjabRates[]> {

@@ -3,6 +3,7 @@
  * (/prices/punjab-rate-list). Pure parsing and helpers, unit tested; the fetch lives in punjab-rates-data.ts.
  */
 export const PUNJAB_LIST_PATH = '/prices/punjab-rate-list'
+export const PUNJAB_CSV_PATH = '/data/punjab-district-prices.csv'
 export const PUNJAB_LIST_ADDED = '2026-12-28'
 export const PUNJAB_SOURCE_URL = 'https://fscpdpunjab.gop.pk/Commodities/Prices/'
 export const PUNJAB_ISSUER = 'Punjab Food Safety and Consumer Protection Department'
@@ -159,6 +160,20 @@ export function districtHeadline(row: PunjabRow, max = 5): string[] {
     const p = row.prices[k]
     return p ? [`${i.name} Rs ${p.toLocaleString('en-US')} ${i.unit === '20 kg bag' ? 'for 20 kg' : `a ${i.unit}`}`] : []
   }).slice(0, max)
+}
+
+/** One table per printed day, oldest first; of two tables of the same day the first one given is kept */
+export function punjabDaysOnce(tables: PunjabRates[]): PunjabRates[] {
+  const byDate = new Map<string, PunjabRates>()
+  for (const t of tables) if (!byDate.has(t.date)) byDate.set(t.date, t)
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date))
+}
+
+/** Open data: one line per day and district, one column per item. A rate the district did not send stays empty. */
+export function punjabCsv(tables: PunjabRates[]): string {
+  const head = ['date', 'division', 'district', ...PUNJAB_ITEMS.map((i) => `${i.name} (Rs per ${i.unit === 'each' ? 'piece' : i.unit})`)]
+  const lines = punjabDaysOnce(tables).flatMap((t) => t.rows.map((r) => [t.date, r.division, r.district, ...PUNJAB_ITEMS.map((i) => r.prices[i.key] ?? '')].join(',')))
+  return [head.join(','), ...lines].join('\n') + '\n'
 }
 
 /** "Rate List Sialkot (27 Dec 2026): Chicken, Atta, Sabzi"; "Today" only when the list carries today's date */
