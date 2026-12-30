@@ -22,8 +22,15 @@ export async function revalidateCategory(slug: string) {
   safeRevalidate(() => revalidateTag(`category:${slug}`, 'max'))
 }
 
-export async function revalidateArticle(id: string) {
-  safeRevalidate(() => revalidateTag(`article:${id}`, 'max'))
+/**
+ * A story was published or corrected: its page is rendered again on the next visit, in both languages.
+ * Until 31 Dec 2026 this refreshed the tag `article:<id>`, which no page carries, so a correction waited for the page's
+ * own 5 minutes and one more stale visit. Paths carry the locale because proxy.ts rewrites /x to /en/x.
+ */
+export async function revalidateArticle(category: string, slugs: string[]) {
+  for (const slug of new Set(slugs)) {
+    for (const locale of ['en', 'ur']) safeRevalidate(() => revalidatePath(`/${locale}/${category}/${slug}`))
+  }
 }
 
 export async function revalidateDataTag(key: string) {
