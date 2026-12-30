@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DISTRICT_PAGES, districtChanges, districtDays, districtHeadline, districtPageHref, districtView, districtListTitle, districtsText, parsePunjabRates, PUNJAB_ITEMS, punjabLeads, punjabRow, punjabRowsProblems, punjabSummary, type PunjabRates } from '@/lib/punjab-rates'
+import { DISTRICT_PAGES, districtChanges, districtDays, districtHeadline, districtPageHref, districtView, districtListTitle, districtsText, parsePunjabRates, PUNJAB_ITEMS, punjabCsv, punjabDaysOnce, punjabLeads, punjabRow, punjabRowsProblems, punjabSummary, type PunjabRates } from '@/lib/punjab-rates'
 import snapshot from '@/lib/punjab-rates.snapshot.json'
 import { rotiByDistrict } from '@/lib/roti-naan'
 
@@ -89,5 +89,16 @@ describe('Punjab rate list', () => {
     expect(h[2]).toBe(`Atta Rs ${r.prices.atta!.toLocaleString('en-US')} for 20 kg`)
     expect(districtListTitle('Bahawalpur', '27 Dec 2026')).toBe('Rate List Bahawalpur (27 Dec 2026): Chicken, Atta, Sabzi')
     expect(districtListTitle('Bahawalpur', '28 Dec 2026', true).length).toBeLessThanOrEqual(65)
+  })
+  it('writes the open data file: one line per day and district, oldest first, gaps left empty', () => {
+    const next = { date: '2026-12-29', rows: saved.rows.map((r) => (r.district === 'Okara' ? { ...r, prices: { atta: 1900 } } : r)) }
+    const doubled = [next, saved, { ...saved, rows: [] }]
+    expect(punjabDaysOnce(doubled).map((t) => [t.date, t.rows.length])).toEqual([[saved.date, 41], ['2026-12-29', 41]])
+    const lines = punjabCsv(doubled).trimEnd().split('\n')
+    expect(lines).toHaveLength(1 + 41 * 2)
+    expect(new Set(lines.map((l) => l.split(',').length))).toEqual(new Set([3 + PUNJAB_ITEMS.length]))
+    expect(lines[0]).toContain('Atta (Rs per 20 kg bag)')
+    const okara = lines.filter((l) => l.includes(',Okara,'))
+    expect(okara[1]).toBe(`2026-12-29,Sahiwal,Okara,1900${','.repeat(PUNJAB_ITEMS.length - 1)}`)
   })
 })

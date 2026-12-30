@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation'
 import { FAQAccordion } from '@/components/article/FAQAccordion'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { parseLocale } from '@/lib/locale'
-import { districtPageHref, districtsText, hasDistrictPage, PUNJAB_GROUPS, PUNJAB_ISSUER, PUNJAB_ITEMS, PUNJAB_LIST_PATH, PUNJAB_SOURCE_URL, punjabRow, punjabSummary, type PunjabKey } from '@/lib/punjab-rates'
-import { getPunjabRates } from '@/lib/punjab-rates-data'
+import { districtPageHref, districtsText, hasDistrictPage, PUNJAB_CSV_PATH, PUNJAB_GROUPS, PUNJAB_ISSUER, PUNJAB_ITEMS, PUNJAB_LIST_PATH, PUNJAB_SOURCE_URL, punjabRow, punjabSummary, type PunjabKey } from '@/lib/punjab-rates'
+import { getPunjabRates, savedPunjabRates } from '@/lib/punjab-rates-data'
 import { ROTI_NAAN_PATH } from '@/lib/roti-naan'
-import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
+import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd, organizationId } from '@/lib/seo'
 
 export const revalidate = 1800
 
@@ -64,6 +64,20 @@ export default async function PunjabRateListPage({ params }: Params) {
             { name: 'Punjab rate list', url: PUNJAB_LIST_PATH },
           ]),
           { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Punjab rate list today', url: absoluteUrl(PUNJAB_LIST_PATH), dateModified: date, isBasedOn: PUNJAB_SOURCE_URL },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Dataset',
+            name: 'Notified food prices in Punjab by district and day',
+            description: `Daily government rates of ${PUNJAB_ITEMS.length} food items in ${rows.length} districts of Punjab, Pakistan, saved each day from the department's table.`,
+            url: absoluteUrl(PUNJAB_LIST_PATH),
+            isAccessibleForFree: true,
+            license: 'https://creativecommons.org/licenses/by/4.0/',
+            creator: { '@type': 'Organization', '@id': organizationId(), name: 'Zaviya', url: absoluteUrl('/about') },
+            isBasedOn: PUNJAB_SOURCE_URL,
+            temporalCoverage: `${savedPunjabRates.date}/${date}`,
+            spatialCoverage: 'Punjab, Pakistan',
+            distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: absoluteUrl(PUNJAB_CSV_PATH) }],
+          },
           faqJsonLd(faqs),
         ]}
       />
@@ -150,6 +164,16 @@ export default async function PunjabRateListPage({ params }: Params) {
             </section>
           )
         })}
+
+        <section aria-labelledby="record">
+          <h2 id="record" className="font-display text-2xl font-bold">Download the daily record</h2>
+          <p className="mt-1">
+            We save this table every day it changes, starting with {day(savedPunjabRates.date)}. The file has {rows.length} districts and {PUNJAB_ITEMS.length} items, one line per district and day. It is free to use in reports, news and research with a link to this page.
+          </p>
+          <p className="mt-3">
+            <a href={PUNJAB_CSV_PATH} className="inline-flex h-11 items-center rounded-xl border border-border bg-surface px-4 font-semibold">Download CSV</a>
+          </p>
+        </section>
 
         <section aria-labelledby="complain">
           <h2 id="complain" className="font-display text-2xl font-bold">If a shop charges more</h2>
