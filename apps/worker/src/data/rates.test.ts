@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel, isFuelRoundup, dieselChange, jointChange, applyChanges, dropFarFromRecent, petrolChange, pairChange, dropRestated, petrolInForce } from './rates.js'
+import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel, isFuelRoundup, dieselChange, jointChange, applyChanges, dropFarFromRecent, petrolChange, pairChange, dropRestated, petrolInForce, newerLevel, isFuelTitle } from './rates.js'
 
 describe('rates', () => {
   it('parses forex.pk rows', () => {
@@ -313,5 +313,26 @@ describe('petrol change without the level (1 Jan 2027: Rs306 to Rs308, page stay
   it('does not add the change again once the new level is reported', () => {
     const later = [...undated, { value: 308, outlet: 'Geo', at: at('2027-01-01T04:00:00Z') }, { value: 308, outlet: 'ARY', at: at('2027-01-01T04:30:00Z') }]
     expect(petrolInForce(dated, later, night, at('2027-01-01T06:00:00Z')).current).toBe(308)
+  })
+})
+
+describe('diesel level kept between runs (1 Jan 2027)', () => {
+  const held = { value: 311, from: '2026-12-31' }
+  it('uses the held level only when the news has none or an older one', () => {
+    expect(newerLevel(undefined, held)).toEqual(held)
+    expect(newerLevel({ value: 313, from: '2026-12-30' }, held)).toEqual(held)
+    expect(newerLevel({ value: 315, from: '2026-12-31' }, held)?.value).toBe(315)
+    expect(newerLevel(undefined, null)).toBeUndefined()
+  })
+  it('moves the held level by the change two outlets announced', () => {
+    const at = Date.parse('2026-12-31T21:26:00Z')
+    const changes = ['Petrol price raised by Rs2 per litre, diesel cut by Rs2 - Dawn', 'Petrol up, diesel down Rs2 pe litre - Business Recorder'].map((t) => ({
+      value: pairChange(t)?.hsd ?? dieselChange(t)!, outlet: t.split(' - ')[1]!, at, from: null,
+    }))
+    expect(applyChanges(newerLevel(undefined, held), changes, Date.parse('2026-12-31T23:00:00Z'))).toEqual({ value: 309, from: '2027-01-01' })
+  })
+  it('keeps only fuel headlines', () => {
+    expect(isFuelTitle('HSD price up by Rs2, petrol’s kept unchanged - Investify')).toBe(true)
+    expect(isFuelTitle('Gold rate in Pakistan today, Thursday 31 December: Rs378,536 per tola - Investify')).toBe(false)
   })
 })

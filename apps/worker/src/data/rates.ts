@@ -381,6 +381,21 @@ export function petrolInForce(
   return { current, next: p.next && p.next.value !== current ? p.next : undefined }
 }
 
+/**
+ * The level reported in the news, or the one we already hold when the news has none or only an older one.
+ * 1 Jan 2027: two outlets named diesel Rs311, but 11 hours apart; no agreement, no level, and the change to Rs309 had
+ * nothing to move. Diesel vanished from the petrol page.
+ */
+export function newerLevel(
+  news: { value: number; from: string } | undefined,
+  held: { value: number; from: string } | null | undefined,
+): { value: number; from: string } | undefined {
+  return held && (!news || news.from < held.from) ? held : news
+}
+
+/** Google mixes dollar, gold and energy stories into the fuel feeds; they must not push fuel reports past the cap. */
+export const isFuelTitle = (title: string): boolean => /petrol|diesel|\bhsd\b|\bfuel\b|پیٹرول|ڈیزل/i.test(title)
+
 /** A price only counts when two different outlets report the same number. */
 export function agreedValue(values: { value: number; outlet: string }[]): number | null {
   const byValue = new Map<number, Set<string>>()
@@ -427,7 +442,9 @@ export function dropFarFromRecent<T extends { value: number; outlet: string; at:
   return values.filter((v) => Math.abs(v.value - median) <= median * 0.12 || (latestAgreement(all.filter((a) => a.value === v.value))?.outlets ?? 0) >= 5)
 }
 
-export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: number; petrolNext?: { value: number; from: string } } | null> {
+export async function fetchFuelFromNews(
+  heldHsd?: { value: number; from: string } | null,
+): Promise<{ petrol?: number; hsd?: number; hsdFrom?: string; petrolNext?: { value: number; from: string } } | null> {
   try {
     // Two searches: the 10-day "per litre" one, and a 3-day one that carries the dated level headlines
     // ("Petrol falls to Rs311 per litre, diesel rises to Rs342 from Dec 4", UrduPoint, 4 Dec 2026)
@@ -445,6 +462,7 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
     const items = feeds
       .flat()
       .filter((i) => i.isoDate && Date.now() - new Date(i.isoDate).getTime() < 10 * 86_400_000)
+      .filter((i) => isFuelTitle(i.title ?? ''))
       .filter((i) => !seen.has(i.title ?? '') && seen.add(i.title ?? ''))
       .sort((a, b) => new Date(b.isoDate!).getTime() - new Date(a.isoDate!).getTime())
       .slice(0, 80)
@@ -480,8 +498,9 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
     const nearHsd = dropFarFromRecent(hsd, allHsd)
     const p = petrolInForce(dropFarFromRecent(datedPetrol, allPetrol), nearPetrol, petrolChanges, now)
     if (p.next) logger.info({ next: p.next }, 'fuel: next petrol price announced')
-    const d = applyChanges(levelInForce(datedFuel(dropFarFromRecent(datedHsd, allHsd), now, nearHsd).current, agreedWithDay(nearHsd), now), hsdChanges, now)
-    return { petrol: p.current, hsd: d?.value, petrolNext: p.next }
+    const newsHsd = levelInForce(datedFuel(dropRestated(dropFarFromRecent(datedHsd, allHsd)), now, nearHsd).current, agreedWithDay(nearHsd), now)
+    const d = applyChanges(newerLevel(newsHsd, heldHsd), hsdChanges, now)
+    return { petrol: p.current, hsd: d?.value, hsdFrom: d?.from, petrolNext: p.next }
   } catch (e) {
     logger.debug({ err: e }, 'fuel-from-news failed')
     return null
@@ -491,12 +510,18 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
 /** '2026-12-05' -> '5 December' */
 export const nextLabel = (ymd: string) => `${Number(ymd.slice(8, 10))} ${MONTHS[Number(ymd.slice(5, 7)) - 1]!.replace(/^./, (c) => c.toUpperCase())}`
 
-export async function collectRates(): Promise<{ points: RatePoint[]; snapshots: RateSnapshot[] }> {
+/** The diesel level in force and the day it began, kept between runs. */
+const HSD_KEY = 'zaviya:rates:fuel:hsd'
+
+export async function collectRates(redis?: Redis): Promise<{ points: RatePoint[]; snapshots: RateSnapshot[] }> {
   const now = new Date().toISOString()
   const points: RatePoint[] = []
   const snapshots: RateSnapshot[] = []
 
-  const [fx, open, spot, fuel] = await Promise.all([fetchMarketFx(), fetchOpenMarket(), fetchGoldSpot(), fetchFuelFromNews()])
+  const heldRaw = await redis?.get(HSD_KEY).catch(() => null)
+  const held = heldRaw ? (JSON.parse(heldRaw) as { value: number; from: string }) : null
+  const [fx, open, spot, fuel] = await Promise.all([fetchMarketFx(), fetchOpenMarket(), fetchGoldSpot(), fetchFuelFromNews(held)])
+  if (redis && fuel?.hsd && fuel.hsdFrom) await redis.set(HSD_KEY, JSON.stringify({ value: fuel.hsd, from: fuel.hsdFrom })).catch(() => undefined)
 
   if (fx) {
     points.push({ series: 'usd_interbank', value: fx.usdPkr, unit: 'PKR', source: 'exchangerate-api.com (mid-market)', observedAt: now })
@@ -564,7 +589,7 @@ export async function dedupePoints(points: RatePoint[], redis?: Redis): Promise<
 }
 
 export async function fetchRatePoints(_env: WorkerEnv, redis?: Redis): Promise<{ points: RatePoint[]; snapshots: RateSnapshot[] }> {
-  const { points, snapshots } = await collectRates()
+  const { points, snapshots } = await collectRates(redis)
   return { points: await dedupePoints(points, redis), snapshots }
 }
 
