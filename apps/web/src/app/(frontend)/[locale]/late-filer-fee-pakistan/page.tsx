@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { WhatsAppShare } from '@/components/share/WhatsAppShare'
 import { karachiDay } from '@/lib/basant-2027'
 import { englishOnly } from '@/lib/english-only'
-import { LATE_FILER_PATH, LATE_READ_ON, LINKS, nextReduction, REDUCTIONS, SURCHARGE } from '@/lib/late-filer'
+import { DUE, LATE_FILER_PATH, LATE_READ_ON, LINKS, nextReduction, REDUCTIONS, SURCHARGE } from '@/lib/late-filer'
 import { parseLocale } from '@/lib/locale'
 import { breadcrumbJsonLd, buildPageMetadata, faqJsonLd } from '@/lib/seo'
 
@@ -72,6 +72,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   englishOnly(parseLocale((await params).locale), LATE_FILER_PATH)
   const today = karachiDay()
   const next = nextReduction(today)
+  const companyLate = today > DUE.company
   const faqs = [
     { q: 'Late filer fee kitni hai 2026 mein?', a: 'Shakhs ke liye Rs 25,000, AOP ke liye Rs 50,000 aur company ke liye Rs 100,000. Yeh ATL surcharge hai, jo Finance Act 2026 ne Rs 1,000, Rs 10,000 aur Rs 20,000 se barhaya. Shakhs Form ATL-U de kar is se bach sakta hai.' },
     { q: 'What is Form ATL-U?', a: 'An online undertaking in IRIS for individuals who filed late. You declare that you will not buy or acquire any property for six months, and your name goes on the Active Taxpayers List without the Rs 25,000 surcharge.' },
@@ -79,7 +80,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     { q: 'When do the six months start?', a: 'On the date printed on the acknowledgement that IRIS issues after you submit Form ATL-U, not on the day you filed the return.' },
     { q: 'What happens if I buy property within the six months?', a: 'FBR can check registries and banks. You get an online hearing, and if the breach is proved the benefit ends from the date of the breach. Staying on the list then needs the surcharge.' },
     { q: 'Can a company or AOP use Form ATL-U?', a: 'No, the law gives this option to individuals only. A company pays Rs 100,000 and an AOP Rs 50,000.' },
-    { q: 'What is the last date for a company tax return?', a: 'For a company whose tax year ended between 1 January and 30 June 2026, it is 31 December 2026. A company with any other year end had to file by 30 September.' },
+    { q: 'What is the last date for a company tax return?', a: `For a company whose tax year ended between 1 January and 30 June 2026, it ${companyLate ? 'was' : 'is'} 31 December 2026. A company with any other year end had to file by 30 September.${companyLate ? ' A return filed now counts as late.' : ''}` },
   ]
   return (
     <div className="pb-10">
@@ -151,7 +152,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <section>
           <H>Companies: 31 December 2026</H>
           <p className="mt-2">
-            A company with a tax year that ended between 1 January and 30 June 2026 must file by <strong>31 December 2026</strong> (<Out href={LINKS.dueDates}>FBR due dates</Out>). Any other company had until 30 September. See the <Link href="/income-tax-return-deadline-pakistan" className="underline">tax return last date and filing steps</Link>.
+            A company with a tax year that ended between 1 January and 30 June 2026 {companyLate ? 'had to file by' : 'must file by'} <strong>31 December 2026</strong> (<Out href={LINKS.dueDates}>FBR due dates</Out>). Any other company had until 30 September. See the <Link href="/income-tax-return-deadline-pakistan" className="underline">tax return last date and filing steps</Link>.
           </p>
         </section>
         <FAQAccordion faqs={faqs} locale="en" />
