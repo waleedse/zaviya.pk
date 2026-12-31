@@ -3,6 +3,7 @@
  * Plan: ~/.zaviya-agents/shared/SEO-RESET-PLAN-2026-12-12.md (steps 3 and 4).
  */
 import { BANKS_PATH, BANKS_UPDATED } from './bank-days'
+import { TOLL_PATH, TOLL_READ_ON } from './toll-tax'
 import { LATE_FILER_PATH, LATE_READ_ON } from './late-filer'
 import { RAMADAN_UPDATED, ramadanSitemapPaths } from './ramadan-2027'
 
@@ -74,6 +75,7 @@ export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
   '/shab-e-meraj-shab-e-barat-2027': '2026-12-25',
   '/public-holidays-2027-pakistan': '2026-12-29',
   [BANKS_PATH]: BANKS_UPDATED,
+  [TOLL_PATH]: TOLL_READ_ON,
   '/lpg-price-today-pakistan': '2026-12-25',
   '/basant-2027-lahore': '2026-12-26',
   ...Object.fromEntries(ramadanSitemapPaths().map((p) => [p, RAMADAN_UPDATED])),
@@ -106,6 +108,7 @@ export const CORE_TOOL_PATHS: readonly string[] = [
   '/shab-e-meraj-shab-e-barat-2027',
   '/public-holidays-2027-pakistan',
   BANKS_PATH,
+  TOLL_PATH,
   ...ramadanSitemapPaths(),
   '/basant-2027-lahore',
   '/prize-bond-schedule',
