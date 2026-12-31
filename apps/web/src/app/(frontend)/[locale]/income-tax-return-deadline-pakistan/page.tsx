@@ -12,16 +12,21 @@ export const revalidate = 1800
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const locale = parseLocale((await params).locale)
+  const allPassed = daysToDeadline(new Date(), DEADLINE.companyDate) < 0
   return buildPageMetadata({
     locale,
     title:
       locale === 'ur'
         ? 'انکم ٹیکس ریٹرن کی آخری تاریخ 2026: کمپنیاں 31 دسمبر، افراد 31 اکتوبر'
-        : 'FBR Tax Return Last Date 2026: 31 December for Companies',
+        : allPassed
+          ? 'FBR Tax Return Last Date 2026 Has Passed: How to File Late'
+          : 'FBR Tax Return Last Date 2026: 31 December for Companies',
     description:
       locale === 'ur'
         ? 'کمپنیوں کے لیے ٹیکس ریٹرن کی آخری تاریخ 31 دسمبر 2026 ہے۔ افراد اور AOP کی تاریخ 31 اکتوبر کو گزر گئی، وہ اب بھی لیٹ ریٹرن فائل کر سکتے ہیں۔'
-        : 'Companies with a June year end file the Tax Year 2026 return by 31 December 2026. The last date for individuals and AOPs was 31 October. How to file late, what it costs, and the IRIS steps.',
+        : allPassed
+          ? 'The last date was 31 October 2026 for individuals and AOPs and 31 December for companies with a June year end. How to file late, what it costs, and the IRIS steps.'
+          : 'Companies with a June year end file the Tax Year 2026 return by 31 December 2026. The last date for individuals and AOPs was 31 October. How to file late, what it costs, and the IRIS steps.',
     enPath: '/income-tax-return-deadline-pakistan',
     urPath: '/ur/income-tax-return-deadline-pakistan',
     absoluteTitle: true,
@@ -76,14 +81,14 @@ export default async function TaxReturnDeadlinePage({ params }: { params: Promis
   const faqs = isUr
     ? [
         { q: 'انکم ٹیکس ریٹرن کی آخری تاریخ کب ہے؟', a: `ٹیکس سال ${DEADLINE.taxYear} کے لیے آخری تاریخ ${deadline} ہے (${DEADLINE.circular})۔ پہلے یہ تاریخ ${dateLabel(DEADLINE.previousDate, true)} تھی۔` },
-        { q: 'ٹیکس ریٹرن کی last date kab hai؟', a: `Afraad aur AOP ke liye ${deadline} thi, companies ke liye ${companyDeadline} hai. Jo reh gaye hain woh ab bhi IRIS par late return bhar sakte hain.` },
+        { q: 'ٹیکس ریٹرن کی last date kab hai؟', a: `Afraad aur AOP ke liye ${deadline} thi, companies ke liye ${companyDeadline} ${companyDays < 0 ? 'thi' : 'hai'}. Jo reh gaye hain woh ab bhi IRIS par late return bhar sakte hain.` },
         { q: 'ریٹرن کہاں فائل کریں؟', a: 'ایف بی آر کے IRIS پورٹل iris.fbr.gov.pk پر۔ ہم آپ کی جانب سے ریٹرن فائل نہیں کرتے۔' },
         { q: 'ویلتھ اسٹیٹمنٹ کیوں ضروری ہے؟', a: 'ویلتھ اسٹیٹمنٹ اور ریٹرن میں فرق ہو تو ریٹرن جمع ہونے میں رکاوٹ آ سکتی ہے، اس لیے جمع کرانے سے پہلے دونوں کا ریکنسائل کریں۔' },
       ]
     : [
-        { q: 'What is the last date to file the income tax return?', a: `For Tax Year ${DEADLINE.taxYear} it was ${deadline} for individuals and AOPs, under ${DEADLINE.circular}. A company whose tax year ended between 1 January and 30 June 2026 has until ${companyDeadline}.` },
+        { q: 'What is the last date to file the income tax return?', a: `For Tax Year ${DEADLINE.taxYear} it was ${deadline} for individuals and AOPs, under ${DEADLINE.circular}. A company whose tax year ended between 1 January and 30 June 2026 ${companyDays < 0 ? 'had' : 'has'} until ${companyDeadline}.` },
         { q: 'Can I still file my return after 31 October 2026?', a: 'Yes. IRIS accepts late returns. A penalty can apply, and an individual needs the Rs 25,000 surcharge or Form ATL-U to get on the Active Taxpayers List.' },
-        { q: 'Tax return ki last date kab hai?', a: `Afraad aur AOP ke liye ${deadline} thi, companies ke liye ${companyDeadline} hai. Jo reh gaye hain woh ab bhi IRIS par late return bhar sakte hain, magar Active Taxpayers List mein aane ke liye Rs 25,000 surcharge ya Form ATL-U chahiye.` },
+        { q: 'Tax return ki last date kab hai?', a: `Afraad aur AOP ke liye ${deadline} thi, companies ke liye ${companyDeadline} ${companyDays < 0 ? 'thi' : 'hai'}. Jo reh gaye hain woh ab bhi IRIS par late return bhar sakte hain, magar Active Taxpayers List mein aane ke liye Rs 25,000 surcharge ya Form ATL-U chahiye.` },
         { q: 'Where do I file my return?', a: 'On the FBR IRIS portal at iris.fbr.gov.pk. Zaviya does not file returns on your behalf.' },
         { q: 'Why does the wealth statement matter?', a: 'If the wealth statement and the return do not reconcile, submission can be blocked, so reconcile both before you submit.' },
         { q: 'I am salaried. Is there anything extra?', a: 'Where salary is more than half of your income, FBR’s guide refers to Declaration Form 114(I). Check the FBR filing guide linked below for the current requirement.' },
