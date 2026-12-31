@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel, isFuelRoundup, dieselChange, jointChange, applyChanges, dropFarFromRecent } from './rates.js'
+import { parseForexPk, goldTable, extractFuelPrices, agreedValue, latestAgreedValue, effectiveDate, datedFuel, nextLabel, agreedWithDay, pickFuel, isFuelRoundup, dieselChange, jointChange, applyChanges, dropFarFromRecent, petrolChange, pairChange, dropRestated, petrolInForce } from './rates.js'
 
 describe('rates', () => {
   it('parses forex.pk rows', () => {
@@ -264,5 +264,54 @@ describe('year reviews name an old peak (27-28 Dec 2026: page showed Rs458 inste
   it('a real jump carried by five outlets still gets through', () => {
     const jump = ['Dawn', 'Geo', 'ARY', 'The News', 'Samaa'].map((outlet, i) => ({ value: 360, outlet, at: at('2026-12-28T17:00:00Z') + i * 60_000 }))
     expect(agreedWithDay(dropFarFromRecent([...normal, ...jump]))?.value).toBe(360)
+  })
+})
+
+describe('petrol change without the level (1 Jan 2027: Rs306 to Rs308, page stayed on Rs306)', () => {
+  const at = (iso: string) => Date.parse(iso)
+  it('reads the headlines of that night', () => {
+    expect(petrolChange('Petrol price raised by Rs2 per litre, diesel cut by Rs2 - Dawn')).toBe(2)
+    expect(petrolChange('Petrol up, diesel down Rs2 pe litre - Business Recorder')).toBe(2)
+    expect(pairChange('Petrol up, diesel down Rs2 pe litre - Business Recorder')).toEqual({ petrol: 2, hsd: -2 })
+    expect(petrolChange('Petrol Price in Pakistan Increased by Rs2 for January 1 - Pkrevenue.com')).toBe(2)
+    expect(petrolChange('Petrol price up by Rs1, diesel down by Rs1 per litre for December 30 - Investify')).toBe(1)
+    expect(dieselChange('Petrol price raised by Rs2 per litre, diesel cut by Rs2 - Dawn')).toBe(-2)
+  })
+  it('leaves diesel news, forecasts and tax news alone', () => {
+    for (const t of [
+      'Govt decreases diesel price by Rs2 per litre, keeps petrol rate unchanged - Business Recorder',
+      'Diesel rate reduced by Rs2 per litre; petrol price unchanged - Investify',
+      'Petrol Levy to Cost Refineries Rs19bn, Petrol May Fall by Rs3',
+      'Petrol levy raised by Rs5 per litre',
+      'Government raises petrol price, cuts HSD rate by Re1 per litre for Dec 30 - Investify',
+      'Govt raises petrol, diesel prices by Re1 per litre',
+    ]) expect(petrolChange(t), t).toBeNull()
+  })
+  const dated = [
+    { value: 306, from: '2026-12-30', outlet: 'Investify', at: at('2026-12-30T02:30:00Z') },
+    { value: 306, from: '2026-12-31', outlet: 'Investify', at: at('2026-12-30T19:00:00Z') },
+    { value: 306, from: '2026-12-31', outlet: 'Daily Pakistan', at: at('2026-12-30T16:45:00Z') },
+    { value: 306, from: '2027-01-01', outlet: 'Investify', at: at('2026-12-31T19:00:00Z') },
+  ]
+  const undated = [
+    { value: 306, outlet: 'Hamariweb.com', at: at('2026-12-31T04:33:00Z') },
+    { value: 306, outlet: 'Bol News', at: at('2026-12-31T05:22:00Z') },
+  ]
+  const change = (outlet: string, iso: string, from: string | null = null) => ({ value: 2, outlet, at: at(iso), from })
+  const night = [change('Dawn', '2026-12-31T21:26:00Z'), change('Business Recorder', '2026-12-31T21:26:00Z'), change('Pkrevenue.com', '2026-12-31T22:15:00Z', '2027-01-01')]
+  const now = at('2026-12-31T23:00:00Z')
+  it('drops only the lone automatic repeat', () => {
+    expect(dropRestated(dated).map((d) => d.from)).toEqual(['2026-12-30', '2026-12-31', '2026-12-31'])
+  })
+  it('moves 306 to 308', () => {
+    expect(petrolInForce(dated, undated, night, now)).toEqual({ current: 308, next: undefined })
+  })
+  it('one outlet is not enough, and no change leaves the level', () => {
+    expect(petrolInForce(dated, undated, night.slice(0, 1), now).current).toBe(306)
+    expect(petrolInForce(dated, undated, [], now).current).toBe(306)
+  })
+  it('does not add the change again once the new level is reported', () => {
+    const later = [...undated, { value: 308, outlet: 'Geo', at: at('2027-01-01T04:00:00Z') }, { value: 308, outlet: 'ARY', at: at('2027-01-01T04:30:00Z') }]
+    expect(petrolInForce(dated, later, night, at('2027-01-01T06:00:00Z')).current).toBe(308)
   })
 })
