@@ -253,6 +253,49 @@ export function dieselChange(title: string): number | null {
   return null
 }
 
+/** Forecasts and tax talk are not the notified change: "petrol may fall by Rs3", "levy up by Rs10". */
+const NOT_A_NOTICE = /\b(may|might|likely|expected|could|would|propos\w+|seeks?|demands?|recommend\w*|levy|subsidy|relief|margins?|weekly)\b/i
+
+/**
+ * "Petrol price raised by Rs2 per litre, diesel cut by Rs2" -> +2; "Petrol up, diesel down Rs2 per litre" -> +2.
+ * 1 Jan 2027: petrol went from Rs306 to Rs308 after midnight, Dawn, Business Recorder and Pkrevenue headlined the change
+ * without the level, and the page stayed on Rs306. Only a clause that names petrol alone counts.
+ */
+export function petrolChange(title: string): number | null {
+  if (NOT_A_NOTICE.test(title)) return null
+  const pair = pairChange(title)
+  if (pair) return pair.petrol
+  let sign = 0
+  for (const c of title.split(/,|;|\bwhile\b|\bbut\b|\band\b/i)) {
+    if (DOWN.test(c) !== UP.test(c)) sign = DOWN.test(c) ? -1 : 1
+    const m = /\bby\s+(?:Rs|Re|PKR)\.?\s?(\d{1,2}(?:\.\d{1,2})?)(?![\d.])/i.exec(c)
+    if (!m || !/petrol(?!eum)/i.test(c) || /diesel|\bhsd\b/i.test(c)) continue
+    return sign ? sign * Number(m[1]) : null
+  }
+  return null
+}
+
+/** "Petrol up, diesel down Rs2 per litre": one amount, a direction for each fuel. */
+export function pairChange(title: string): { petrol: number; hsd: number } | null {
+  const m = /\bpetrol\s+(up|down)\s*(?:,|&|\band\b)\s*(?:diesel|hsd)\s+(up|down)\s+(?:by\s+)?(?:Rs|Re|PKR)\.?\s?(\d{1,2}(?:\.\d{1,2})?)(?![\d.])/i.exec(title)
+  if (!m) return null
+  const n = Number(m[3])
+  return { petrol: m[1]!.toLowerCase() === 'up' ? n : -n, hsd: m[2]!.toLowerCase() === 'up' ? n : -n }
+}
+
+/**
+ * Drops a dated report that only repeats the level of an earlier day and has no second outlet behind it.
+ * Investify posts "from <today>: RsX" by itself at midnight with yesterday's level; dated today, it would block the change
+ * announced for today (applyChanges only moves a level that is older than the change).
+ */
+export function dropRestated<T extends { value: number; from: string; outlet: string }>(dated: T[]): T[] {
+  return dated.filter(
+    (d) =>
+      new Set(dated.filter((o) => o.from === d.from && o.value === d.value).map((o) => o.outlet)).size > 1 ||
+      !dated.some((o) => o.from < d.from && o.value === d.value),
+  )
+}
+
 /**
  * "Govt raises petrol, diesel prices by Re1 per litre" -> +1: one amount for both fuels.
  * 24 Dec 2026: diesel went from Rs313 to Rs314, the headlines gave the level of petrol only, and the page stayed on Rs313
@@ -320,6 +363,22 @@ export function pickFuel(
   if (undated && undated.from > today && (!next || undated.from >= next.from)) next = undated
   const cur = current?.value
   return { current: cur, next: next && next.value !== cur ? next : undefined }
+}
+
+type Report = { value: number; outlet: string; at: number }
+
+/** Petrol today and the announced next price: the reported level, moved by a change 2+ outlets announced after it. */
+export function petrolInForce(
+  dated: (Report & { from: string })[],
+  undated: Report[],
+  changes: Parameters<typeof applyChanges>[1],
+  nowMs: number,
+): { current?: number; next?: { value: number; from: string } } {
+  const p = pickFuel(datedFuel(dated, nowMs, undated), agreedWithDay(undated), nowMs)
+  const kept = dropRestated(dated)
+  const moved = applyChanges(levelInForce(datedFuel(kept, nowMs, undated).current, agreedWithDay(undated), nowMs), changes, nowMs)
+  const current = moved?.value ?? p.current
+  return { current, next: p.next && p.next.value !== current ? p.next : undefined }
 }
 
 /** A price only counts when two different outlets report the same number. */
@@ -395,14 +454,18 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
     const datedPetrol: { value: number; from: string; outlet: string; at: number }[] = []
     const datedHsd: { value: number; from: string; outlet: string; at: number }[] = []
     const hsdChanges: { value: number; outlet: string; at: number; from: string | null; joint?: boolean }[] = []
+    const petrolChanges: typeof hsdChanges = []
     for (const i of items) {
       if (isFuelRoundup(i.title ?? '')) continue
       const outlet = (i.title ?? '').split(' - ').pop() ?? 'unknown'
       const found = extractFuelPrices(`${i.title ?? ''} ${i.contentSnippet ?? ''}`)
       const at = new Date(i.isoDate!).getTime()
       const from = effectiveDate(i.title ?? '', at)
-      const change = dieselChange(i.title ?? '')
+      const change = pairChange(i.title ?? '')?.hsd ?? dieselChange(i.title ?? '')
       const joint = change ? null : jointChange(i.title ?? '')
+      const petrolOwn = petrolChange(i.title ?? '')
+      if (petrolOwn) petrolChanges.push({ value: petrolOwn, outlet, at, from })
+      else if (joint && !NOT_A_NOTICE.test(i.title ?? '')) petrolChanges.push({ value: joint, outlet, at, from, joint: true })
       if (change) hsdChanges.push({ value: change, outlet, at, from })
       else if (joint) hsdChanges.push({ value: joint, outlet, at, from, joint: true })
       if (found.petrol && from) datedPetrol.push({ value: found.petrol, from, outlet, at })
@@ -415,7 +478,7 @@ export async function fetchFuelFromNews(): Promise<{ petrol?: number; hsd?: numb
     const allHsd = [...hsd, ...datedHsd]
     const nearPetrol = dropFarFromRecent(petrol, allPetrol)
     const nearHsd = dropFarFromRecent(hsd, allHsd)
-    const p = pickFuel(datedFuel(dropFarFromRecent(datedPetrol, allPetrol), now, nearPetrol), agreedWithDay(nearPetrol), now)
+    const p = petrolInForce(dropFarFromRecent(datedPetrol, allPetrol), nearPetrol, petrolChanges, now)
     if (p.next) logger.info({ next: p.next }, 'fuel: next petrol price announced')
     const d = applyChanges(levelInForce(datedFuel(dropFarFromRecent(datedHsd, allHsd), now, nearHsd).current, agreedWithDay(nearHsd), now), hsdChanges, now)
     return { petrol: p.current, hsd: d?.value, petrolNext: p.next }
