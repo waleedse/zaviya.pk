@@ -34,7 +34,7 @@ describe('LPG prices', () => {
   it('shows the PSO rate, the cities and the last OGRA price, with and without the market survey', async () => {
     const { LpgPricePage, lpgMetadata } = await import('../../src/components/data/LpgPricePage')
     const html = renderToStaticMarkup(createElement(LpgPricePage, { market }))
-    for (const s of ['Rs 478.51', 'Rs 5,646', 'Rs 5,621', 'Rs 482', 'survey of 17 December 2026', 'cheapest in Karachi', 'Rs 294.08', LPG_CSV_PATH, '"@type":"Dataset"']) expect(html, s).toContain(s)
+    for (const s of ['Rs 478.51', 'Rs 5,646', 'Rs 5,621', 'Rs 482', 'survey of 17 December 2026', 'cheapest in Karachi', 'Rs 294.08', 'Rs 201,746.23', 'cut the producer price', 'Rs 10.22', 'Rs 5,546', 'download/19199', LPG_CSV_PATH, '"@type":"Dataset"']) expect(html, s).toContain(s)
     const undated = renderToStaticMarkup(createElement(LpgPricePage, { market: { ...market, specs: [], priceUpdatedAt: '2026-12-24T07:00:00Z' } }))
     expect(undated).toContain('latest weekly survey')
     expect(undated).not.toContain('24 December')

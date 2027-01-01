@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { cityHref, pricedCities } from '@/lib/appliances/cities'
 import { priceDay, type ApplianceView } from '@/lib/appliances/logic'
 import {
-  CYLINDER_KG, cylinderCost, HISTORY, LPG_CSV_PATH, LPG_PATH, LPG_UPDATED, monthLabel, OGRA_LIST_URL, ograNoticeUrl, perKg, PRODUCER, PSO_CITIES, PSO_LPG, PSO_URL,
+  CYLINDER_KG, cylinderCost, HISTORY, LPG_CSV_PATH, LPG_PATH, LPG_UPDATED, monthLabel, OGRA_LIST_URL, ograNoticeUrl, perKg, PRODUCER, PSO_CITIES, PSO_LPG, PSO_URL, SNGPL_LPG,
 } from '@/lib/lpg-price'
 import { absoluteUrl, breadcrumbJsonLd, buildPageMetadata, faqJsonLd, organizationId } from '@/lib/seo'
 
@@ -71,6 +71,8 @@ export function LpgPricePage({ market }: { market: ApplianceView | null }) {
   const avg = market?.pricePkr ?? null
   const survey = surveyDay(market)
   const producer = PRODUCER[0]!
+  const before = PRODUCER[1]!
+  const producerStep = (producer.perTonne - before.perTonne) / 1000
   const years = [...new Set(HISTORY.map((m) => m.month.slice(0, 4)))].reverse()
   const faqs = [
     {
@@ -149,6 +151,12 @@ export function LpgPricePage({ market }: { market: ApplianceView | null }) {
                   </tr>
                 ) : null}
                 <tr className="border-b border-border">
+                  <td className={td}><a href={SNGPL_LPG.url} rel="noopener nofollow" className="underline">Sui Northern (SNGPL) refill</a></td>
+                  <td className={`${td} font-semibold`}>{paisa(SNGPL_LPG.perKg)}</td>
+                  <td className={td}>{whole(cylinderCost(SNGPL_LPG.perKg))} (11.8 kg)</td>
+                  <td className="py-2">reported {dayLabel(SNGPL_LPG.asOf)}</td>
+                </tr>
+                <tr className="border-b border-border">
                   <td className={td}><a href={ograNoticeUrl(last.noticeId)} rel="noopener" className="underline">Last OGRA maximum</a></td>
                   <td className={`${td} font-semibold`}>{paisa(perKg(last))}</td>
                   <td className={td}>{paisa(last.cylinder)} (11.8 kg)</td>
@@ -157,7 +165,7 @@ export function LpgPricePage({ market }: { market: ApplianceView | null }) {
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-sm text-fg-muted">PSO shows no start date beside its rate. The cylinder cost at the PSO rate and the market price per kg are our arithmetic; delivery is not included.</p>
+          <p className="mt-2 text-sm text-fg-muted">PSO shows no start date beside its rate. The cylinder cost at the PSO rate and the market price per kg are our arithmetic; delivery is not included. A new Sui Northern cylinder also needs a deposit of {whole(SNGPL_LPG.deposit)}.</p>
         </section>
 
         {cities.length > 0 ? (
@@ -202,9 +210,16 @@ export function LpgPricePage({ market }: { market: ApplianceView | null }) {
         </section>
 
         <section>
+          <h2 className="font-display text-h2 font-extrabold">LPG price in {monthLabel(producer.month)}</h2>
+          <p className="mt-1">
+            OGRA {producerStep < 0 ? 'cut' : 'raised'} the producer price to {paisa(producer.perTonne)} per tonne from 1 {monthLabel(producer.month)}, {paisa(Math.abs(producerStep))} per kg {producerStep < 0 ? 'less' : 'more'} than in {monthLabel(before.month)} (<a href={ograNoticeUrl(producer.noticeId)} rel="noopener" className="underline">OGRA notice</a>). That is what producers get, before levy, duties and taxes, so it is not a shop rate. PSO still listed {paisa(PSO_LPG.perKg)} per kg when we looked on {dayLabel(PSO_LPG.readOn)}.
+          </p>
+        </section>
+
+        <section>
           <h2 className="font-display text-h2 font-extrabold">What changed in December 2026</h2>
           <p className="mt-1">
-            Until November, OGRA announced a maximum price for the whole country every month. Under the new LPG policy it notifies only what producers get: {paisa(producer.perTonne)} per tonne from 1 {monthLabel(producer.month)}, before levy, duties and taxes (<a href={ograNoticeUrl(producer.noticeId)} rel="noopener" className="underline">OGRA notice</a>). State companies such as PSO publish their own rates, <a href="https://www.dawn.com/news/2041956" rel="noopener nofollow" className="underline">Dawn reported</a> when the cabinet approved the policy in November.
+            Until November, OGRA announced a maximum price for the whole country every month. Under the new LPG policy it notifies only what producers get (<a href={ograNoticeUrl(PRODUCER.at(-1)!.noticeId)} rel="noopener" className="underline">first notice, {monthLabel(PRODUCER.at(-1)!.month)}</a>). State companies such as PSO publish their own rates, <a href="https://www.dawn.com/news/2041956" rel="noopener nofollow" className="underline">Dawn reported</a> when the cabinet approved the policy in November.
           </p>
           <p className="mt-2">
             Shops were already charging more than the official maximum. On 1 November the official rate was {paisa(perKg(last))} per kg while the open market charged up to Rs 630, according to <a href="https://www.dawn.com/news/2041321" rel="noopener nofollow" className="underline">Dawn</a>.

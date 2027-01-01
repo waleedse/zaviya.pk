@@ -6,7 +6,7 @@
  */
 export const LPG_PATH = '/lpg-price-today-pakistan'
 export const LPG_CSV_PATH = '/data/lpg-price-history-pakistan.csv'
-export const LPG_UPDATED = '2026-12-25'
+export const LPG_UPDATED = '2027-01-02'
 export const CYLINDER_KG = 11.8
 
 export const OGRA_LIST_URL = 'https://www.ogra.org.pk/lpg-notified-prices'
@@ -14,7 +14,7 @@ export const PSO_URL = 'https://www.psopk.com/en/fuels/fuel-prices'
 export const ograNoticeUrl = (id: number) => `https://www.ogra.org.pk/download/${id}`
 
 /** The state fuel company's own rate. PSO shows no start date beside it, so the page says when we read it. */
-export const PSO_LPG = { perKg: 478.51, readOn: '2026-12-25' }
+export const PSO_LPG = { perKg: 478.51, readOn: '2027-01-02' }
 
 /** PSO rates by city as reported by UrduPoint for 10 December 2026. */
 export const PSO_CITIES = {
@@ -29,7 +29,13 @@ export const PSO_CITIES = {
 }
 
 /** OGRA producer price notices since the December 2026 change, newest first. Rs per tonne, before levy, duties and taxes. */
-export const PRODUCER: { month: string; perTonne: number; noticeId: number }[] = [{ month: '2026-12', perTonne: 211_964.15, noticeId: 19199 }]
+export const PRODUCER: { month: string; perTonne: number; noticeId: number }[] = [
+  { month: '2027-01', perTonne: 201_746.23, noticeId: 19804 },
+  { month: '2026-12', perTonne: 211_964.15, noticeId: 19199 },
+]
+
+/** Sui Northern sells cylinders too. It asked Rs546 a kg on 5 December and Rs470 by 17 December 2026; refill only, without deposit and regulator. */
+export const SNGPL_LPG = { perKg: 470, deposit: 10_500, asOf: '2026-12-17', url: 'https://en.dailypakistan.com.pk/17-Dec-2026/sngpl-lpg-cylinder-price-full-cost-breakdown-revealed-full-details-here' }
 
 export interface LpgMonth {
   month: string

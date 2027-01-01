@@ -4,6 +4,8 @@
  */
 import { BANKS_PATH, BANKS_UPDATED } from './bank-days'
 import { KEROSENE_PATH, KEROSENE_READ_ON } from './kerosene-price'
+import { CHALLAN_PATH, CHALLAN_READ_ON } from './karachi-challan'
+import { LPG_UPDATED } from './lpg-price'
 import { TOLL_PATH, TOLL_READ_ON } from './toll-tax'
 import { LATE_FILER_PATH, LATE_READ_ON } from './late-filer'
 import { RAMADAN_UPDATED, ramadanSitemapPaths } from './ramadan-2027'
@@ -77,8 +79,9 @@ export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
   '/public-holidays-2027-pakistan': '2026-12-29',
   [BANKS_PATH]: BANKS_UPDATED,
   [TOLL_PATH]: TOLL_READ_ON,
+  [CHALLAN_PATH]: CHALLAN_READ_ON,
   [KEROSENE_PATH]: KEROSENE_READ_ON,
-  '/lpg-price-today-pakistan': '2026-12-25',
+  '/lpg-price-today-pakistan': LPG_UPDATED,
   '/basant-2027-lahore': '2026-12-26',
   ...Object.fromEntries(ramadanSitemapPaths().map((p) => [p, RAMADAN_UPDATED])),
   '/fuel-relief-9771-pakistan': '2026-12-26',
@@ -111,6 +114,7 @@ export const CORE_TOOL_PATHS: readonly string[] = [
   '/public-holidays-2027-pakistan',
   BANKS_PATH,
   TOLL_PATH,
+  CHALLAN_PATH,
   KEROSENE_PATH,
   ...ramadanSitemapPaths(),
   '/basant-2027-lahore',
