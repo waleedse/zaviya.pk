@@ -37,6 +37,8 @@ export const PERMANENT_REDIRECTS: { source: string; destination: string }[] = [
   // 27 Dec 2026: the story had the dates only, the page has the dates and every board's fee. The November fee story was removed on 13 Dec.
   { source: '/education-jobs/punjab-board-matric-admission-2027-fee-windows', destination: '/results/matric-admission-fee-2027' },
   { source: '/education-jobs/punjab-board-10th-class-fees-rise-march-2027', destination: '/results/matric-admission-fee-2027' },
+  // 2 Jan 2027: the November story stopped at the last OGRA maximum; the LPG page has every month.
+  { source: '/business/lpg-price-pakistan-today-falls-rs50-80-per-kg', destination: '/lpg-price-today-pakistan' },
 ]
 
 export const REDIRECT_SOURCES = new Set(PERMANENT_REDIRECTS.map((r) => r.source))
