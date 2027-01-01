@@ -249,6 +249,14 @@ export default function DataPageView({ locale, page, slug, pastDays = [], change
 
           {page.key === 'petrol' && (
             <p className="mt-4 text-sm">
+              <Link href="/kerosene-oil-price-in-pakistan" className="font-semibold underline">
+                {isUr ? 'مٹی کے تیل کی قیمت: اوگرا کا ہفتہ وار نوٹس' : 'Kerosene oil price in Pakistan: weekly OGRA notice'}
+              </Link>
+            </p>
+          )}
+
+          {page.key === 'petrol' && (
+            <p className="mt-4 text-sm">
               <Link href={localePath(locale, '/fuel-relief-9771-pakistan')} className="font-semibold underline">
                 {isUr ? 'Rs100 فی لیٹر ریلیف (9771) 20 دسمبر کو ختم: ٹوکن کی آخری تاریخ' : 'Rs100 per litre relief (9771) ended on 20 December: last token dates'}
               </Link>
