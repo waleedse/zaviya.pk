@@ -258,6 +258,7 @@ export function LpgPricePage({ market }: { market: ApplianceView | null }) {
         <p className="flex flex-wrap gap-4">
           <Link href="/petrol-price-today-pakistan" className="font-bold underline">Petrol price today</Link>
           <Link href="/petrol-price-today-pakistan/history" className="font-bold underline">Petrol price history</Link>
+          <Link href="/kerosene-oil-price-in-pakistan" className="font-bold underline">Kerosene oil price</Link>
           <Link href="/prices" className="font-bold underline">All prices in Pakistan</Link>
         </p>
       </div>
