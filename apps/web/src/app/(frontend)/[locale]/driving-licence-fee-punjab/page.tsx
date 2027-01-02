@@ -181,6 +181,10 @@ export default async function DlFeePunjabPage({ params }: { params: Promise<{ lo
             <Link href={localePath(locale, '/token-tax-punjab')} className="underline">
               {isUr ? 'ٹوکن ٹیکس پنجاب' : 'Punjab token tax'}
             </Link>
+            {' · '}
+            <Link href="/traffic-challan-fine-list-punjab" className="underline">
+              {isUr ? 'پنجاب ٹریفک چالان جرمانے' : 'Punjab traffic challan fines'}
+            </Link>
           </p>
         </section>
         <FAQAccordion faqs={faqs} locale={locale} />

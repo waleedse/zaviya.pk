@@ -144,6 +144,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </p>
         </section>
         <p className="rounded-2xl bg-surface-2 p-4">
+          <Link href="/traffic-challan-fine-list-punjab" className="font-bold underline">Traffic challan fine list Punjab</Link>
+          {' · '}
           <Link href="/motorway-toll-tax-pakistan" className="font-bold underline">Motorway toll tax list</Link>
           {' · '}
           <Link href="/petrol-price-today-pakistan" className="font-bold underline">Petrol price today in Pakistan</Link>

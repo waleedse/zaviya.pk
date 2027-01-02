@@ -5,6 +5,7 @@
 import { BANKS_PATH, BANKS_UPDATED } from './bank-days'
 import { KEROSENE_PATH, KEROSENE_READ_ON } from './kerosene-price'
 import { CHALLAN_PATH, CHALLAN_READ_ON } from './karachi-challan'
+import { PB_CHALLAN_PATH, PB_READ_ON } from './punjab-challan'
 import { STAMP_PATH, STAMP_READ_ON } from './stamp-paper'
 import { LPG_UPDATED } from './lpg-price'
 import { TOLL_PATH, TOLL_READ_ON } from './toll-tax'
@@ -81,6 +82,7 @@ export const CORE_TOOL_LASTMOD: Readonly<Record<string, string>> = {
   [BANKS_PATH]: BANKS_UPDATED,
   [TOLL_PATH]: TOLL_READ_ON,
   [CHALLAN_PATH]: CHALLAN_READ_ON,
+  [PB_CHALLAN_PATH]: PB_READ_ON,
   [STAMP_PATH]: STAMP_READ_ON,
   [KEROSENE_PATH]: KEROSENE_READ_ON,
   '/lpg-price-today-pakistan': LPG_UPDATED,
@@ -117,6 +119,7 @@ export const CORE_TOOL_PATHS: readonly string[] = [
   BANKS_PATH,
   TOLL_PATH,
   CHALLAN_PATH,
+  PB_CHALLAN_PATH,
   STAMP_PATH,
   KEROSENE_PATH,
   ...ramadanSitemapPaths(),

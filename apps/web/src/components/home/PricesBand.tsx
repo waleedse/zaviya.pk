@@ -93,6 +93,7 @@ const GROUPS: { en: string; ur: string; items: Item[] }[] = [
       { path: '/late-filer-fee-pakistan', en: 'Late filer fee 2026 and Form ATL-U', ur: 'لیٹ فائلر فیس 2026' },
       { path: '/income-tax-return-deadline-pakistan', en: 'Tax return last date 2026', ur: 'ٹیکس ریٹرن کی آخری تاریخ' },
       { path: '/driving-licence-fee-punjab', en: 'Driving licence fee Punjab', ur: 'ڈرائیونگ لائسنس فیس پنجاب' },
+      { path: '/traffic-challan-fine-list-punjab', en: 'Traffic challan fine list Punjab', ur: 'پنجاب ٹریفک چالان جرمانے' },
       { path: '/e-challan-rate-list-karachi', en: 'E-challan rate list Karachi', ur: 'کراچی ای چالان جرمانے' },
       { path: '/stamp-paper-price-list-pakistan', en: 'Stamp paper price list', ur: 'اسٹامپ پیپر کی قیمت' },
       { path: '/motorway-toll-tax-pakistan', en: 'Motorway toll tax list 2026-27', ur: 'موٹروے ٹول ٹیکس' },
